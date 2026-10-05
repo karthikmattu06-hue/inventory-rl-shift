@@ -1,7 +1,9 @@
 # inventory-rl-shift
 
-**How well do replenishment policies hold up when customer demand changes?**
-Classical rules vs. reinforcement learning, measured on the same demand paths against a perfect-information oracle.
+**Robustness of replenishment policies to demand shift: classical, reinforcement-learning
+and hybrid policies under a controlled protocol.**
+Policies are trained on stationary demand only, then scored on identical demand paths
+against a perfect-information oracle across six demand regimes.
 
 Course project for MECE 689 (Reinforcement Learning, RIT, Fall 2026). Author: Karthik Mattu.
 

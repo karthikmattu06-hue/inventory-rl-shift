@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "invshift"
 version = "0.1.0"
-description = "Replenishment policies under demand shift: classical rules vs RL on gym-invmgmt (MECE 689, RIT, Fall 2026)"
+description = "Robustness of replenishment policies to demand shift: classical, RL and hybrid policies on gym-invmgmt (MECE 689, RIT, Fall 2026)"
 requires-python = ">=3.10"
 dependencies = [
   "gym-invmgmt==0.2.1",
