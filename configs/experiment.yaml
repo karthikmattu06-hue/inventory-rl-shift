@@ -1,0 +1,23 @@
+# Experiment settings shared by all scripts.  Edit here, not in code.
+
+env_id: GymInvMgmt/Serial-v0
+backlog: true            # unmet demand waits (penalised 0.1/unit/period); false = lost sales
+
+# Regime every learned policy is trained on.  Everything else is a test regime.
+train_regime: stationary
+
+# Test regimes (names defined in src/invshift/envs.py :: REGIMES).
+test_regimes:
+  - stationary           # in-distribution control
+  - trend
+  - seasonal
+  - shock
+  - heavy_tailed
+  - long_horizon
+
+# Seeds.  Evaluation seeds are the gym-invmgmt paper's, so Table 4 is directly comparable.
+eval_seeds: [42, 123, 456, 789, 1011, 2022, 3033, 4044, 5055, 6066]
+train_seeds: [0, 1, 2, 3, 4]   # five independent RL training runs per algorithm (Stage 1+)
+
+# Scoring: profit as a percentage of the clairvoyant oracle on the same demand path.
+metric: pct_of_oracle
