@@ -23,9 +23,9 @@ sS,seasonal,83.2,2.0,10
 sS,shock,51.0,4.8,10
 sS,stationary,85.3,1.4,10
 sS,trend,52.0,4.9,10
-sS_informed,heavy_tailed,83.7,2.1,10
-sS_informed,long_horizon,91.5,0.7,10
+sS_informed,heavy_tailed,83.8,2.3,10
+sS_informed,long_horizon,91.6,0.7,10
 sS_informed,seasonal,87.3,1.3,10
 sS_informed,shock,63.6,3.1,10
-sS_informed,stationary,84.5,1.1,10
+sS_informed,stationary,84.6,1.1,10
 sS_informed,trend,63.1,3.5,10

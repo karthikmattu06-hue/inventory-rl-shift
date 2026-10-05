@@ -60,7 +60,7 @@ the stationary scenario **to the cent** (oracle 1023.94, base-stock 776.86, (s,S
 | base-stock (blind) | 75.9 | 31.9 | 82.4 | 39.2 | 80.2 | 13.9 |
 | base-stock (informed) | 81.4 | 44.6 | 90.3 | 44.9 | 75.3 | 21.2 |
 | (s,S) (blind) | **85.3** | **52.0** | 83.2 | **51.0** | **81.4** | **92.7** |
-| (s,S) (informed) | 84.5 | 63.1 | 87.3 | 63.6 | 83.7 | 91.5 |
+| (s,S) (informed) | 84.6 | 63.1 | 87.3 | 63.6 | 83.8 | 91.6 |
 
 ![baselines](results/stage0_baselines.png)
 

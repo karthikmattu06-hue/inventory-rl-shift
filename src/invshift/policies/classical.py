@@ -138,7 +138,9 @@ class _OrderUpToBase(Policy):
         for node in self.main_nodes:
             position, incoming = self.inventory_position(node, t)
             s, S = self.target_for(node, t)
-            if position < s:
+            # Tolerance: position and s can tie to ~1e-14, and the strict comparison then flips
+            # between platforms (seen on seeds 456 and 4044: Linux vs macOS arm64).
+            if position < s - 1e-9:
                 self.place(max(0.0, S - position), incoming, actions)
         return self.finish(actions)
 
