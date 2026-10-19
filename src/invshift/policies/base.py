@@ -51,3 +51,23 @@ class ZeroPolicy(Policy):
 
     def act(self, obs, t):
         return np.zeros(self.n)
+
+
+class ConstantPolicy(Policy):
+    """Orders the same fixed quantity on every link every period.
+
+    With the quantity set to the mean demand (20) this is the "learned
+    nothing" floor for RL: it needs no learning at all yet scores about 74%
+    of the oracle on stationary demand.  An RL agent that cannot beat it has
+    not learned anything useful.
+    """
+
+    name = "constant"
+
+    def __init__(self, env, quantity: float = 20.0):
+        self.n = env.action_space.shape[0]
+        self.quantity = float(quantity)
+        self.name = f"constant{int(quantity)}"
+
+    def act(self, obs, t):
+        return np.full(self.n, self.quantity)

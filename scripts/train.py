@@ -1,0 +1,204 @@
+"""Train one PPO or SAC agent on stationary demand and record its learning curve.
+
+Usage (from the repo root, inside the project's virtual environment)::
+
+    python scripts/train.py --algo ppo --seed 0 --timesteps 1000000
+    python scripts/train.py --algo sac --seed 0 --timesteps 300000 --set sac.learning_rate=1e-4
+
+What one run produces, in ``runs/<algo>/<tag>/seed<k>/``:
+
+    model.zip            the trained network (SB3 format)
+    vecnormalize.pkl     the observation/reward scaling statistics (MUST travel with the model)
+    learning_curve.csv   % of oracle on the tuning seeds every ``eval_every`` steps
+    run.json             every setting used, plus timing, so the run can be reproduced
+
+How the pieces fit (read top to bottom)
+---------------------------------------
+1. ``make_rl_env`` gives an env with [-1, 1] actions and a 13-number observation.
+2. ``DummyVecEnv`` runs ``n_envs`` copies in one process (SB3 wants a vectorised env).
+3. ``VecNormalize`` keeps a running mean/std of observations and rewards and
+   feeds the network standardised numbers.  Without it, raw stock levels
+   (~100) and rewards (~30) are on awkward scales and SAC in particular
+   struggles.  Its statistics are saved next to the model.
+4. The agent trains with discount ``gamma`` (0.99).  Scoring is undiscounted.
+5. ``LearningCurveCallback`` pauses every ``eval_every`` steps, plays the 10
+   tuning seeds on the RAW environment through the same adapter the final
+   evaluation will use, and logs % of oracle.  That makes the learning curve
+   directly comparable to the Stage 0 baseline table.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import time
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import torch
+import yaml
+from stable_baselines3 import PPO, SAC
+from stable_baselines3.common.callbacks import BaseCallback
+from stable_baselines3.common.monitor import Monitor
+from stable_baselines3.common.vec_env import DummyVecEnv, VecNormalize
+
+from invshift.evaluate import evaluate
+from invshift.policies.rl import SB3Policy
+from invshift.wrappers import make_rl_env
+
+ROOT = Path(__file__).resolve().parents[1]
+ALGOS = {"ppo": PPO, "sac": SAC}
+
+
+# --------------------------------------------------------------------------
+# Configuration
+# --------------------------------------------------------------------------
+def load_config(rl_path: Path, exp_path: Path, overrides: list[str]) -> dict:
+    """Merge configs/rl.yaml, the shared experiment.yaml and ``--set key=value`` overrides."""
+    cfg = yaml.safe_load(rl_path.read_text())
+    exp = yaml.safe_load(exp_path.read_text())
+    cfg["train_regime"] = exp["train_regime"]
+    cfg["backlog"] = exp["backlog"]
+    for item in overrides:
+        key, _, raw = item.partition("=")
+        value = yaml.safe_load(raw)  # "1e-4" -> float, "[64,64]" -> list, "auto" -> str
+        node = cfg
+        parts = key.split(".")
+        for p in parts[:-1]:
+            node = node.setdefault(p, {})
+        node[parts[-1]] = value
+    return cfg
+
+
+# --------------------------------------------------------------------------
+# Learning-curve callback
+# --------------------------------------------------------------------------
+class LearningCurveCallback(BaseCallback):
+    """Every ``eval_every`` env steps: score the current agent on the tuning seeds.
+
+    SB3 calls ``_on_step`` after every environment step across all parallel
+    envs; ``self.num_timesteps`` counts total steps.  We evaluate through
+    ``SB3Policy`` (deterministic actions, frozen normaliser) so the number we
+    log is the same quantity Stage 2 will report.
+    """
+
+    def __init__(self, vecnorm: VecNormalize, cfg: dict, out_csv: Path, name: str):
+        super().__init__()
+        self.vecnorm, self.cfg, self.out_csv, self.name = vecnorm, cfg, out_csv, name
+        self.rows: list[dict] = []
+        self.t0 = time.perf_counter()
+        self.next_eval = 0
+
+    def _evaluate_now(self) -> dict:
+        policy = SB3Policy(self.model, self.vecnorm, name=self.name, max_order=self.cfg["max_order"])
+        df = evaluate(
+            {self.name: lambda env, seed: policy},
+            regimes=[self.cfg["train_regime"]],
+            seeds=self.cfg["tuning_seeds"],
+            backlog=self.cfg["backlog"],
+            verbose=False,
+        )
+        row = {
+            "timesteps": int(self.num_timesteps),
+            "pct_of_oracle_mean": float(df["pct_of_oracle"].mean()),
+            "pct_of_oracle_std": float(df["pct_of_oracle"].std(ddof=0)),
+            "profit_mean": float(df["profit"].mean()),
+            "fill_rate_mean": float(df["fill_rate"].mean()),
+            "seconds": round(time.perf_counter() - self.t0, 1),
+        }
+        self.rows.append(row)
+        pd.DataFrame(self.rows).to_csv(self.out_csv, index=False)  # rewrite each time: safe if the run is killed
+        if self.verbose:
+            print(f"[{row['timesteps']:>8d} steps] {row['pct_of_oracle_mean']:6.1f}% of oracle  ({row['seconds']}s)")
+        return row
+
+    def _on_training_start(self) -> None:
+        self._evaluate_now()  # point at step 0: what an untrained network scores
+
+    def _on_step(self) -> bool:
+        if self.num_timesteps >= self.next_eval + self.cfg["eval_every"]:
+            self.next_eval = self.num_timesteps
+            self._evaluate_now()
+        return True  # returning False would stop training
+
+    def _on_training_end(self) -> None:
+        if not self.rows or self.rows[-1]["timesteps"] != self.num_timesteps:
+            self._evaluate_now()
+
+
+# --------------------------------------------------------------------------
+# Main
+# --------------------------------------------------------------------------
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--algo", choices=sorted(ALGOS), required=True)
+    ap.add_argument("--seed", type=int, default=0, help="training seed (network init + rollouts)")
+    ap.add_argument("--timesteps", type=int, default=1_000_000)
+    ap.add_argument("--tag", default="default", help="sub-folder name, e.g. the sweep configuration")
+    ap.add_argument("--out", default=str(ROOT / "runs"))
+    ap.add_argument("--rl-config", default=str(ROOT / "configs" / "rl.yaml"))
+    ap.add_argument("--exp-config", default=str(ROOT / "configs" / "experiment.yaml"))
+    ap.add_argument("--set", action="append", default=[], metavar="KEY=VALUE", help="override a config key")
+    ap.add_argument("--quiet", action="store_true")
+    args = ap.parse_args()
+
+    cfg = load_config(Path(args.rl_config), Path(args.exp_config), args.set)
+    run_dir = Path(args.out) / args.algo / args.tag / f"seed{args.seed}"
+    run_dir.mkdir(parents=True, exist_ok=True)
+
+    # Seeds: numpy/torch for the network, the env seeds for demand paths.  Each
+    # parallel env gets a different seed, otherwise all copies see identical customers.
+    np.random.seed(args.seed)
+    torch.manual_seed(args.seed)
+    torch.set_num_threads(1)  # small networks: one thread per process is fastest on CPU
+
+    def make_one(i: int):
+        def _init():
+            env = make_rl_env(cfg["train_regime"], backlog=cfg["backlog"], max_order=cfg["max_order"])
+            env.reset(seed=10_000 * (args.seed + 1) + i)  # far from tuning/eval seeds
+            return Monitor(env)  # records episode returns for SB3's own logs
+
+        return _init
+
+    venv = DummyVecEnv([make_one(i) for i in range(cfg["n_envs"])])
+    venv = VecNormalize(venv, norm_obs=True, norm_reward=True, gamma=cfg["gamma"])
+
+    hp = dict(cfg[args.algo])
+    model = ALGOS[args.algo]("MlpPolicy", venv, seed=args.seed, gamma=cfg["gamma"], verbose=0, device="cpu", **hp)
+
+    name = f"{args.algo}_seed{args.seed}"
+    curve = LearningCurveCallback(venv, cfg, run_dir / "learning_curve.csv", name)
+    curve.verbose = 0 if args.quiet else 1
+
+    t0 = time.perf_counter()
+    model.learn(total_timesteps=args.timesteps, callback=curve)
+    wall = time.perf_counter() - t0
+
+    # Save everything needed to reproduce and to evaluate later.
+    model.save(run_dir / "model.zip")
+    venv.save(str(run_dir / "vecnormalize.pkl"))
+    (run_dir / "run.json").write_text(
+        json.dumps(
+            {
+                "algo": args.algo,
+                "seed": args.seed,
+                "timesteps": args.timesteps,
+                "max_order": cfg["max_order"],
+                "gamma": cfg["gamma"],
+                "n_envs": cfg["n_envs"],
+                "train_regime": cfg["train_regime"],
+                "backlog": cfg["backlog"],
+                "hyperparameters": hp,
+                "tuning_seeds": cfg["tuning_seeds"],
+                "final_pct_of_oracle": curve.rows[-1]["pct_of_oracle_mean"],
+                "wall_seconds": round(wall, 1),
+            },
+            indent=2,
+        )
+    )
+    print(f"done: {name} -> {curve.rows[-1]['pct_of_oracle_mean']:.1f}% of oracle in {wall/60:.1f} min; saved to {run_dir}")
+
+
+if __name__ == "__main__":
+    main()
