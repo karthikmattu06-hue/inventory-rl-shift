@@ -1,0 +1,24 @@
+# Stage 1 hyper-parameter sweep for PPO (scripts/sweep.py reads this file).
+#
+# One axis at a time around the default, so each row of the result table
+# answers one question ("does a bigger network help?").  Every configuration
+# is a set of --set overrides for scripts/train.py; "default" is the empty set.
+#
+# Runs are short because the 1M-step default run plateaued by 200k steps.
+# Ranking uses the mean % of oracle over the last `last_k_steps` of each run,
+# averaged over seeds, because any single curve point swings by +/- 2 points.
+
+algo: ppo
+timesteps: 300000
+seeds: [0, 1, 2]        # sweep seeds; the final 5-seed runs use train_seeds from experiment.yaml
+last_k_steps: 100000    # average the curve over the final 100k steps (5 points at eval_every=20k)
+
+grid:
+  default: {}
+  lr_1e-4:        {ppo.learning_rate: 1.0e-4}
+  lr_1e-3:        {ppo.learning_rate: 1.0e-3}
+  ent_0.01:       {ppo.ent_coef: 0.01}
+  nsteps_256:     {ppo.n_steps: 256}
+  nsteps_2048:    {ppo.n_steps: 2048, ppo.batch_size: 512}   # bigger rollout -> bigger minibatch keeps update count similar
+  net_256:        {ppo.policy_kwargs.net_arch: [256, 256]}
+  gamma_0.995:    {gamma: 0.995}
