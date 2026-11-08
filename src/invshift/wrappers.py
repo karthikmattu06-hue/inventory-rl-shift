@@ -102,6 +102,119 @@ class ScaleObservation(gym.ObservationWrapper):
         return obs / self.scale
 
 
+# --------------------------------------------------------------------------
+# Stage 3: the residual hybrid and the demand-history observation
+# --------------------------------------------------------------------------
+def base_rule(env):
+    """The rule the hybrid corrects: the blind (s,S) policy, fresh for each episode.
+
+    Imported here, not at module top, to avoid a circular import
+    (policies.rl imports this module).
+    """
+    from invshift.policies import SSPolicy
+
+    rule = SSPolicy(env, blind=True)
+    rule.reset(env)
+    return rule
+
+
+class ResidualOrders(gym.Wrapper):
+    """Hybrid policy: order = (s,S) order + a bounded learned correction.
+
+    The agent outputs three numbers in [-1, 1]; each is multiplied by ``bound``
+    (units) and added to the (s,S) order on that link.  An untrained network
+    outputs values near 0, so the hybrid starts out behaving like (s,S), and
+    the bound caps how far learning can ever move it (Prof. Baheri's
+    "keep the residual correction honest").
+
+    Timing matters.  The (s,S) order for period t is computed once, right after
+    the observation for period t exists (at reset, and at the end of each
+    step), and cached as ``base_order``.  The next ``step`` uses that cached
+    order, and ``ExtraFeatures`` shows the same numbers to the agent, so the
+    agent sees exactly the order it is correcting.
+
+    ``info["residual"]`` (units actually added after clipping at 0) is what the
+    deviation report summarises.
+    """
+
+    def __init__(self, env: gym.Env, bound: float):
+        super().__init__(env)
+        self.bound = float(bound)
+        n = env.action_space.shape[0]
+        self.action_space = gym.spaces.Box(-1.0, 1.0, shape=(n,), dtype=np.float32)
+        self.base_order = np.zeros(n)
+        self._rule = None
+        self._high = env.action_space.high.copy()
+
+    def _next_base(self, obs) -> np.ndarray:
+        core = self.env.unwrapped
+        return np.asarray(self._rule.act(obs, core.period), dtype=np.float64)  # zeros once the episode is over
+
+    def reset(self, **kwargs):
+        obs, info = self.env.reset(**kwargs)
+        self._rule = base_rule(self.env)
+        self.base_order = self._next_base(obs)
+        return obs, info
+
+    def step(self, action):
+        order = combine(self.base_order, action, self.bound, self._high)
+        residual = order - self.base_order
+        obs, reward, terminated, truncated, info = self.env.step(order)
+        info = dict(info, base_order=self.base_order.copy(), residual=residual)
+        self.base_order = self._next_base(obs)
+        return obs, reward, terminated, truncated, info
+
+
+def combine(base: np.ndarray, action: np.ndarray, bound: float, high) -> np.ndarray:
+    """(s,S) order + bound * action, kept within [0, the simulator's cap].  Shared by the
+    wrapper (training) and the adapter (evaluation) so both apply the identical rule."""
+    a = np.clip(np.asarray(action, dtype=np.float64), -1.0, 1.0)
+    return np.clip(base + bound * a, 0.0, high)
+
+
+def extra_features(core, *, base_order: np.ndarray | None, demand_history: int) -> np.ndarray:
+    """Numbers appended to the 13-number observation (empty when neither option is on).
+
+    * ``base_order`` (hybrid only): the three orders (s,S) proposes this period.
+    * ``demand_history = k`` (k >= 2): the k-1 demands before last period's,
+      most recent first.  The observation already holds last period's demand
+      (obs[0] = D[t-1]), so k = 5 gives the agent the same 5 periods of demand
+      the blind (s,S) rule averages over.  Periods before the start count as 0,
+      as in the simulator's own first observation.
+
+    Used by ``ExtraFeatures`` during training and by the adapter during
+    evaluation, so both build the identical vector.
+    """
+    parts = []
+    if base_order is not None:
+        parts.append(np.asarray(base_order, dtype=np.float32))
+    if demand_history and demand_history > 1:
+        t = core.period
+        past = [core.D[t - j, 0] if t - j >= 0 else 0.0 for j in range(2, demand_history + 1)]  # D[t-2] ... D[t-k]
+        parts.append(np.asarray(past, dtype=np.float32))
+    return np.concatenate(parts) if parts else np.zeros(0, dtype=np.float32)
+
+
+class ExtraFeatures(gym.ObservationWrapper):
+    """Append ``extra_features`` to the trimmed observation."""
+
+    def __init__(self, env: gym.Env, *, base_obs: bool, demand_history: int):
+        super().__init__(env)
+        self.base_obs, self.demand_history = base_obs, demand_history
+        n_extra = (3 if base_obs else 0) + max(demand_history - 1, 0)
+        sp = env.observation_space
+        self.observation_space = gym.spaces.Box(
+            low=np.concatenate([sp.low, np.zeros(n_extra)]).astype(sp.dtype),
+            high=np.concatenate([sp.high, np.full(n_extra, np.inf)]).astype(sp.dtype),
+            dtype=sp.dtype,
+        )
+
+    def observation(self, obs: np.ndarray) -> np.ndarray:
+        base = self.env.get_wrapper_attr("base_order") if self.base_obs else None
+        extra = extra_features(self.env.unwrapped, base_order=base, demand_history=self.demand_history)
+        return np.concatenate([obs, extra.astype(obs.dtype)])
+
+
 def trim_observation(obs: np.ndarray, drop: tuple[int, ...] = DROP_OBS) -> np.ndarray:
     """Same trimming as ``TrimObservation`` but for a bare array (used when a saved
     agent is evaluated through the *raw* environment, see ``policies/rl.py``)."""
@@ -116,16 +229,31 @@ def make_rl_env(
     num_periods: int | None = None,
     max_order: float = MAX_ORDER,
     obs_scale: float | None = None,
+    residual_bound: float | None = None,
+    residual_base_obs: bool = True,
+    demand_history: int = 1,
 ) -> gym.Env:
     """The environment an RL agent trains on: ``make_env`` plus the wrappers.
 
-    Order matters only for readability here (the wrappers touch different
-    things).  By default observations are left in units and standardised later
-    by SB3's ``VecNormalize`` in ``scripts/train.py``, because its running
-    statistics must be saved with the model.  With ``obs_scale`` set (the
-    fixed-scale ablation), observations are divided by that constant here
-    instead, and train.py turns VecNormalize's observation part off.
+    Actions: ``ScaleAction`` ([-1, 1] -> 0..max_order units) for plain RL, or
+    ``ResidualOrders`` ((s,S) order + bound * [-1, 1]) for the hybrid.
+
+    Observations: the 13-number trimmed observation, then (optionally) the
+    (s,S) proposal and the demand history from ``extra_features``, then
+    (optionally) division by ``obs_scale``.  By default the result is
+    standardised later by SB3's ``VecNormalize`` in ``scripts/train.py``,
+    because its running statistics must be saved with the model.
+
+    The adapter in ``policies/rl.py`` rebuilds exactly this pipeline from a raw
+    observation at evaluation time; ``tests/test_stage3.py`` checks they match.
     """
     env = make_env(regime, backlog=backlog, num_periods=num_periods)
-    env = TrimObservation(ScaleAction(env, max_order=max_order))
+    if residual_bound:
+        env = TrimObservation(ResidualOrders(env, residual_bound))
+        base_obs = residual_base_obs
+    else:
+        env = TrimObservation(ScaleAction(env, max_order=max_order))
+        base_obs = False
+    if base_obs or demand_history > 1:
+        env = ExtraFeatures(env, base_obs=base_obs, demand_history=demand_history)
     return ScaleObservation(env, obs_scale) if obs_scale else env

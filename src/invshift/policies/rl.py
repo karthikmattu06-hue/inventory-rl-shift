@@ -26,22 +26,57 @@ from stable_baselines3 import PPO, SAC
 from stable_baselines3.common.vec_env import DummyVecEnv, VecNormalize
 
 from invshift.policies.base import Policy
-from invshift.wrappers import MAX_ORDER, make_rl_env, trim_observation
+from invshift.wrappers import MAX_ORDER, base_rule, combine, extra_features, make_rl_env, trim_observation
 
 ALGOS = {"ppo": PPO, "sac": SAC}
 
 
-class SB3Policy(Policy):
-    """A saved PPO/SAC run (``model.zip`` + ``vecnormalize.pkl``) as a Policy."""
+# Settings that change what the network sees or what its output means.  They are
+# written to run.json by train.py and read back here, so evaluation always
+# rebuilds the pipeline the model was trained with.  Older runs lack the
+# Stage 3 keys; the defaults below reproduce their behaviour.
+FEATURE_DEFAULTS = {"max_order": MAX_ORDER, "obs_scale": None, "residual_bound": None,
+                    "residual_base_obs": True, "demand_history": 1}
 
-    def __init__(self, model, vecnorm: VecNormalize, *, name: str, max_order: float = MAX_ORDER,
-                 obs_scale: float | None = None, deterministic: bool = True):
+
+def features_from(d: dict) -> dict:
+    """Pick the feature settings out of a config or run.json, filling defaults."""
+    return {k: (d[k] if d.get(k) is not None else default) for k, default in FEATURE_DEFAULTS.items()}
+
+
+def env_kwargs(f: dict) -> dict:
+    """Feature settings -> keyword arguments for ``make_rl_env``."""
+    return {"max_order": f["max_order"], "obs_scale": f["obs_scale"], "residual_bound": f["residual_bound"],
+            "residual_base_obs": f["residual_base_obs"], "demand_history": int(f["demand_history"])}
+
+
+class SB3Policy(Policy):
+    """A saved PPO/SAC run (``model.zip`` + ``vecnormalize.pkl``) as a Policy.
+
+    ``act`` receives the RAW 15-number observation (that is what ``evaluate``
+    runs on) and rebuilds the training-time input step by step:
+
+        trim -> append (s,S) proposal / demand history -> divide by obs_scale -> VecNormalize
+
+    then turns the network output back into orders: units for plain RL, or
+    "(s,S) order + bound x output" for the hybrid.  For the hybrid, the last
+    (s,S) order and correction are kept in ``last_base`` / ``last_residual``
+    so the deviation report can read them.
+    """
+
+    def __init__(self, model, vecnorm: VecNormalize, *, name: str, features: dict | None = None,
+                 deterministic: bool = True):
         self.model = model
         self.vecnorm = vecnorm
         self.name = name
-        self.max_order = float(max_order)
-        self.obs_scale = obs_scale  # set only for the fixed-scale ablation
+        self.f = features_from(features or {})
+        self.max_order = float(self.f["max_order"])
+        self.obs_scale = self.f["obs_scale"]
+        self.bound = self.f["residual_bound"]
         self.deterministic = deterministic
+        self.core = None
+        self.rule = None
+        self.last_base = self.last_residual = None
 
     @classmethod
     def from_run_dir(cls, run_dir: str | Path, *, deterministic: bool = True, clip_obs: float | None = None) -> "SB3Policy":
@@ -55,36 +90,56 @@ class SB3Policy(Policy):
         """
         run_dir = Path(run_dir)
         meta = json.loads((run_dir / "run.json").read_text())
-        max_order = float(meta.get("max_order", MAX_ORDER))
-        obs_scale = meta.get("obs_scale")  # absent in runs made before the ablation existed
+        f = features_from(meta.get("features", meta))  # Stage 1/2 runs stored the keys at top level
         model = ALGOS[meta["algo"]].load(run_dir / "model.zip", device="cpu")
 
         # VecNormalize needs *some* vectorised env to attach to; its stats are
         # what we want.  Freeze them and turn reward scaling off (we score raw profit).
-        dummy = DummyVecEnv([lambda: make_rl_env("stationary", max_order=max_order, obs_scale=obs_scale)])
+        dummy = DummyVecEnv([lambda: make_rl_env("stationary", **env_kwargs(f))])
         vecnorm = VecNormalize.load(str(run_dir / "vecnormalize.pkl"), dummy)
         vecnorm.training = False
         vecnorm.norm_reward = False
         if clip_obs is not None:
             vecnorm.clip_obs = float(clip_obs)
-        return cls(model, vecnorm, name=f"{meta['algo']}_seed{meta['seed']}", max_order=max_order,
-                   obs_scale=obs_scale, deterministic=deterministic)
+        return cls(model, vecnorm, name=f"{meta['algo']}_seed{meta['seed']}", features=f, deterministic=deterministic)
 
-    def act(self, obs: np.ndarray, t: int) -> np.ndarray:
+    def reset(self, env) -> None:
+        """Called by run_episode after env.reset(): bind to this episode's simulator."""
+        self.core = env.unwrapped
+        self.rule = base_rule(env) if self.bound else None
+
+    def network_input(self, obs: np.ndarray, t: int) -> tuple[np.ndarray, np.ndarray | None]:
+        """Raw 15-number observation -> (exactly what the network saw in training, (s,S) order or None).
+
+        Call once per period: for the hybrid it asks the (s,S) rule for this
+        period's order, as the training wrapper does.
+        """
+        base = np.asarray(self.rule.act(obs, t), dtype=np.float64) if self.bound else None
         x = trim_observation(np.asarray(obs, dtype=np.float32))
+        extra = extra_features(self.core, base_order=base if self.f["residual_base_obs"] else None,
+                               demand_history=int(self.f["demand_history"]))
+        x = np.concatenate([x, extra.astype(np.float32)])
         if self.obs_scale:
             x = x / self.obs_scale  # fixed-scale runs: same division as ScaleObservation
-        x = self.vecnorm.normalize_obs(x)  # running-statistics runs: same scaling as training (no-op if norm_obs is off)
+        return self.vecnorm.normalize_obs(x), base  # running-statistics runs: same scaling as training
+
+    def act(self, obs: np.ndarray, t: int) -> np.ndarray:
+        x, base = self.network_input(obs, t)
         a, _ = self.model.predict(x, deterministic=self.deterministic)
-        a = np.clip(a, -1.0, 1.0)
-        return (a + 1.0) / 2.0 * self.max_order  # [-1, 1] -> units, as ScaleAction does
+        if self.bound:
+            order = combine(base, a, self.bound, self.core.action_space.high)
+            self.last_base, self.last_residual = base, order - base
+            return order
+        a = np.clip(np.asarray(a, dtype=np.float64), -1.0, 1.0)  # float64, exactly as ScaleAction computes it
+        return (a + 1.0) / 2.0 * self.max_order  # [-1, 1] -> units
 
 
 def load_rl_policy(run_dir: str | Path, *, clip_obs: float | None = None):
     """Factory with the ``(env, seed) -> Policy`` signature ``evaluate`` expects.
 
-    The model is loaded once and reused across regimes and seeds; the policy
-    itself carries no episode state, so sharing it is safe.
+    The model is loaded once and reused across regimes and seeds; per-episode
+    state (the simulator handle and the hybrid's (s,S) rule) is rebuilt in
+    ``reset``, which run_episode calls at the start of every episode.
     """
     policy = SB3Policy.from_run_dir(run_dir, clip_obs=clip_obs)
     return lambda env, seed: policy

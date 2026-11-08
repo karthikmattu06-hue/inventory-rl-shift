@@ -39,12 +39,18 @@ ROOT = Path(__file__).resolve().parents[1]
 RESULTS = ROOT / "results"
 
 # Display names, in table order.  Informed rules are a diagnostic, shown below a rule.
-MAIN = {"ppo": "PPO", "sac": "SAC", "sS_blind": "(s,S)", "base_stock_blind": "Base-stock", "order20": "Order 20"}
+MAIN = {"ppo": "PPO", "sac": "SAC", "residual5": "Hybrid (s,S)+PPO", "ppo_hist5": "PPO + demand history",
+        "sS_blind": "(s,S)", "base_stock_blind": "Base-stock", "order20": "Order 20"}
+# Hybrid bound sensitivity (Stage 3): main result is the +/-5 bound fixed in advance; wider bounds shown separately.
+SENSITIVITY = {"residual10": "Hybrid, bound 10", "residual20": "Hybrid, bound 20"}
+SHORT = {"ppo": "PPO", "sac": "SAC", "residual5": "Hybrid", "ppo_hist5": "PPO+hist", "sS_blind": "(s,S)",
+         "base_stock_blind": "Base-stock", "order20": "Order 20", "residual10": "Hybrid-10", "residual20": "Hybrid-20"}
 INFORMED = {"sS_informed": "(s,S), true mean", "base_stock_informed": "Base-stock, true mean"}
 REGIME_NAMES = {"stationary": "Stationary", "trend": "Trend", "seasonal": "Seasonal", "shock": "Shock",
                 "heavy_tailed": "Heavy-tailed", "long_horizon": "Long horizon",
                 "trend_seasonal_shock": "Trend+seasonal+shock"}
 PAIRS = [("ppo", "sS_blind"), ("sac", "sS_blind"), ("ppo", "sac")]
+STAGE3_PAIRS = [("residual5", "sS_blind"), ("residual5", "ppo"), ("ppo_hist5", "ppo")]
 
 # Normaliser ablation: (variant, base model it is compared with, display name).
 ABLATIONS = [("ppo_fixed", "ppo", "PPO, fixed-scale inputs"),
@@ -53,8 +59,15 @@ ABLATIONS = [("ppo_fixed", "ppo", "PPO, fixed-scale inputs"),
 
 # Figure: validated categorical slots 1-4 (dataviz reference palette) + distinct markers,
 # so identity never rests on colour alone.
-FIG_POLICIES = {"ppo": ("#2a78d6", "o"), "sac": ("#eb6834", "s"), "sS_blind": ("#1baf7a", "D"), "base_stock_blind": ("#eda100", "^")}
+FIG_POLICIES = {"ppo": ("#2a78d6", "o"), "sac": ("#eb6834", "s"), "residual5": ("#e87ba4", "v"),
+                "sS_blind": ("#1baf7a", "D"), "base_stock_blind": ("#eda100", "^")}
 INK, MUTED, GRID = "#2b2b29", "#6b6a63", "#e4e3de"
+
+
+def present(df: pd.DataFrame, names: dict) -> dict:
+    """The subset of ``names`` that has rows in the scores (Stage 3 policies may be absent)."""
+    have = set(df["policy"].unique())
+    return {k: v for k, v in names.items() if k in have}
 
 
 def tex_escape(s: str) -> str:
@@ -88,16 +101,17 @@ def to_tex_grid(tab: pd.DataFrame, regimes: list[str], caption: str, label: str,
             lines.append(" & ".join([tex_escape(name)] + cells) + r" \\")
 
     block(MAIN)
-    if tab.policy.isin(INFORMED.keys()).any():
-        lines.append(r"\midrule")
-        block(INFORMED)
+    for extra in (SENSITIVITY, INFORMED):
+        if tab.policy.isin(extra.keys()).any():
+            lines.append(r"\midrule")
+            block(extra)
     lines += [r"\bottomrule", r"\end{tabular}", rf"\end{{{env}}}", ""]
     return "\n".join(lines)
 
 
 def drop_table(df, regimes: list[str], reps: int) -> pd.DataFrame:
     rows = []
-    for pol in list(MAIN) + list(INFORMED):
+    for pol in list(present(df, {**MAIN, **SENSITIVITY, **INFORMED})):
         base = score_matrix(df, pol, "stationary")
         for reg in regimes:
             if reg == "stationary":
@@ -107,21 +121,24 @@ def drop_table(df, regimes: list[str], reps: int) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def paired_table(df, regimes: list[str], reps: int) -> pd.DataFrame:
+def paired_table(df, regimes: list[str], reps: int, pairs=PAIRS) -> pd.DataFrame:
+    have = set(df["policy"].unique())
+    pairs = [(a, b) for a, b in pairs if a in have and b in have]
     rows = []
     for reg in regimes:
-        for a, b in PAIRS:
+        for a, b in pairs:
             d, p = paired_difference(score_matrix(df, a, reg), score_matrix(df, b, reg), reps=reps)
             rows.append({"regime": reg, "a": a, "b": b, "diff": d.value, "diff_lo": d.lo, "diff_hi": d.hi,
                          "p_improve": p.value, "p_lo": p.lo, "p_hi": p.hi})
     return pd.DataFrame(rows)
 
 
-def paired_tex(tab: pd.DataFrame, regimes: list[str]) -> str:
-    head = " & ".join(["Regime"] + [f"{MAIN[a]} $-$ {MAIN[b]}" for a, b in PAIRS]) + r" \\"
+def paired_tex(tab: pd.DataFrame, regimes: list[str], label: str = "tab:paired") -> str:
+    pairs = list(dict.fromkeys(zip(tab["a"], tab["b"])))
+    head = " & ".join(["Regime"] + [f"{SHORT[a]} $-$ {SHORT[b]}" for a, b in pairs]) + r" \\"
     lines = [r"\begin{table*}[t]", r"\centering", r"\footnotesize",
              r"\caption{Paired comparisons on the same demand paths. Each cell: difference in profit as \% of the oracle [95\% CI]; below it, the probability that a random run of the first policy beats the second on the same path [95\% CI]. An interval that excludes 0 (difference) or 0.5 (probability) indicates a reliable difference.}",
-             r"\label{tab:paired}", r"\begin{tabular}{l" + "c" * len(PAIRS) + "}", r"\toprule", head, r"\midrule"]
+             rf"\label{{{label}}}", r"\begin{tabular}{l" + "c" * len(pairs) + "}", r"\toprule", head, r"\midrule"]
     for reg in regimes:
         sub = tab[tab.regime == reg]
         d = [f"{r.diff:+.1f} [{r.diff_lo:+.1f}, {r.diff_hi:+.1f}]" for r in sub.itertuples()]
@@ -134,7 +151,7 @@ def paired_tex(tab: pd.DataFrame, regimes: list[str]) -> str:
 
 def plot_drops(tab: pd.DataFrame, regimes: list[str]) -> None:
     shifted = [r for r in regimes if r != "stationary"]
-    pols = list(FIG_POLICIES)
+    pols = [p for p in FIG_POLICIES if (tab.policy == p).any()]
     fig, ax = plt.subplots(figsize=(6.4, 4.0), dpi=200)
     gap = 0.17
     for i, pol in enumerate(pols):
@@ -143,7 +160,7 @@ def plot_drops(tab: pd.DataFrame, regimes: list[str]) -> None:
         y = np.arange(len(shifted)) + (i - (len(pols) - 1) / 2) * gap
         ax.hlines(y, sub["lo"], sub["hi"], color=color, lw=2, zorder=2)
         ax.scatter(sub["drop"], y, color=color, marker=marker, s=34, zorder=3, edgecolor="white", linewidth=1.2,
-                   label=MAIN[pol])
+                   label=SHORT[pol])
     ax.axvline(0, color=MUTED, lw=1, zorder=1)
     ax.set_yticks(np.arange(len(shifted)), [REGIME_NAMES[r] for r in shifted], fontsize=8.5, color=INK)
     ax.invert_yaxis()  # first regime on top
@@ -154,11 +171,39 @@ def plot_drops(tab: pd.DataFrame, regimes: list[str]) -> None:
         ax.spines[side].set_visible(False)
     ax.spines["bottom"].set_color(MUTED)
     ax.tick_params(colors=MUTED, labelsize=8, length=0)
-    ax.legend(loc="lower left", frameon=False, fontsize=8, labelcolor=INK, ncol=4, bbox_to_anchor=(0, 1.0))
+    ax.legend(loc="lower left", frameon=False, fontsize=8, labelcolor=INK, ncol=len(pols), bbox_to_anchor=(0, 1.0))
     fig.tight_layout()
     for ext in ("png", "pdf"):
         fig.savefig(RESULTS / f"stage2_drop.{ext}", bbox_inches="tight")
     plt.close(fig)
+
+
+def deviation_summary(dev: pd.DataFrame, regimes: list[str], reps: int) -> pd.DataFrame:
+    """Per hybrid policy and regime: mean |correction| with a bootstrap CI (same nested scheme
+    as the scores: training runs, then demand paths) and the share of periods at the bound."""
+    rows = []
+    for pol in dev["policy"].unique():
+        for reg in regimes:
+            sub = dev[(dev.policy == pol) & (dev.regime == reg)]
+            m = sub.pivot(index="train_seed", columns="eval_seed", values="mean_abs_residual").to_numpy()
+            e = interval(m, reps=reps)
+            rows.append({"policy": pol, "regime": reg, "bound": sub["bound"].iloc[0], "mean_abs": e.value, "lo": e.lo,
+                         "hi": e.hi, "at_bound": sub["share_at_bound"].mean(), "mean_signed": sub["mean_residual"].mean()})
+    return pd.DataFrame(rows)
+
+
+def deviation_tex(dev: pd.DataFrame, regimes: list[str]) -> str:
+    lines = [r"\begin{table*}[t]", r"\centering", r"\footnotesize",
+             r"\caption{How far the learned correction moved the (s,S) orders. Each cell: mean absolute correction in units per link per period [95\% CI]; below it, the share of periods in which the correction sat at its bound. Mean demand is 20 units per period.}",
+             r"\label{tab:deviation}", r"\begin{tabular}{l" + "c" * len(regimes) + "}", r"\toprule",
+             " & ".join(["Hybrid"] + [REGIME_NAMES[r] for r in regimes]) + r" \\", r"\midrule"]
+    for pol in dev["policy"].unique():
+        sub = dev[dev.policy == pol].set_index("regime").reindex(regimes)
+        name = f"bound $\\pm${int(sub['bound'].iloc[0])}"
+        lines.append(" & ".join([name] + [f"{r.mean_abs:.2f} [{r.lo:.2f}, {r.hi:.2f}]" for r in sub.itertuples()]) + r" \\")
+        lines.append(" & ".join([""] + [f"{100 * r.at_bound:.0f}\\% at bound" for r in sub.itertuples()]) + r" \\[2pt]")
+    lines += [r"\bottomrule", r"\end{tabular}", r"\end{table*}", ""]
+    return "\n".join(lines)
 
 
 def main() -> None:
@@ -169,7 +214,7 @@ def main() -> None:
 
     df = pd.read_csv(args.scores)
     regimes = list(yaml.safe_load((ROOT / "configs" / "experiment.yaml").read_text())["test_regimes"])
-    all_pols = {**MAIN, **INFORMED}
+    all_pols = present(df, {**MAIN, **SENSITIVITY, **INFORMED})
 
     head = estimate_table(df, all_pols, regimes, mean_score, args.reps)
     head.to_csv(RESULTS / "stage2_headline.csv", index=False)
@@ -191,6 +236,21 @@ def main() -> None:
     pairs = paired_table(df, regimes, args.reps)
     pairs.to_csv(RESULTS / "stage2_paired.csv", index=False)
     (RESULTS / "stage2_paired.tex").write_text(paired_tex(pairs, regimes))
+    pairs3 = paired_table(df, regimes, args.reps, pairs=STAGE3_PAIRS)
+    if not pairs3.empty:
+        pairs3.to_csv(RESULTS / "stage3_paired.csv", index=False)
+        (RESULTS / "stage3_paired.tex").write_text(paired_tex(pairs3, regimes, label="tab:paired-stage3"))
+        pairs = pd.concat([pairs, pairs3], ignore_index=True)  # for the console summary
+
+    dev_path = Path(args.scores).with_name("stage3_deviation.csv")
+    if dev_path.exists():
+        dev = deviation_summary(pd.read_csv(dev_path), regimes, args.reps)
+        dev.to_csv(RESULTS / "stage3_deviation_summary.csv", index=False)
+        (RESULTS / "stage3_deviation.tex").write_text(deviation_tex(dev, regimes))
+        print("hybrid: mean |correction| to (s,S), units per link per period [95% CI]; share of periods at the bound\n")
+        for r in dev.itertuples():
+            print(f"  {SHORT.get(r.policy, r.policy):<10} {r.regime:<13} {r.mean_abs:5.2f} [{r.lo:5.2f}, {r.hi:5.2f}]   at bound {100 * r.at_bound:4.1f}%")
+        print()
 
     if (df.regime == "trend_seasonal_shock").any():
         comb = estimate_table(df, all_pols, ["trend_seasonal_shock"], mean_score, args.reps)
@@ -200,10 +260,10 @@ def main() -> None:
             r"Appendix: the benchmark's combined regime (trend, seasonal swing and shock together), mean [95\% CI].",
             "tab:combined", wide=False))
 
-    present = [a for a in ABLATIONS if (df.policy == a[0]).any()]
-    if present:
+    abl_present = [a for a in ABLATIONS if (df.policy == a[0]).any()]
+    if abl_present:
         rows = []
-        for var, base, name in present:
+        for var, base, name in abl_present:
             for reg in regimes:
                 d, p = paired_difference(score_matrix(df, var, reg), score_matrix(df, base, reg), reps=args.reps)
                 v = interval(score_matrix(df, var, reg), reps=args.reps)
@@ -216,7 +276,7 @@ def main() -> None:
                  r"\caption{Input-normalisation ablation. Each cell: the variant's profit as \% of the oracle, and below it the paired difference from the default model of the same algorithm [95\% CI].}",
                  r"\label{tab:ablation-norm}", r"\begin{tabular}{l" + "c" * len(regimes) + "}", r"\toprule",
                  " & ".join(["Variant"] + [REGIME_NAMES[r] for r in regimes]) + r" \\", r"\midrule"]
-        for var, base, name in present:
+        for var, base, name in abl_present:
             sub = abl[abl.variant == var].set_index("regime").reindex(regimes)
             lines.append(" & ".join([tex_escape(name)] + [f"{x:.1f}" for x in sub.score]) + r" \\")
             lines.append(" & ".join([""] + [f"{r.diff:+.1f} [{r.diff_lo:+.1f}, {r.diff_hi:+.1f}]" for r in sub.itertuples()]) + r" \\[2pt]")
@@ -228,13 +288,13 @@ def main() -> None:
         print()
 
     # Console summary: the headline table and the paired comparisons, compact.
-    show = head[head.policy.isin(MAIN)].copy()
+    show = head[head.policy.isin(present(df, MAIN))].copy()
     show["cell"] = [Estimate(v, l, h).fmt() for v, l, h in zip(show.value, show.lo, show.hi)]
     print("mean % of oracle [95% CI]\n")
-    print(show.pivot(index="policy", columns="regime", values="cell").reindex(index=list(MAIN), columns=regimes).to_string())
+    print(show.pivot(index="policy", columns="regime", values="cell").reindex(index=list(present(df, MAIN)), columns=regimes).to_string())
     print("\npaired differences (points) and P(improvement)\n")
     for r in pairs.itertuples():
-        print(f"  {r.regime:<13} {MAIN[r.a]:>4} - {MAIN[r.b]:<6} {r.diff:+5.1f} [{r.diff_lo:+5.1f}, {r.diff_hi:+5.1f}]"
+        print(f"  {r.regime:<13} {SHORT[r.a]:>8} - {SHORT[r.b]:<8} {r.diff:+5.1f} [{r.diff_lo:+5.1f}, {r.diff_hi:+5.1f}]"
               f"   P={r.p_improve:.2f} [{r.p_lo:.2f}, {r.p_hi:.2f}]")
     print("\nwrote results/stage2_{headline,iqm,drop,paired,combined}.* ")
 

@@ -44,7 +44,7 @@ from stable_baselines3.common.monitor import Monitor
 from stable_baselines3.common.vec_env import DummyVecEnv, VecNormalize
 
 from invshift.evaluate import evaluate
-from invshift.policies.rl import SB3Policy
+from invshift.policies.rl import SB3Policy, env_kwargs, features_from
 from invshift.wrappers import make_rl_env
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -78,6 +78,12 @@ def obs_scale_of(cfg: dict) -> float | None:
     return float(cfg["obs_scale"]) if cfg["obs_norm"] == "fixed" else None
 
 
+def features_of(cfg: dict) -> dict:
+    """Everything that changes what the network sees or what its output means.
+    Saved in run.json so evaluation rebuilds the same pipeline (policies/rl.py)."""
+    return features_from({**cfg, "obs_scale": obs_scale_of(cfg)})
+
+
 # --------------------------------------------------------------------------
 # Learning-curve callback
 # --------------------------------------------------------------------------
@@ -98,8 +104,7 @@ class LearningCurveCallback(BaseCallback):
         self.next_eval = 0
 
     def _evaluate_now(self) -> dict:
-        policy = SB3Policy(self.model, self.vecnorm, name=self.name, max_order=self.cfg["max_order"],
-                            obs_scale=obs_scale_of(self.cfg))
+        policy = SB3Policy(self.model, self.vecnorm, name=self.name, features=features_of(self.cfg))
         df = evaluate(
             {self.name: lambda env, seed: policy},
             regimes=[self.cfg["train_regime"]],
@@ -163,8 +168,7 @@ def main() -> None:
 
     def make_one(i: int):
         def _init():
-            env = make_rl_env(cfg["train_regime"], backlog=cfg["backlog"], max_order=cfg["max_order"],
-                              obs_scale=obs_scale_of(cfg))
+            env = make_rl_env(cfg["train_regime"], backlog=cfg["backlog"], **env_kwargs(features_of(cfg)))
             env.reset(seed=10_000 * (args.seed + 1) + i)  # far from tuning/eval seeds
             return Monitor(env)  # records episode returns for SB3's own logs
 
@@ -200,6 +204,7 @@ def main() -> None:
                 "max_order": cfg["max_order"],
                 "obs_norm": cfg["obs_norm"],
                 "obs_scale": obs_scale_of(cfg),
+                "features": features_of(cfg),
                 "gamma": cfg["gamma"],
                 "n_envs": cfg["n_envs"],
                 "train_regime": cfg["train_regime"],

@@ -30,6 +30,10 @@ Outputs
 -------
 ``results/stage2_scores.csv``   one row per (policy, train_seed, regime, eval_seed): profit,
                                 % of oracle, fill rate, average inventory, backlog, order variability.
+``results/stage3_deviation.csv``  hybrid policies only: per episode, how far the learned correction moved
+                                the (s,S) orders (mean |correction| per link, share of periods at the bound)
+``results/stage3_residual_trace.csv``  hybrid policies only: the (s,S) order and the correction, period by
+                                period, on the trace seed
 ``results/stage2_traces.csv``   period-by-period record (demand, retail stock, backlog, the three
                                 orders, profit) for one demand path per regime and every policy;
                                 Stage 5's failure analysis reads this.
@@ -88,6 +92,35 @@ def rl_factories(models: dict[str, tuple[Path, float | None]]) -> list[tuple[str
             seed = int(run_json.parent.name.removeprefix("seed"))
             out.append((name, seed, load_rl_policy(run_json.parent, clip_obs=clip)))
     return out
+
+
+def deviation_for(name: str, train_seed: int, factory, regime: str, seed: int, backlog: bool):
+    """Play one episode with a hybrid policy and record (s,S)'s order and the correction each period."""
+    env = make_env(regime, backlog=backlog)
+    obs, _ = env.reset(seed=seed)
+    pol = factory(env, seed)
+    pol.reset(env)
+    rows, done, t = [], False, 0
+    while not done:
+        order = pol.act(obs, t)
+        rows.append({"t": t, **{f"base_link{k + 1}": b for k, b in enumerate(pol.last_base)},
+                     **{f"residual_link{k + 1}": r for k, r in enumerate(pol.last_residual)}})
+        obs, _, term, trunc, _ = env.step(order)
+        done, t = term or trunc, t + 1
+    per_period = pd.DataFrame(rows)
+    res = per_period.filter(like="residual_link").to_numpy()
+    summary = {
+        "policy": name, "train_seed": train_seed, "regime": regime, "eval_seed": seed, "bound": pol.bound,
+        "mean_abs_residual": float(np.abs(res).mean()),            # units per link per period
+        "share_at_bound": float((np.abs(res) >= pol.bound - 1e-6).mean()),  # how often learning wanted more freedom
+        "mean_residual": float(res.mean()),                         # + = orders more than (s,S), - = less
+        "mean_base_order": float(per_period.filter(like="base_link").to_numpy().mean()),
+    }
+    per_period.insert(0, "policy", name)
+    per_period.insert(1, "train_seed", train_seed)
+    per_period.insert(2, "regime", regime)
+    per_period.insert(3, "eval_seed", seed)
+    return summary, per_period
 
 
 def traces_for(policy_name: str, train_seed, factory, regime: str, seed: int, backlog: bool) -> pd.DataFrame:
@@ -152,6 +185,21 @@ def main() -> None:
     traces = [traces_for(k, pd.NA, f, r, args.trace_seed, backlog) for k, (_, f) in CLASSICAL.items() for r in regimes]
     traces += [traces_for(n, s, f, r, args.trace_seed, backlog) for n, s, f in rl for r in regimes]
     pd.concat(traces, ignore_index=True).to_csv(out / "stage2_traces.csv", index=False)
+
+    # Hybrid policies: how far did learning move the (s,S) orders?  (Prof. Baheri's point 4.)
+    hybrids = [(n, s_, f) for n, s_, f in rl if getattr(f(None, 0), "bound", None)]
+    if hybrids:
+        summ, per = [], []
+        for n, s_, f in hybrids:
+            for r in regimes:
+                for sd in seeds:
+                    row, trace = deviation_for(n, s_, f, r, sd, backlog)
+                    summ.append(row)
+                    if sd == args.trace_seed:
+                        per.append(trace)
+        pd.DataFrame(summ).to_csv(out / "stage3_deviation.csv", index=False)
+        pd.concat(per, ignore_index=True).to_csv(out / "stage3_residual_trace.csv", index=False)
+        print(f"hybrid deviation: {len(summ)} episodes -> {out / 'stage3_deviation.csv'}")
 
     print(f"\n{len(scores)} episodes in {time.perf_counter() - t0:.0f}s -> {out / 'stage2_scores.csv'}")
     quick = scores.groupby(["policy", "regime"])["pct_of_oracle"].mean().unstack().reindex(columns=regimes).round(1)

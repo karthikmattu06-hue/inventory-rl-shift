@@ -1,0 +1,22 @@
+# Stage 3 final training runs (scripts/sweep.py reads this file).
+#
+# Not a hyper-parameter search: every variant uses PPO's Stage 1 default
+# settings and the same 5 training seeds as the PPO and SAC finals.
+#   residual5   main hybrid result; bound fixed in advance at +/-5 units per link
+#   residual10, residual20   bound sensitivity only
+#   hist5       PPO with the last 5 periods of demand in the observation
+#
+#   python scripts/sweep.py configs/stage3_train.yaml --jobs 2 --results results/stage3_training
+#
+# Runs land in runs/ppo/<name>/seed<k>/, ready for scripts/run_grid.py.
+
+algo: ppo
+timesteps: 1000000
+seeds: [0, 1, 2, 3, 4]
+last_k_steps: 100000
+
+grid:
+  residual5:  {residual_bound: 5}
+  residual10: {residual_bound: 10}
+  residual20: {residual_bound: 20}
+  hist5:      {demand_history: 5}
