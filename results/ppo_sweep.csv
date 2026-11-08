@@ -1,0 +1,9 @@
+config,overrides,n_seeds,pct_of_oracle_lastk_mean,pct_of_oracle_lastk_std,per_seed
+default,{},3,85.85,0.29,85.5 86.2 85.8
+ent_0.01,"{""ppo.ent_coef"": 0.01}",3,85.56,0.31,85.2 86.0 85.5
+net_256,"{""ppo.policy_kwargs.net_arch"": [256, 256]}",3,85.56,0.42,85.0 86.0 85.7
+nsteps_256,"{""ppo.n_steps"": 256}",3,85.46,0.57,85.4 86.2 84.8
+gamma_0.995,"{""gamma"": 0.995}",3,84.79,0.09,84.7 84.8 84.9
+lr_1e-3,"{""ppo.learning_rate"": 0.001}",3,84.71,0.22,85.0 84.7 84.4
+lr_1e-4,"{""ppo.learning_rate"": 0.0001}",3,84.26,0.35,84.2 83.9 84.7
+nsteps_2048,"{""ppo.n_steps"": 2048, ""ppo.batch_size"": 512}",3,83.45,0.26,83.3 83.2 83.8

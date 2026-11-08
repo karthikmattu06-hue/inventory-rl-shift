@@ -1,0 +1,41 @@
+\begin{table}[t]
+\centering
+\small
+\caption{PPO hyper-parameter sweep on stationary demand. Mean and standard deviation over 3 seeds of profit as \% of the oracle, averaged over the last part of each run. $\dagger$ marks the configuration used for the final runs.}
+\label{tab:sweep-ppo}
+\begin{tabular}{lrr}
+\toprule
+Configuration & Mean (\%) & Std \\
+\midrule
+default$^\dagger$ & 85.85 & 0.29 \\
+ent\_0.01 & 85.56 & 0.31 \\
+net\_256 & 85.56 & 0.42 \\
+nsteps\_256 & 85.46 & 0.57 \\
+gamma\_0.995 & 84.79 & 0.09 \\
+lr\_1e-3 & 84.71 & 0.22 \\
+lr\_1e-4 & 84.26 & 0.35 \\
+nsteps\_2048 & 83.45 & 0.26 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\small
+\caption{SAC hyper-parameter sweep on stationary demand. Mean and standard deviation over 3 seeds of profit as \% of the oracle, averaged over the last part of each run. $\dagger$ marks the configuration used for the final runs.}
+\label{tab:sweep-sac}
+\begin{tabular}{lrr}
+\toprule
+Configuration & Mean (\%) & Std \\
+\midrule
+utd\_1$^\dagger$ & 85.71 & 0.07 \\
+lr\_1e-3 & 85.55 & 0.11 \\
+default & 84.94 & 0.21 \\
+ent\_0.01 & 84.22 & 0.46 \\
+net\_64 & 83.77 & 1.68 \\
+ent\_0.1 & 82.03 & 0.22 \\
+lr\_1e-4 & 78.72 & 1.61 \\
+gamma\_0.995 & 75.39 & 12.25 \\
+\bottomrule
+\end{tabular}
+\end{table}
