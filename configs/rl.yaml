@@ -5,6 +5,8 @@
 
 max_order: 100        # order-size cap per link after rescaling the [-1, 1] policy output (see wrappers.py)
 gamma: 0.99           # training discount (Baheri: slightly below 1); scoring stays undiscounted
+obs_norm: running     # "running" = VecNormalize statistics (default); "fixed" = divide by obs_scale (ablation)
+obs_scale: 100        # divisor used only when obs_norm is "fixed" (the order cap, in units)
 n_envs: 4             # parallel copies of the env for rollouts (one per CPU core on the Mac)
 
 # Seeds used to pick hyper-parameters and draw learning curves.  Deliberately

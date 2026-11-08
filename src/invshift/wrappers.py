@@ -80,6 +80,28 @@ class TrimObservation(gym.ObservationWrapper):
         return obs[self.keep]
 
 
+class ScaleObservation(gym.ObservationWrapper):
+    """Divide every observation by one fixed constant (the "fixed-scale" ablation).
+
+    The default pipeline standardises observations with running statistics
+    learned on stationary demand (VecNormalize).  Under a demand shift those
+    statistics no longer fit: a backlog that was rare in training becomes 40+
+    standard deviations "large" and is clipped.  Dividing by a constant chosen
+    from the problem itself (the order cap, 100 units) gives the network inputs
+    of a sensible size without learning anything from the training data, so
+    nothing about the input depends on which regime the agent was trained on.
+    """
+
+    def __init__(self, env: gym.Env, scale: float):
+        super().__init__(env)
+        self.scale = float(scale)
+        sp = env.observation_space
+        self.observation_space = gym.spaces.Box(low=sp.low / self.scale, high=sp.high / self.scale, dtype=sp.dtype)
+
+    def observation(self, obs: np.ndarray) -> np.ndarray:
+        return obs / self.scale
+
+
 def trim_observation(obs: np.ndarray, drop: tuple[int, ...] = DROP_OBS) -> np.ndarray:
     """Same trimming as ``TrimObservation`` but for a bare array (used when a saved
     agent is evaluated through the *raw* environment, see ``policies/rl.py``)."""
@@ -93,13 +115,17 @@ def make_rl_env(
     backlog: bool = True,
     num_periods: int | None = None,
     max_order: float = MAX_ORDER,
+    obs_scale: float | None = None,
 ) -> gym.Env:
-    """The environment an RL agent trains on: ``make_env`` plus the two wrappers.
+    """The environment an RL agent trains on: ``make_env`` plus the wrappers.
 
     Order matters only for readability here (the wrappers touch different
-    things).  Normalisation of observations and rewards is NOT done here; that
-    is SB3's ``VecNormalize`` job in ``scripts/train.py``, because its running
-    statistics must be saved with the model.
+    things).  By default observations are left in units and standardised later
+    by SB3's ``VecNormalize`` in ``scripts/train.py``, because its running
+    statistics must be saved with the model.  With ``obs_scale`` set (the
+    fixed-scale ablation), observations are divided by that constant here
+    instead, and train.py turns VecNormalize's observation part off.
     """
     env = make_env(regime, backlog=backlog, num_periods=num_periods)
-    return TrimObservation(ScaleAction(env, max_order=max_order))
+    env = TrimObservation(ScaleAction(env, max_order=max_order))
+    return ScaleObservation(env, obs_scale) if obs_scale else env

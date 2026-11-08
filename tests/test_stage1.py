@@ -81,21 +81,44 @@ def test_constant_policy_is_the_learned_nothing_floor():
     assert 70 < df["pct_of_oracle"].iloc[0] < 80  # ~74% on seed 42
 
 
+def test_fixed_scale_observation():
+    plain = make_rl_env("stationary")
+    scaled = make_rl_env("stationary", obs_scale=100)
+    o1, _ = plain.reset(seed=4)
+    o2, _ = scaled.reset(seed=4)
+    assert np.allclose(o1 / 100, o2)
+
+
 @pytest.mark.slow
-def test_tiny_ppo_run_end_to_end(tmp_path):
-    """A few hundred steps of PPO: proves train.py, saving, loading and evaluation agree."""
+@pytest.mark.parametrize("obs_norm", ["running", "fixed"])
+def test_tiny_ppo_run_end_to_end(tmp_path, obs_norm):
+    """A few hundred steps of PPO: proves train.py, saving, loading and evaluation agree,
+    for both observation pipelines; and that the adapter reproduces the training-time input."""
     cmd = [
         sys.executable, str(ROOT / "scripts" / "train.py"),
         "--algo", "ppo", "--seed", "0", "--timesteps", "512", "--tag", "test", "--out", str(tmp_path), "--quiet",
         "--set", "n_envs=2", "--set", "ppo.n_steps=64", "--set", "ppo.batch_size=32", "--set", "ppo.n_epochs=1",
-        "--set", "eval_every=256", "--set", "tuning_seeds=[100,101]",
+        "--set", "eval_every=256", "--set", "tuning_seeds=[100,101]", "--set", f"obs_norm={obs_norm}",
     ]
     subprocess.run(cmd, check=True, cwd=ROOT)
     run_dir = tmp_path / "ppo" / "test" / "seed0"
     assert (run_dir / "model.zip").exists() and (run_dir / "vecnormalize.pkl").exists()
 
-    from invshift.policies.rl import load_rl_policy
+    from invshift.policies.rl import SB3Policy, load_rl_policy
 
     df = evaluate({"ppo": load_rl_policy(run_dir)}, regimes=["stationary", "long_horizon"], seeds=[42], verbose=False)
     assert np.isfinite(df["pct_of_oracle"]).all()
     assert (df["regime"] == "long_horizon").any()  # the 100-period regime works with the trimmed observation
+
+    # The adapter on a raw observation must equal what training fed the network.
+    pol = SB3Policy.from_run_dir(run_dir)
+    raw_obs, _ = make_env("stationary").reset(seed=9)
+    train_obs, _ = make_rl_env("stationary", obs_scale=pol.obs_scale).reset(seed=9)
+    expected = pol.vecnorm.normalize_obs(train_obs.astype(np.float32))
+    x = trim_observation(raw_obs.astype(np.float32))
+    x = x / pol.obs_scale if pol.obs_scale else x
+    assert np.allclose(pol.vecnorm.normalize_obs(x), expected)
+    assert (pol.obs_scale is None) == (obs_norm == "running")
+
+    # "No clipping" evaluation only lifts the limit.
+    assert SB3Policy.from_run_dir(run_dir, clip_obs=float("inf")).vecnorm.clip_obs == float("inf")

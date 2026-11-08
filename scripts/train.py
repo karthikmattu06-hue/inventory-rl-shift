@@ -71,6 +71,13 @@ def load_config(rl_path: Path, exp_path: Path, overrides: list[str]) -> dict:
     return cfg
 
 
+def obs_scale_of(cfg: dict) -> float | None:
+    """The fixed divisor for observations, or None when running statistics are used."""
+    if cfg["obs_norm"] not in ("running", "fixed"):
+        raise ValueError(f"obs_norm must be 'running' or 'fixed', got {cfg['obs_norm']!r}")
+    return float(cfg["obs_scale"]) if cfg["obs_norm"] == "fixed" else None
+
+
 # --------------------------------------------------------------------------
 # Learning-curve callback
 # --------------------------------------------------------------------------
@@ -91,7 +98,8 @@ class LearningCurveCallback(BaseCallback):
         self.next_eval = 0
 
     def _evaluate_now(self) -> dict:
-        policy = SB3Policy(self.model, self.vecnorm, name=self.name, max_order=self.cfg["max_order"])
+        policy = SB3Policy(self.model, self.vecnorm, name=self.name, max_order=self.cfg["max_order"],
+                            obs_scale=obs_scale_of(self.cfg))
         df = evaluate(
             {self.name: lambda env, seed: policy},
             regimes=[self.cfg["train_regime"]],
@@ -155,14 +163,19 @@ def main() -> None:
 
     def make_one(i: int):
         def _init():
-            env = make_rl_env(cfg["train_regime"], backlog=cfg["backlog"], max_order=cfg["max_order"])
+            env = make_rl_env(cfg["train_regime"], backlog=cfg["backlog"], max_order=cfg["max_order"],
+                              obs_scale=obs_scale_of(cfg))
             env.reset(seed=10_000 * (args.seed + 1) + i)  # far from tuning/eval seeds
             return Monitor(env)  # records episode returns for SB3's own logs
 
         return _init
 
     venv = DummyVecEnv([make_one(i) for i in range(cfg["n_envs"])])
-    venv = VecNormalize(venv, norm_obs=True, norm_reward=True, gamma=cfg["gamma"])
+    # obs_norm = "running" (default): standardise observations with running statistics.
+    # obs_norm = "fixed" (ablation): observations were already divided by obs_scale in
+    # make_rl_env, so VecNormalize only scales rewards.  Reward scaling affects training
+    # only; evaluation always scores raw profit.
+    venv = VecNormalize(venv, norm_obs=cfg["obs_norm"] == "running", norm_reward=True, gamma=cfg["gamma"])
 
     hp = dict(cfg[args.algo])
     model = ALGOS[args.algo]("MlpPolicy", venv, seed=args.seed, gamma=cfg["gamma"], verbose=0, device="cpu", **hp)
@@ -185,6 +198,8 @@ def main() -> None:
                 "seed": args.seed,
                 "timesteps": args.timesteps,
                 "max_order": cfg["max_order"],
+                "obs_norm": cfg["obs_norm"],
+                "obs_scale": obs_scale_of(cfg),
                 "gamma": cfg["gamma"],
                 "n_envs": cfg["n_envs"],
                 "train_regime": cfg["train_regime"],

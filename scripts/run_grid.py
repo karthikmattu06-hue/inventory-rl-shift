@@ -5,12 +5,18 @@ Usage (repo root, venv active)::
     python scripts/run_grid.py                                     # PPO + SAC finals, all regimes
     python scripts/run_grid.py --models ppo=runs/ppo/final sac=runs/sac/final residual=runs/residual/final
 
+    # normaliser ablation: fixed-scale PPO, and the existing models evaluated without clipping
+    python scripts/run_grid.py --models ppo=runs/ppo/final sac=runs/sac/final \
+        ppo_fixed=runs/ppo/fixedscale ppo_noclip=runs/ppo/final:noclip sac_noclip=runs/sac/final:noclip
+
 What it does
 ------------
 * RL policies: each ``name=folder`` points at a folder of ``seed*/`` runs from
   ``scripts/train.py``.  Every training seed becomes its own row set, labelled
   ``train_seed``, because training luck is one of the two sources of
   variation the statistics have to account for.
+* A ``:noclip`` suffix on the folder evaluates the same models with the
+  normaliser's clipping limit removed (see ``SB3Policy.from_run_dir``).
 * Classical policies: base-stock and (s,S), each blind and informed, and the
   "order 20 every period" floor.  They have no training seed (``train_seed`` is
   empty), only demand-path luck.
@@ -58,24 +64,29 @@ CLASSICAL = {
 APPENDIX_REGIMES = ["trend_seasonal_shock"]
 
 
-def parse_models(items: list[str]) -> dict[str, Path]:
+def parse_models(items: list[str]) -> dict[str, tuple[Path, float | None]]:
+    """"name=folder[:noclip]" -> {name: (folder, clip override)}."""
     out = {}
     for item in items:
         name, _, folder = item.partition("=")
-        out[name] = (ROOT / folder) if not Path(folder).is_absolute() else Path(folder)
+        clip = None
+        if folder.endswith(":noclip"):
+            folder, clip = folder.removesuffix(":noclip"), float("inf")
+        path = (ROOT / folder) if not Path(folder).is_absolute() else Path(folder)
+        out[name] = (path, clip)
     return out
 
 
-def rl_factories(models: dict[str, Path]) -> list[tuple[str, int, object]]:
+def rl_factories(models: dict[str, tuple[Path, float | None]]) -> list[tuple[str, int, object]]:
     """(policy name, training seed, factory) for every saved run under each folder."""
     out = []
-    for name, folder in models.items():
+    for name, (folder, clip) in models.items():
         runs = sorted(folder.glob("seed*/run.json"))
         if not runs:
             raise FileNotFoundError(f"no finished runs (seed*/run.json) under {folder}")
         for run_json in runs:
             seed = int(run_json.parent.name.removeprefix("seed"))
-            out.append((name, seed, load_rl_policy(run_json.parent)))
+            out.append((name, seed, load_rl_policy(run_json.parent, clip_obs=clip)))
     return out
 
 

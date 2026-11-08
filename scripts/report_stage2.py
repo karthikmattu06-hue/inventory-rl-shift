@@ -16,6 +16,8 @@ Writes, into results/
     stage2_drop.png / .pdf         figure of those drops
     stage2_paired.csv / .tex       PPO-(s,S), SAC-(s,S), PPO-SAC per regime: difference and P(improvement)
     stage2_combined.csv / .tex     appendix: the benchmark's combined trend+seasonal+shock regime
+    stage2_ablation_norm.csv / .tex  only if the normaliser-ablation policies are in the scores:
+                                   each variant minus its base model, paired, per regime
 """
 
 from __future__ import annotations
@@ -43,6 +45,11 @@ REGIME_NAMES = {"stationary": "Stationary", "trend": "Trend", "seasonal": "Seaso
                 "heavy_tailed": "Heavy-tailed", "long_horizon": "Long horizon",
                 "trend_seasonal_shock": "Trend+seasonal+shock"}
 PAIRS = [("ppo", "sS_blind"), ("sac", "sS_blind"), ("ppo", "sac")]
+
+# Normaliser ablation: (variant, base model it is compared with, display name).
+ABLATIONS = [("ppo_fixed", "ppo", "PPO, fixed-scale inputs"),
+             ("ppo_noclip", "ppo", "PPO, no input clipping"),
+             ("sac_noclip", "sac", "SAC, no input clipping")]
 
 # Figure: validated categorical slots 1-4 (dataviz reference palette) + distinct markers,
 # so identity never rests on colour alone.
@@ -192,6 +199,33 @@ def main() -> None:
             comb, ["trend_seasonal_shock"],
             r"Appendix: the benchmark's combined regime (trend, seasonal swing and shock together), mean [95\% CI].",
             "tab:combined", wide=False))
+
+    present = [a for a in ABLATIONS if (df.policy == a[0]).any()]
+    if present:
+        rows = []
+        for var, base, name in present:
+            for reg in regimes:
+                d, p = paired_difference(score_matrix(df, var, reg), score_matrix(df, base, reg), reps=args.reps)
+                v = interval(score_matrix(df, var, reg), reps=args.reps)
+                rows.append({"variant": var, "base": base, "name": name, "regime": reg, "score": v.value,
+                             "score_lo": v.lo, "score_hi": v.hi, "diff": d.value, "diff_lo": d.lo, "diff_hi": d.hi,
+                             "p_improve": p.value})
+        abl = pd.DataFrame(rows)
+        abl.to_csv(RESULTS / "stage2_ablation_norm.csv", index=False)
+        lines = [r"\begin{table*}[t]", r"\centering", r"\footnotesize",
+                 r"\caption{Input-normalisation ablation. Each cell: the variant's profit as \% of the oracle, and below it the paired difference from the default model of the same algorithm [95\% CI].}",
+                 r"\label{tab:ablation-norm}", r"\begin{tabular}{l" + "c" * len(regimes) + "}", r"\toprule",
+                 " & ".join(["Variant"] + [REGIME_NAMES[r] for r in regimes]) + r" \\", r"\midrule"]
+        for var, base, name in present:
+            sub = abl[abl.variant == var].set_index("regime").reindex(regimes)
+            lines.append(" & ".join([tex_escape(name)] + [f"{x:.1f}" for x in sub.score]) + r" \\")
+            lines.append(" & ".join([""] + [f"{r.diff:+.1f} [{r.diff_lo:+.1f}, {r.diff_hi:+.1f}]" for r in sub.itertuples()]) + r" \\[2pt]")
+        lines += [r"\bottomrule", r"\end{tabular}", r"\end{table*}", ""]
+        (RESULTS / "stage2_ablation_norm.tex").write_text("\n".join(lines))
+        print("normaliser ablation: variant score, and variant minus default model (points) [95% CI]\n")
+        for r in abl.itertuples():
+            print(f"  {r.name:<26} {r.regime:<13} {r.score:5.1f}   {r.diff:+5.1f} [{r.diff_lo:+5.1f}, {r.diff_hi:+5.1f}]")
+        print()
 
     # Console summary: the headline table and the paired comparisons, compact.
     show = head[head.policy.isin(MAIN)].copy()
