@@ -1,0 +1,24 @@
+# Stage 1 hyper-parameter sweep for SAC (scripts/sweep.py reads this file).
+#
+# Same rules as the PPO sweep: one axis at a time around the default, and the
+# same effort by count (8 configurations x 3 seeds) so the two algorithms get
+# equal tuning attention.
+#
+# 150k steps, not 300k: a 40k-step timing run already reached ~80% of oracle,
+# and SAC costs ~5x more compute per step than PPO (one gradient update per
+# environment step).  Ranking averages the last 50k steps.
+
+algo: sac
+timesteps: 150000
+seeds: [0, 1, 2]
+last_k_steps: 50000
+
+grid:
+  default: {}
+  lr_1e-4:       {sac.learning_rate: 1.0e-4}
+  lr_1e-3:       {sac.learning_rate: 1.0e-3}
+  ent_0.01:      {sac.ent_coef: 0.01}       # fixed, small exploration temperature instead of SAC's self-tuning
+  ent_0.1:       {sac.ent_coef: 0.1}
+  net_64:        {sac.policy_kwargs.net_arch: [64, 64]}   # PPO's network size
+  utd_1:         {sac.gradient_steps: -1}   # one update per transition (default does one per 4, because n_envs=4); ~4x slower
+  gamma_0.995:   {gamma: 0.995}             # parity with the PPO grid
