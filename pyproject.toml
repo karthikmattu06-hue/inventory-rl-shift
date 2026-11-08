@@ -20,7 +20,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "ruff>=0.5"]
+dev = ["pytest>=8", "ruff>=0.5", "rliable>=1.0"]  # rliable: only for the cross-check tests in tests/test_stats.py
 
 [tool.setuptools.packages.find]
 where = ["src"]

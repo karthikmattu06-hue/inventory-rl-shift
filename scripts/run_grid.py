@@ -1,0 +1,152 @@
+"""Stage 2 grid: every policy x every demand regime x every evaluation seed.
+
+Usage (repo root, venv active)::
+
+    python scripts/run_grid.py                                     # PPO + SAC finals, all regimes
+    python scripts/run_grid.py --models ppo=runs/ppo/final sac=runs/sac/final residual=runs/residual/final
+
+What it does
+------------
+* RL policies: each ``name=folder`` points at a folder of ``seed*/`` runs from
+  ``scripts/train.py``.  Every training seed becomes its own row set, labelled
+  ``train_seed``, because training luck is one of the two sources of
+  variation the statistics have to account for.
+* Classical policies: base-stock and (s,S), each blind and informed, and the
+  "order 20 every period" floor.  They have no training seed (``train_seed`` is
+  empty), only demand-path luck.
+* Every policy plays the same 10 demand paths per regime (the paper's seeds),
+  so comparisons can be paired path by path.
+* Regimes: the six test regimes from ``configs/experiment.yaml`` plus the
+  paper's combined regime (trend + seasonal + shock), kept for the appendix
+  cross-check against the benchmark's Table 4.
+
+Outputs
+-------
+``results/stage2_scores.csv``   one row per (policy, train_seed, regime, eval_seed): profit,
+                                % of oracle, fill rate, average inventory, backlog, order variability.
+``results/stage2_traces.csv``   period-by-period record (demand, retail stock, backlog, the three
+                                orders, profit) for one demand path per regime and every policy;
+                                Stage 5's failure analysis reads this.
+"""
+
+from __future__ import annotations
+
+import argparse
+import time
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import yaml
+
+from invshift.envs import make_env
+from invshift.evaluate import PAPER_SEEDS, evaluate, run_episode
+from invshift.policies import BaseStockPolicy, ConstantPolicy, SSPolicy
+from invshift.policies.rl import load_rl_policy
+
+ROOT = Path(__file__).resolve().parents[1]
+
+# Display order used by every Stage 2 table.  "family" lets reports separate
+# the fair comparison (blind rules) from the diagnostic (informed rules).
+CLASSICAL = {
+    "sS_blind": ("classical", lambda env, s: SSPolicy(env, blind=True)),
+    "base_stock_blind": ("classical", lambda env, s: BaseStockPolicy(env, blind=True)),
+    "order20": ("floor", lambda env, s: ConstantPolicy(env, 20.0)),
+    "sS_informed": ("informed", lambda env, s: SSPolicy(env, blind=False)),
+    "base_stock_informed": ("informed", lambda env, s: BaseStockPolicy(env, blind=False)),
+}
+APPENDIX_REGIMES = ["trend_seasonal_shock"]
+
+
+def parse_models(items: list[str]) -> dict[str, Path]:
+    out = {}
+    for item in items:
+        name, _, folder = item.partition("=")
+        out[name] = (ROOT / folder) if not Path(folder).is_absolute() else Path(folder)
+    return out
+
+
+def rl_factories(models: dict[str, Path]) -> list[tuple[str, int, object]]:
+    """(policy name, training seed, factory) for every saved run under each folder."""
+    out = []
+    for name, folder in models.items():
+        runs = sorted(folder.glob("seed*/run.json"))
+        if not runs:
+            raise FileNotFoundError(f"no finished runs (seed*/run.json) under {folder}")
+        for run_json in runs:
+            seed = int(run_json.parent.name.removeprefix("seed"))
+            out.append((name, seed, load_rl_policy(run_json.parent)))
+    return out
+
+
+def traces_for(policy_name: str, train_seed, factory, regime: str, seed: int, backlog: bool) -> pd.DataFrame:
+    env = make_env(regime, backlog=backlog)
+    env.reset(seed=seed)
+    tr = run_episode(env, factory(env, seed), seed, record=True)["trace"]
+    T = len(tr["demand"])
+    df = pd.DataFrame(
+        {
+            "policy": policy_name, "train_seed": train_seed, "regime": regime, "eval_seed": seed,
+            "t": np.arange(T), "demand": tr["demand"], "retail_inventory": tr["retail_inventory"],
+            "backlog": tr["backlog"], "profit": tr["profit"],
+        }
+    )
+    orders = np.asarray(tr["orders"])
+    for k in range(orders.shape[1]):
+        df[f"order_link{k + 1}"] = orders[:, k]  # link 1 = retailer's order, 2 = distributor's, 3 = factory's
+    return df
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--models", nargs="+", default=["ppo=runs/ppo/final", "sac=runs/sac/final"], metavar="NAME=FOLDER")
+    ap.add_argument("--exp-config", default=str(ROOT / "configs" / "experiment.yaml"))
+    ap.add_argument("--trace-seed", type=int, default=42, help="demand path whose per-period trace is saved")
+    ap.add_argument("--no-appendix", action="store_true", help="skip the combined trend+seasonal+shock regime")
+    ap.add_argument("--out", default=str(ROOT / "results"))
+    args = ap.parse_args()
+
+    exp = yaml.safe_load(Path(args.exp_config).read_text())
+    regimes = list(exp["test_regimes"]) + ([] if args.no_appendix else APPENDIX_REGIMES)
+    seeds = [int(s) for s in exp.get("eval_seeds", PAPER_SEEDS)]
+    backlog = bool(exp["backlog"])
+    out = Path(args.out)
+    out.mkdir(exist_ok=True)
+
+    rl = rl_factories(parse_models(args.models))
+    print(f"{len(rl)} RL runs + {len(CLASSICAL)} classical policies x {len(regimes)} regimes x {len(seeds)} seeds")
+
+    t0 = time.perf_counter()
+    frames = []
+    # Classical rules: one evaluate() call covers all of them.
+    df = evaluate({k: f for k, (_, f) in CLASSICAL.items()}, regimes=regimes, seeds=seeds, backlog=backlog, verbose=False)
+    df["family"] = df["policy"].map({k: fam for k, (fam, _) in CLASSICAL.items()})
+    df["train_seed"] = pd.NA
+    frames.append(df)
+    # RL runs: one call per training seed so each row knows which run produced it.
+    # The oracle's LP solutions are cached inside evaluate(), so they are solved once.
+    for name, train_seed, factory in rl:
+        df = evaluate({name: factory}, regimes=regimes, seeds=seeds, backlog=backlog, verbose=False)
+        df["family"] = "rl"
+        df["train_seed"] = train_seed
+        frames.append(df)
+        print(f"  {name} seed{train_seed}: done ({time.perf_counter() - t0:.0f}s)")
+
+    scores = pd.concat(frames, ignore_index=True)
+    cols = ["policy", "family", "train_seed", "regime", "seed"] + [c for c in scores.columns if c not in
+                                                                    {"policy", "family", "train_seed", "regime", "seed"}]
+    scores = scores[cols].rename(columns={"seed": "eval_seed"})
+    scores.to_csv(out / "stage2_scores.csv", index=False)
+
+    traces = [traces_for(k, pd.NA, f, r, args.trace_seed, backlog) for k, (_, f) in CLASSICAL.items() for r in regimes]
+    traces += [traces_for(n, s, f, r, args.trace_seed, backlog) for n, s, f in rl for r in regimes]
+    pd.concat(traces, ignore_index=True).to_csv(out / "stage2_traces.csv", index=False)
+
+    print(f"\n{len(scores)} episodes in {time.perf_counter() - t0:.0f}s -> {out / 'stage2_scores.csv'}")
+    quick = scores.groupby(["policy", "regime"])["pct_of_oracle"].mean().unstack().reindex(columns=regimes).round(1)
+    print("\nmean % of oracle (quick look; confidence intervals come from scripts/report_stage2.py):")
+    print(quick.to_string())
+
+
+if __name__ == "__main__":
+    main()

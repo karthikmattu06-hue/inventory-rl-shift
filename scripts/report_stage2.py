@@ -1,0 +1,209 @@
+"""Stage 2 report: confidence intervals, robustness drops and paired comparisons.
+
+Usage (repo root, venv active)::
+
+    python scripts/report_stage2.py              # reads results/stage2_scores.csv
+    python scripts/report_stage2.py --reps 2000  # quicker, slightly noisier intervals
+
+All intervals are 95% percentile-bootstrap intervals from ``invshift.stats``
+(10,000 rounds by default): training runs and demand paths are resampled, and
+comparisons are paired by demand path.  See that module's docstring.
+
+Writes, into results/
+    stage2_headline.csv / .tex     mean % of oracle [95% CI], policy x regime  (main paper table)
+    stage2_iqm.csv / .tex          the same with the interquartile mean        (appendix)
+    stage2_drop.csv                drop from stationary [95% CI], policy x shifted regime
+    stage2_drop.png / .pdf         figure of those drops
+    stage2_paired.csv / .tex       PPO-(s,S), SAC-(s,S), PPO-SAC per regime: difference and P(improvement)
+    stage2_combined.csv / .tex     appendix: the benchmark's combined trend+seasonal+shock regime
+"""
+
+from __future__ import annotations
+
+import argparse
+from pathlib import Path
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+import yaml
+
+from invshift.stats import Estimate, drop, interval, iqm, mean_score, paired_difference, score_matrix
+
+ROOT = Path(__file__).resolve().parents[1]
+RESULTS = ROOT / "results"
+
+# Display names, in table order.  Informed rules are a diagnostic, shown below a rule.
+MAIN = {"ppo": "PPO", "sac": "SAC", "sS_blind": "(s,S)", "base_stock_blind": "Base-stock", "order20": "Order 20"}
+INFORMED = {"sS_informed": "(s,S), true mean", "base_stock_informed": "Base-stock, true mean"}
+REGIME_NAMES = {"stationary": "Stationary", "trend": "Trend", "seasonal": "Seasonal", "shock": "Shock",
+                "heavy_tailed": "Heavy-tailed", "long_horizon": "Long horizon",
+                "trend_seasonal_shock": "Trend+seasonal+shock"}
+PAIRS = [("ppo", "sS_blind"), ("sac", "sS_blind"), ("ppo", "sac")]
+
+# Figure: validated categorical slots 1-4 (dataviz reference palette) + distinct markers,
+# so identity never rests on colour alone.
+FIG_POLICIES = {"ppo": ("#2a78d6", "o"), "sac": ("#eb6834", "s"), "sS_blind": ("#1baf7a", "D"), "base_stock_blind": ("#eda100", "^")}
+INK, MUTED, GRID = "#2b2b29", "#6b6a63", "#e4e3de"
+
+
+def tex_escape(s: str) -> str:
+    return s.replace("&", r"\&").replace("%", r"\%").replace("_", r"\_")
+
+
+def estimate_table(df, policies: dict, regimes: list[str], stat, reps: int) -> pd.DataFrame:
+    rows = []
+    for pol in policies:
+        for reg in regimes:
+            m = score_matrix(df, pol, reg)
+            e = interval(m, stat=stat, reps=reps)
+            rows.append({"policy": pol, "regime": reg, "value": e.value, "lo": e.lo, "hi": e.hi, "n_runs": m.shape[0]})
+    return pd.DataFrame(rows)
+
+
+def to_tex_grid(tab: pd.DataFrame, regimes: list[str], caption: str, label: str, wide: bool = True) -> str:
+    """policy rows x regime columns, each cell 'value [lo, hi]'; informed rules after a rule."""
+    env = "table*" if wide else "table"
+    cols = "l" + "c" * len(regimes)
+    head = " & ".join(["Policy"] + [REGIME_NAMES[r] for r in regimes]) + r" \\"
+    lines = [rf"\begin{{{env}}}[t]", r"\centering", r"\footnotesize", rf"\caption{{{caption}}}", rf"\label{{{label}}}",
+             rf"\begin{{tabular}}{{{cols}}}", r"\toprule", head, r"\midrule"]
+
+    def block(names: dict):
+        for pol, name in names.items():
+            sub = tab[tab.policy == pol].set_index("regime")
+            if sub.empty:
+                continue
+            cells = [f"{sub.loc[r, 'value']:.1f} [{sub.loc[r, 'lo']:.1f}, {sub.loc[r, 'hi']:.1f}]" for r in regimes]
+            lines.append(" & ".join([tex_escape(name)] + cells) + r" \\")
+
+    block(MAIN)
+    if tab.policy.isin(INFORMED.keys()).any():
+        lines.append(r"\midrule")
+        block(INFORMED)
+    lines += [r"\bottomrule", r"\end{tabular}", rf"\end{{{env}}}", ""]
+    return "\n".join(lines)
+
+
+def drop_table(df, regimes: list[str], reps: int) -> pd.DataFrame:
+    rows = []
+    for pol in list(MAIN) + list(INFORMED):
+        base = score_matrix(df, pol, "stationary")
+        for reg in regimes:
+            if reg == "stationary":
+                continue
+            e = drop(score_matrix(df, pol, reg), base, reps=reps)
+            rows.append({"policy": pol, "regime": reg, "drop": e.value, "lo": e.lo, "hi": e.hi})
+    return pd.DataFrame(rows)
+
+
+def paired_table(df, regimes: list[str], reps: int) -> pd.DataFrame:
+    rows = []
+    for reg in regimes:
+        for a, b in PAIRS:
+            d, p = paired_difference(score_matrix(df, a, reg), score_matrix(df, b, reg), reps=reps)
+            rows.append({"regime": reg, "a": a, "b": b, "diff": d.value, "diff_lo": d.lo, "diff_hi": d.hi,
+                         "p_improve": p.value, "p_lo": p.lo, "p_hi": p.hi})
+    return pd.DataFrame(rows)
+
+
+def paired_tex(tab: pd.DataFrame, regimes: list[str]) -> str:
+    head = " & ".join(["Regime"] + [f"{MAIN[a]} $-$ {MAIN[b]}" for a, b in PAIRS]) + r" \\"
+    lines = [r"\begin{table*}[t]", r"\centering", r"\footnotesize",
+             r"\caption{Paired comparisons on the same demand paths. Each cell: difference in profit as \% of the oracle [95\% CI]; below it, the probability that a random run of the first policy beats the second on the same path [95\% CI]. An interval that excludes 0 (difference) or 0.5 (probability) indicates a reliable difference.}",
+             r"\label{tab:paired}", r"\begin{tabular}{l" + "c" * len(PAIRS) + "}", r"\toprule", head, r"\midrule"]
+    for reg in regimes:
+        sub = tab[tab.regime == reg]
+        d = [f"{r.diff:+.1f} [{r.diff_lo:+.1f}, {r.diff_hi:+.1f}]" for r in sub.itertuples()]
+        p = [f"$P$={r.p_improve:.2f} [{r.p_lo:.2f}, {r.p_hi:.2f}]" for r in sub.itertuples()]
+        lines.append(" & ".join([REGIME_NAMES[reg]] + d) + r" \\")
+        lines.append(" & ".join([""] + p) + r" \\[2pt]")
+    lines += [r"\bottomrule", r"\end{tabular}", r"\end{table*}", ""]
+    return "\n".join(lines)
+
+
+def plot_drops(tab: pd.DataFrame, regimes: list[str]) -> None:
+    shifted = [r for r in regimes if r != "stationary"]
+    pols = list(FIG_POLICIES)
+    fig, ax = plt.subplots(figsize=(6.4, 4.0), dpi=200)
+    gap = 0.17
+    for i, pol in enumerate(pols):
+        color, marker = FIG_POLICIES[pol]
+        sub = tab[tab.policy == pol].set_index("regime").reindex(shifted)
+        y = np.arange(len(shifted)) + (i - (len(pols) - 1) / 2) * gap
+        ax.hlines(y, sub["lo"], sub["hi"], color=color, lw=2, zorder=2)
+        ax.scatter(sub["drop"], y, color=color, marker=marker, s=34, zorder=3, edgecolor="white", linewidth=1.2,
+                   label=MAIN[pol])
+    ax.axvline(0, color=MUTED, lw=1, zorder=1)
+    ax.set_yticks(np.arange(len(shifted)), [REGIME_NAMES[r] for r in shifted], fontsize=8.5, color=INK)
+    ax.invert_yaxis()  # first regime on top
+    ax.set_xlabel("change from stationary, points of % of oracle (95% CI)", fontsize=9, color=INK)
+    ax.grid(axis="x", color=GRID, lw=0.8)
+    ax.set_axisbelow(True)
+    for side in ("top", "right", "left"):
+        ax.spines[side].set_visible(False)
+    ax.spines["bottom"].set_color(MUTED)
+    ax.tick_params(colors=MUTED, labelsize=8, length=0)
+    ax.legend(loc="lower left", frameon=False, fontsize=8, labelcolor=INK, ncol=4, bbox_to_anchor=(0, 1.0))
+    fig.tight_layout()
+    for ext in ("png", "pdf"):
+        fig.savefig(RESULTS / f"stage2_drop.{ext}", bbox_inches="tight")
+    plt.close(fig)
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--scores", default=str(RESULTS / "stage2_scores.csv"))
+    ap.add_argument("--reps", type=int, default=10_000)
+    args = ap.parse_args()
+
+    df = pd.read_csv(args.scores)
+    regimes = list(yaml.safe_load((ROOT / "configs" / "experiment.yaml").read_text())["test_regimes"])
+    all_pols = {**MAIN, **INFORMED}
+
+    head = estimate_table(df, all_pols, regimes, mean_score, args.reps)
+    head.to_csv(RESULTS / "stage2_headline.csv", index=False)
+    (RESULTS / "stage2_headline.tex").write_text(to_tex_grid(
+        head, regimes,
+        r"Profit as \% of the oracle on each demand regime: mean over 5 training runs (RL) and 10 demand paths [95\% bootstrap CI]. All policies were trained or tuned on stationary demand only. The rules marked ``true mean'' are told the real demand mean and are shown only for reference.",
+        "tab:headline"))
+
+    iq = estimate_table(df, all_pols, regimes, iqm, args.reps)
+    iq.to_csv(RESULTS / "stage2_iqm.csv", index=False)
+    (RESULTS / "stage2_iqm.tex").write_text(to_tex_grid(
+        iq, regimes, r"As Table~\ref{tab:headline}, with the interquartile mean (top and bottom 25\% of scores removed) in place of the mean.",
+        "tab:iqm"))
+
+    drops = drop_table(df, regimes, args.reps)
+    drops.to_csv(RESULTS / "stage2_drop.csv", index=False)
+    plot_drops(drops, regimes)
+
+    pairs = paired_table(df, regimes, args.reps)
+    pairs.to_csv(RESULTS / "stage2_paired.csv", index=False)
+    (RESULTS / "stage2_paired.tex").write_text(paired_tex(pairs, regimes))
+
+    if (df.regime == "trend_seasonal_shock").any():
+        comb = estimate_table(df, all_pols, ["trend_seasonal_shock"], mean_score, args.reps)
+        comb.to_csv(RESULTS / "stage2_combined.csv", index=False)
+        (RESULTS / "stage2_combined.tex").write_text(to_tex_grid(
+            comb, ["trend_seasonal_shock"],
+            r"Appendix: the benchmark's combined regime (trend, seasonal swing and shock together), mean [95\% CI].",
+            "tab:combined", wide=False))
+
+    # Console summary: the headline table and the paired comparisons, compact.
+    show = head[head.policy.isin(MAIN)].copy()
+    show["cell"] = [Estimate(v, l, h).fmt() for v, l, h in zip(show.value, show.lo, show.hi)]
+    print("mean % of oracle [95% CI]\n")
+    print(show.pivot(index="policy", columns="regime", values="cell").reindex(index=list(MAIN), columns=regimes).to_string())
+    print("\npaired differences (points) and P(improvement)\n")
+    for r in pairs.itertuples():
+        print(f"  {r.regime:<13} {MAIN[r.a]:>4} - {MAIN[r.b]:<6} {r.diff:+5.1f} [{r.diff_lo:+5.1f}, {r.diff_hi:+5.1f}]"
+              f"   P={r.p_improve:.2f} [{r.p_lo:.2f}, {r.p_hi:.2f}]")
+    print("\nwrote results/stage2_{headline,iqm,drop,paired,combined}.* ")
+
+
+if __name__ == "__main__":
+    main()
