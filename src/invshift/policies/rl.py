@@ -22,6 +22,7 @@ import json
 from pathlib import Path
 
 import numpy as np
+import torch
 from stable_baselines3 import PPO, SAC
 from stable_baselines3.common.vec_env import DummyVecEnv, VecNormalize
 
@@ -76,6 +77,7 @@ class SB3Policy(Policy):
         self.deterministic = deterministic
         self.core = None
         self.rule = None
+        self.sample_seed = None  # stochastic evaluation only: set per episode by load_rl_policy
         self.last_base = self.last_residual = None
 
     @classmethod
@@ -107,6 +109,8 @@ class SB3Policy(Policy):
         """Called by run_episode after env.reset(): bind to this episode's simulator."""
         self.core = env.unwrapped
         self.rule = base_rule(env) if self.bound else None
+        if not self.deterministic and self.sample_seed is not None:
+            torch.manual_seed(self.sample_seed)  # same exploration noise every time this episode is replayed
 
     def network_input(self, obs: np.ndarray, t: int) -> tuple[np.ndarray, np.ndarray | None]:
         """Raw 15-number observation -> (exactly what the network saw in training, (s,S) order or None).
@@ -134,12 +138,17 @@ class SB3Policy(Policy):
         return (a + 1.0) / 2.0 * self.max_order  # [-1, 1] -> units
 
 
-def load_rl_policy(run_dir: str | Path, *, clip_obs: float | None = None):
+def load_rl_policy(run_dir: str | Path, *, clip_obs: float | None = None, stochastic: bool = False):
     """Factory with the ``(env, seed) -> Policy`` signature ``evaluate`` expects.
 
     The model is loaded once and reused across regimes and seeds; per-episode
     state (the simulator handle and the hybrid's (s,S) rule) is rebuilt in
     ``reset``, which run_episode calls at the start of every episode.
     """
-    policy = SB3Policy.from_run_dir(run_dir, clip_obs=clip_obs)
-    return lambda env, seed: policy
+    policy = SB3Policy.from_run_dir(run_dir, clip_obs=clip_obs, deterministic=not stochastic)
+
+    def factory(env, seed):
+        policy.sample_seed = int(seed)  # only used when stochastic
+        return policy
+
+    return factory

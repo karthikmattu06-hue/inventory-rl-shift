@@ -43,14 +43,22 @@ MAIN = {"ppo": "PPO", "sac": "SAC", "residual5": "Hybrid (s,S)+PPO", "ppo_hist5"
         "sS_blind": "(s,S)", "base_stock_blind": "Base-stock", "order20": "Order 20"}
 # Hybrid bound sensitivity (Stage 3): main result is the +/-5 bound fixed in advance; wider bounds shown separately.
 SENSITIVITY = {"residual10": "Hybrid, bound 10", "residual20": "Hybrid, bound 20"}
+# Stage 3 control and check: (s,S) + k extra units per link per period (no learning), and the
+# hybrid evaluated with its training-time exploration noise switched on.
+CONTROL = {**{f"sS_plus{k}": f"(s,S) + {k} units" for k in range(1, 6)},
+           "residual5_stoch": "Hybrid, with exploration noise"}
 SHORT = {"ppo": "PPO", "sac": "SAC", "residual5": "Hybrid", "ppo_hist5": "PPO+hist", "sS_blind": "(s,S)",
-         "base_stock_blind": "Base-stock", "order20": "Order 20", "residual10": "Hybrid-10", "residual20": "Hybrid-20"}
+         "base_stock_blind": "Base-stock", "order20": "Order 20", "residual10": "Hybrid-10", "residual20": "Hybrid-20",
+         **{f"sS_plus{k}": f"(s,S)+{k}" for k in range(1, 6)}, "residual5_stoch": "Hybrid-noisy"}
 INFORMED = {"sS_informed": "(s,S), true mean", "base_stock_informed": "Base-stock, true mean"}
 REGIME_NAMES = {"stationary": "Stationary", "trend": "Trend", "seasonal": "Seasonal", "shock": "Shock",
                 "heavy_tailed": "Heavy-tailed", "long_horizon": "Long horizon",
                 "trend_seasonal_shock": "Trend+seasonal+shock"}
 PAIRS = [("ppo", "sS_blind"), ("sac", "sS_blind"), ("ppo", "sac")]
 STAGE3_PAIRS = [("residual5", "sS_blind"), ("residual5", "ppo"), ("ppo_hist5", "ppo")]
+# Control comparison.  (s,S)+3 is the pre-specified match: the hybrid's average correction on
+# stationary demand is +3.4 units per link per period, rounded to the nearest whole offset.
+CONTROL_PAIRS = [("residual5", "sS_plus3"), ("residual5_stoch", "residual5")]
 
 # Normaliser ablation: (variant, base model it is compared with, display name).
 ABLATIONS = [("ppo_fixed", "ppo", "PPO, fixed-scale inputs"),
@@ -101,7 +109,7 @@ def to_tex_grid(tab: pd.DataFrame, regimes: list[str], caption: str, label: str,
             lines.append(" & ".join([tex_escape(name)] + cells) + r" \\")
 
     block(MAIN)
-    for extra in (SENSITIVITY, INFORMED):
+    for extra in (SENSITIVITY, CONTROL, INFORMED):
         if tab.policy.isin(extra.keys()).any():
             lines.append(r"\midrule")
             block(extra)
@@ -111,7 +119,7 @@ def to_tex_grid(tab: pd.DataFrame, regimes: list[str], caption: str, label: str,
 
 def drop_table(df, regimes: list[str], reps: int) -> pd.DataFrame:
     rows = []
-    for pol in list(present(df, {**MAIN, **SENSITIVITY, **INFORMED})):
+    for pol in list(present(df, {**MAIN, **SENSITIVITY, **CONTROL, **INFORMED})):
         base = score_matrix(df, pol, "stationary")
         for reg in regimes:
             if reg == "stationary":
@@ -214,7 +222,7 @@ def main() -> None:
 
     df = pd.read_csv(args.scores)
     regimes = list(yaml.safe_load((ROOT / "configs" / "experiment.yaml").read_text())["test_regimes"])
-    all_pols = present(df, {**MAIN, **SENSITIVITY, **INFORMED})
+    all_pols = present(df, {**MAIN, **SENSITIVITY, **CONTROL, **INFORMED})
 
     head = estimate_table(df, all_pols, regimes, mean_score, args.reps)
     head.to_csv(RESULTS / "stage2_headline.csv", index=False)
@@ -241,6 +249,15 @@ def main() -> None:
         pairs3.to_csv(RESULTS / "stage3_paired.csv", index=False)
         (RESULTS / "stage3_paired.tex").write_text(paired_tex(pairs3, regimes, label="tab:paired-stage3"))
         pairs = pd.concat([pairs, pairs3], ignore_index=True)  # for the console summary
+    pairs_c = paired_table(df, regimes, args.reps, pairs=CONTROL_PAIRS)
+    if not pairs_c.empty:
+        pairs_c.to_csv(RESULTS / "stage3_control_paired.csv", index=False)
+        (RESULTS / "stage3_control_paired.tex").write_text(paired_tex(pairs_c, regimes, label="tab:control"))
+        pairs = pd.concat([pairs, pairs_c], ignore_index=True)
+        ctrl = head[head.policy.isin(["sS_blind", "residual5", "residual5_stoch", *[f"sS_plus{k}" for k in range(1, 6)]])]
+        print("control: (s,S) + k units vs the hybrid, mean % of oracle\n")
+        print(ctrl.pivot(index="policy", columns="regime", values="value").reindex(columns=regimes).round(1).to_string())
+        print()
 
     dev_path = Path(args.scores).with_name("stage3_deviation.csv")
     if dev_path.exists():

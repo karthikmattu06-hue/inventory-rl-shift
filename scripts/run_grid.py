@@ -15,8 +15,11 @@ What it does
   ``scripts/train.py``.  Every training seed becomes its own row set, labelled
   ``train_seed``, because training luck is one of the two sources of
   variation the statistics have to account for.
-* A ``:noclip`` suffix on the folder evaluates the same models with the
-  normaliser's clipping limit removed (see ``SB3Policy.from_run_dir``).
+* Suffixes after the folder change how the same models are evaluated:
+  ``:noclip`` removes the normaliser's clipping limit (``SB3Policy.from_run_dir``);
+  ``:stochastic`` samples actions with the exploration noise the model trained with,
+  instead of taking the average action (reproducible: the noise is seeded by the
+  evaluation seed).  They can be combined, e.g. ``folder:noclip:stochastic``.
 * Classical policies: base-stock and (s,S), each blind and informed, and the
   "order 20 every period" floor.  They have no training seed (``train_seed`` is
   empty), only demand-path luck.
@@ -52,6 +55,7 @@ import yaml
 from invshift.envs import make_env
 from invshift.evaluate import PAPER_SEEDS, evaluate, run_episode
 from invshift.policies import BaseStockPolicy, ConstantPolicy, SSPolicy
+from invshift.policies.control import OffsetSSPolicy
 from invshift.policies.rl import load_rl_policy
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -65,32 +69,37 @@ CLASSICAL = {
     "sS_informed": ("informed", lambda env, s: SSPolicy(env, blind=False)),
     "base_stock_informed": ("informed", lambda env, s: BaseStockPolicy(env, blind=False)),
 }
+# Stage 3 control: (s,S) + k extra units per link per period, no learning (policies/control.py).
+for _k in (1, 2, 3, 4, 5):
+    CLASSICAL[f"sS_plus{_k}"] = ("control", lambda env, s, k=_k: OffsetSSPolicy(env, k))
 APPENDIX_REGIMES = ["trend_seasonal_shock"]
 
 
-def parse_models(items: list[str]) -> dict[str, tuple[Path, float | None]]:
-    """"name=folder[:noclip]" -> {name: (folder, clip override)}."""
+def parse_models(items: list[str]) -> dict[str, tuple[Path, dict]]:
+    """"name=folder[:noclip][:stochastic]" -> {name: (folder, load options)}."""
     out = {}
     for item in items:
-        name, _, folder = item.partition("=")
-        clip = None
-        if folder.endswith(":noclip"):
-            folder, clip = folder.removesuffix(":noclip"), float("inf")
+        name, _, spec = item.partition("=")
+        folder, *flags = spec.split(":")
+        unknown = set(flags) - {"noclip", "stochastic"}
+        if unknown:
+            raise ValueError(f"unknown option(s) {unknown} in {item!r}")
+        opts = {"clip_obs": float("inf") if "noclip" in flags else None, "stochastic": "stochastic" in flags}
         path = (ROOT / folder) if not Path(folder).is_absolute() else Path(folder)
-        out[name] = (path, clip)
+        out[name] = (path, opts)
     return out
 
 
-def rl_factories(models: dict[str, tuple[Path, float | None]]) -> list[tuple[str, int, object]]:
+def rl_factories(models: dict[str, tuple[Path, dict]]) -> list[tuple[str, int, object]]:
     """(policy name, training seed, factory) for every saved run under each folder."""
     out = []
-    for name, (folder, clip) in models.items():
+    for name, (folder, opts) in models.items():
         runs = sorted(folder.glob("seed*/run.json"))
         if not runs:
             raise FileNotFoundError(f"no finished runs (seed*/run.json) under {folder}")
         for run_json in runs:
             seed = int(run_json.parent.name.removeprefix("seed"))
-            out.append((name, seed, load_rl_policy(run_json.parent, clip_obs=clip)))
+            out.append((name, seed, load_rl_policy(run_json.parent, **opts)))
     return out
 
 
