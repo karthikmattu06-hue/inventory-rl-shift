@@ -1,0 +1,123 @@
+"""The trade-off figure: does any learned policy beat simply holding more stock?
+
+Usage (repo root, venv active, after scripts/report_stage2.py)::
+
+    python scripts/plot_tradeoff.py
+
+Reads results/stage2_headline.csv (and stage2_ablation_norm.csv if present).
+Writes results/tradeoff.png and results/tradeoff.pdf.
+
+How to read it
+--------------
+Two panels share the x-axis: profit on stationary demand (the regime every
+policy was trained or tuned on).  The y-axis is profit under trend (left) or
+under the demand shock (right).  Everything is % of the oracle, with 95%
+bootstrap intervals as thin bars on both axes.
+
+The green line is the no-learning reference: the blind (s,S) rule plus k extra
+units per link per period, k = 0..5.  Each step along it buys robustness to
+rising demand and costs profit on stationary demand.  A learned policy that
+sits ABOVE or to the RIGHT of this line has found a better trade-off than
+just holding more stock; one on or below it has not.
+
+Base-stock and "order 20" score 72-76% on stationary demand and are left off
+so the axis stays readable; they are in the tables.
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parents[1]
+RESULTS = ROOT / "results"
+
+INK, MUTED, GRID = "#2b2b29", "#6b6a63", "#e4e3de"
+CURVE = "#1baf7a"  # (s,S) family: same hue as (s,S) in the drop figure
+# Learned policies: validated categorical slots + distinct markers (identity never by colour alone).
+POINTS = {
+    "ppo": ("PPO", "#2a78d6", "o"),
+    "sac": ("SAC", "#eb6834", "s"),
+    "residual5": ("Hybrid ±5", "#e87ba4", "v"),
+    "ppo_hist5": ("PPO + history", "#eda100", "^"),
+    "ppo_fixed": ("PPO, fixed-scale", "#008300", "P"),
+}
+OFFSETS = ["sS_blind"] + [f"sS_plus{k}" for k in range(1, 6)]
+# Nudges (points) for the direct labels so they do not sit on top of markers; tuned by eye.
+LABEL_OFFSET = {"ppo": (6, 4), "sac": (6, -9), "residual5": (6, -10), "ppo_hist5": (6, 4), "ppo_fixed": (6, 4)}
+
+
+def load() -> pd.DataFrame:
+    head = pd.read_csv(RESULTS / "stage2_headline.csv")[["policy", "regime", "value", "lo", "hi"]]
+    abl_path = RESULTS / "stage2_ablation_norm.csv"
+    if abl_path.exists():
+        abl = pd.read_csv(abl_path).rename(columns={"variant": "policy", "score": "value", "score_lo": "lo", "score_hi": "hi"})
+        abl = abl[abl.policy == "ppo_fixed"][["policy", "regime", "value", "lo", "hi"]]
+        head = pd.concat([head, abl], ignore_index=True)
+    return head
+
+
+def panel(ax, df: pd.DataFrame, regime: str, title: str, label_points: bool) -> None:
+    def get(pol, reg):
+        r = df[(df.policy == pol) & (df.regime == reg)]
+        return None if r.empty else r.iloc[0]
+
+    # Reference curve: (s,S) + k.
+    xs, ys = [], []
+    for k, pol in enumerate(OFFSETS):
+        x, y = get(pol, "stationary"), get(pol, regime)
+        if x is None or y is None:
+            continue
+        xs.append(x.value)
+        ys.append(y.value)
+    ax.plot(xs, ys, color=CURVE, lw=2, zorder=2, label="(s,S) + k extra units, k = 0 to 5")
+    ax.scatter(xs, ys, color=CURVE, s=16, zorder=3, edgecolor="white", linewidth=1)
+    if xs:  # label only the two ends; the legend names the line
+        ax.annotate("(s,S)", (xs[0], ys[0]), textcoords="offset points", xytext=(6, -3), fontsize=7, color=INK)
+        ax.annotate("+5", (xs[-1], ys[-1]), textcoords="offset points", xytext=(-4, 6), fontsize=7, color=MUTED)
+
+    # Learned policies with 95% intervals on both axes.
+    for pol, (name, color, marker) in POINTS.items():
+        x, y = get(pol, "stationary"), get(pol, regime)
+        if x is None or y is None:
+            continue
+        ax.errorbar(x.value, y.value, xerr=[[x.value - x.lo], [x.hi - x.value]], yerr=[[y.value - y.lo], [y.hi - y.value]],
+                    fmt="none", ecolor=color, elinewidth=1, alpha=0.7, zorder=3)
+        ax.scatter(x.value, y.value, color=color, marker=marker, s=46, zorder=4, edgecolor="white", linewidth=1.2, label=name)
+        if label_points:
+            ax.annotate(name, (x.value, y.value), textcoords="offset points", xytext=LABEL_OFFSET[pol], fontsize=7, color=INK)
+
+    ax.set_title(title, fontsize=9, color=INK, loc="left")
+    ax.set_xlabel("stationary demand, % of oracle", fontsize=8.5, color=INK)
+    ax.grid(color=GRID, lw=0.8)
+    ax.set_axisbelow(True)
+    for side in ("top", "right"):
+        ax.spines[side].set_visible(False)
+    for side in ("left", "bottom"):
+        ax.spines[side].set_color(MUTED)
+    ax.tick_params(colors=MUTED, labelsize=7.5)
+
+
+def main() -> None:
+    df = load()
+    fig, axes = plt.subplots(1, 2, figsize=(7.2, 3.4), dpi=200)
+    panel(axes[0], df, "trend", "Trend (demand grows 5% of base per period)", label_points=True)
+    panel(axes[1], df, "shock", "Shock (demand doubles at period 15)", label_points=True)
+    axes[0].set_ylabel("shifted demand, % of oracle", fontsize=8.5, color=INK)
+    handles, labels = axes[0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="lower center", ncol=3, frameon=False, fontsize=7.5, labelcolor=INK,
+               bbox_to_anchor=(0.5, -0.04))
+    fig.tight_layout(rect=(0, 0.1, 1, 1))
+    for ext in ("png", "pdf"):
+        fig.savefig(RESULTS / f"tradeoff.{ext}", bbox_inches="tight")
+    plt.close(fig)
+    print("wrote results/tradeoff.png and results/tradeoff.pdf")
+
+
+if __name__ == "__main__":
+    main()
