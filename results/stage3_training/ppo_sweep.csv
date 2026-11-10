@@ -1,0 +1,5 @@
+config,overrides,n_seeds,pct_of_oracle_lastk_mean,pct_of_oracle_lastk_std,per_seed
+hist5,"{""demand_history"": 5}",5,85.4,0.51,84.8 86.0 85.4 84.9 86.0
+residual5,"{""residual_bound"": 5}",5,84.24,0.13,84.2 84.1 84.4 84.4 84.1
+residual10,"{""residual_bound"": 10}",5,84.12,0.23,84.5 83.9 84.1 84.2 83.9
+residual20,"{""residual_bound"": 20}",5,80.01,5.71,85.1 84.5 84.5 73.1 72.9

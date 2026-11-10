@@ -1,0 +1,36 @@
+\begin{table}[t]
+\centering
+\footnotesize
+\caption{Appendix: the benchmark's combined regime (trend, seasonal swing and shock together), mean [95\% CI].}
+\label{tab:combined}
+\begin{tabular}{lc}
+\toprule
+Policy & Trend+seasonal+shock \\
+\midrule
+PPO & 14.3 [9.1, 18.8] \\
+SAC & 4.6 [-10.4, 16.3] \\
+Hybrid (s,S)+PPO & 38.9 [36.8, 40.8] \\
+PPO + demand history & 18.1 [10.8, 25.7] \\
+(s,S) & 38.6 [36.5, 40.8] \\
+Base-stock & 20.5 [18.7, 22.4] \\
+Order 20 & -2.0 [-3.3, -0.6] \\
+\midrule
+PPO, randomised training & 39.6 [30.2, 51.0] \\
+Hybrid, randomised training & 40.8 [38.3, 43.2] \\
+PPO, test-strength training (reference) & 69.3 [64.6, 73.4] \\
+\midrule
+Hybrid, bound 10 & 39.6 [36.1, 42.8] \\
+Hybrid, bound 20 & 39.3 [34.2, 43.6] \\
+\midrule
+(s,S) + 1 units & 39.2 [37.2, 41.2] \\
+(s,S) + 2 units & 40.4 [38.5, 42.4] \\
+(s,S) + 3 units & 41.8 [40.0, 43.7] \\
+(s,S) + 4 units & 43.2 [41.4, 45.0] \\
+(s,S) + 5 units & 44.1 [42.5, 45.5] \\
+Hybrid, with exploration noise & 38.9 [36.8, 40.8] \\
+\midrule
+(s,S), true mean & 54.2 [52.2, 56.0] \\
+Base-stock, true mean & 33.8 [32.2, 35.5] \\
+\bottomrule
+\end{tabular}
+\end{table}
