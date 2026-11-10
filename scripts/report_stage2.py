@@ -45,10 +45,13 @@ MAIN = {"ppo": "PPO", "sac": "SAC", "residual5": "Hybrid (s,S)+PPO", "ppo_hist5"
 SENSITIVITY = {"residual10": "Hybrid, bound 10", "residual20": "Hybrid, bound 20"}
 # Stage 4: the same policies trained on randomised demand (wrappers.py :: DemandRandomization).
 # "matched" trains on the test-strength shifts: an in-distribution reference, not a robustness result.
-DR = {"ppo_dr": "PPO, randomised training", "residual5_dr": "Hybrid, randomised training",
+DR = {"ppo_dr": "PPO, randomised training", "ppo_hist5_dr": "PPO + history, randomised training",
+      "residual5_dr": "Hybrid, randomised training",
       "ppo_dr_matched": "PPO, test-strength training (reference)"}
 DR_PAIRS = [("ppo_dr", "ppo"), ("ppo_dr", "sS_blind"), ("residual5_dr", "residual5"), ("residual5_dr", "sS_blind"),
             ("ppo_dr_matched", "ppo_dr")]
+# Stage 4b (history + randomised training), kept in its own table so neither gets too wide.
+DR_HIST_PAIRS = [("ppo_hist5_dr", "ppo_dr"), ("ppo_hist5_dr", "ppo_hist5"), ("ppo_hist5_dr", "sS_blind")]
 # Stage 3 control and check: (s,S) + k extra units per link per period (no learning), and the
 # hybrid evaluated with its training-time exploration noise switched on.
 CONTROL = {**{f"sS_plus{k}": f"(s,S) + {k} units" for k in range(1, 6)},
@@ -56,7 +59,7 @@ CONTROL = {**{f"sS_plus{k}": f"(s,S) + {k} units" for k in range(1, 6)},
 SHORT = {"ppo": "PPO", "sac": "SAC", "residual5": "Hybrid", "ppo_hist5": "PPO+hist", "sS_blind": "(s,S)",
          "base_stock_blind": "Base-stock", "order20": "Order 20", "residual10": "Hybrid-10", "residual20": "Hybrid-20",
          **{f"sS_plus{k}": f"(s,S)+{k}" for k in range(1, 6)}, "residual5_stoch": "Hybrid-noisy",
-         "ppo_dr": "PPO-DR", "residual5_dr": "Hybrid-DR", "ppo_dr_matched": "PPO-matched"}
+         "ppo_dr": "PPO-DR", "ppo_hist5_dr": "PPO+hist-DR", "residual5_dr": "Hybrid-DR", "ppo_dr_matched": "PPO-matched"}
 INFORMED = {"sS_informed": "(s,S), true mean", "base_stock_informed": "Base-stock, true mean"}
 REGIME_NAMES = {"stationary": "Stationary", "trend": "Trend", "seasonal": "Seasonal", "shock": "Shock",
                 "heavy_tailed": "Heavy-tailed", "long_horizon": "Long horizon",
@@ -257,11 +260,15 @@ def main() -> None:
         (RESULTS / "stage3_paired.tex").write_text(paired_tex(pairs3, regimes, label="tab:paired-stage3"))
         pairs = pd.concat([pairs, pairs3], ignore_index=True)  # for the console summary
     pairs_dr = paired_table(df, regimes, args.reps, pairs=DR_PAIRS)
+    pairs_dh = paired_table(df, regimes, args.reps, pairs=DR_HIST_PAIRS)
+    if not pairs_dh.empty:
+        pairs_dh.to_csv(RESULTS / "stage4b_paired.csv", index=False)
+        (RESULTS / "stage4b_paired.tex").write_text(paired_tex(pairs_dh, regimes, label="tab:paired-dr-hist"))
     if not pairs_dr.empty:
         pairs_dr.to_csv(RESULTS / "stage4_paired.csv", index=False)
         (RESULTS / "stage4_paired.tex").write_text(paired_tex(pairs_dr, regimes, label="tab:paired-dr"))
-        pairs = pd.concat([pairs, pairs_dr], ignore_index=True)
-        dr_rows = head[head.policy.isin(["ppo", "residual5", "sS_blind", *DR])]
+        pairs = pd.concat([pairs, pairs_dr, pairs_dh], ignore_index=True)
+        dr_rows = head[head.policy.isin(["ppo", "ppo_hist5", "residual5", "sS_blind", *DR])]
         print("randomised training: mean % of oracle\n")
         print(dr_rows.pivot(index="policy", columns="regime", values="value").reindex(columns=regimes).round(1).to_string())
         print()

@@ -55,7 +55,8 @@ POINTS = {
 # Stage 4: the same policy trained on randomised demand.  Drawn as a hollow marker in the base
 # policy's colour, with an arrow from the base point, so the figure shows which way training
 # on varied demand moved it.  (policy, base policy, label)
-DR_POINTS = [("ppo_dr", "ppo", "PPO, randomised"), ("residual5_dr", "residual5", "Hybrid, randomised")]
+DR_POINTS = [("ppo_dr", "ppo", "PPO, randomised"), ("residual5_dr", "residual5", "Hybrid, randomised"),
+             ("ppo_hist5_dr", "ppo_hist5", "PPO + history, randomised")]
 # The in-distribution reference (PPO trained on test-strength shifts) is left off: it scores about
 # 10 points lower on stationary demand, so including it would squeeze every other point together.
 # It is reported in the tables (results/stage2_headline.*, stage4_paired.*).

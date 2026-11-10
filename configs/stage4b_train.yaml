@@ -1,0 +1,19 @@
+# Stage 4b: demand history AND randomised training together (scripts/sweep.py reads this file).
+#
+# Each was tested alone and neither fixed the trend failure.  They plausibly need
+# each other: history lets the agent see a trend forming, but it can only learn to
+# use that if trends occur in training.
+#
+# Fixed in advance, one configuration, reported whatever it shows:
+# PPO Stage 1 default settings, last 5 demands in the observation, half-strength
+# randomised training, the usual 5 training seeds x 1M steps.  No tuning.
+#
+#   python scripts/sweep.py configs/stage4b_train.yaml --jobs 2 --results results/stage4b_training
+
+algo: ppo
+timesteps: 1000000
+seeds: [0, 1, 2, 3, 4]
+last_k_steps: 100000
+
+grid:
+  ppo_hist5_dr: {demand_history: 5, demand_randomization: half}
