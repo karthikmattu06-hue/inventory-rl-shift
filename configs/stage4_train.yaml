@@ -1,0 +1,23 @@
+# Stage 4: domain randomisation (scripts/sweep.py reads this file).
+#
+# Not a hyper-parameter search: PPO's Stage 1 default settings, the same 5
+# training seeds as every other final run.  What changes is the demand the
+# agent experiences in training (src/invshift/wrappers.py :: DemandRandomization).
+#   ppo_dr          PPO, effects at up to HALF the test strength (all test regimes lie outside training)
+#   residual5_dr    the +/-5 hybrid, same training demand
+#   ppo_dr_matched  PPO trained on the test-strength effects: in-distribution reference, NOT a robustness result
+#
+#   python scripts/sweep.py configs/stage4_train.yaml --jobs 2 --results results/stage4_training
+#
+# The learning curves still report % of oracle on STATIONARY tuning seeds, so
+# they show what randomised training costs on the original regime.
+
+algo: ppo
+timesteps: 1000000
+seeds: [0, 1, 2, 3, 4]
+last_k_steps: 100000
+
+grid:
+  ppo_dr:         {demand_randomization: half}
+  residual5_dr:   {residual_bound: 5, demand_randomization: half}
+  ppo_dr_matched: {demand_randomization: matched}

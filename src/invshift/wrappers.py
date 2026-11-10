@@ -215,6 +215,86 @@ class ExtraFeatures(gym.ObservationWrapper):
         return np.concatenate([obs, extra.astype(obs.dtype)])
 
 
+# --------------------------------------------------------------------------
+# Stage 4: demand randomisation during training
+# --------------------------------------------------------------------------
+# Test-regime settings (src/invshift/envs.py :: REGIMES), repeated here so the
+# training ranges below can be read against them.
+TEST_TREND_SLOPE, TEST_SEASONAL_AMP, TEST_SHOCK_MAG, TEST_SHOCK_TIME = 0.05, 0.5, 2.0, 15
+
+# Training ranges per mode.
+#   "half":    every range reaches HALF the test strength, centred on stationary
+#              demand (slope 0, no swing, shock x1).  All test regimes therefore lie
+#              outside what the agent trains on.  In the terms of Packer et al.
+#              (2018, arXiv:1810.12282) this is training on "R" and testing on "E".
+#              The half-strength rule is our choice, fixed before seeing results.
+#   "matched": the test settings themselves.  NOT a robustness result: it is the
+#              in-distribution reference showing what training on the shift itself buys.
+DR_MODES = {
+    "half": {
+        "trend_slope": (-TEST_TREND_SLOPE / 2, TEST_TREND_SLOPE / 2),  # -0.025 .. +0.025
+        "seasonal_amp": (0.0, TEST_SEASONAL_AMP / 2),                   # 0 .. 0.25
+        "shock_mag": (1 - (TEST_SHOCK_MAG - 1) / 2, 1 + (TEST_SHOCK_MAG - 1) / 2),  # x0.5 .. x1.5
+        "shock_time": (5, 25),                                          # any period from 5 to 25
+    },
+    "matched": {
+        "trend_slope": (TEST_TREND_SLOPE, TEST_TREND_SLOPE),
+        "seasonal_amp": (TEST_SEASONAL_AMP, TEST_SEASONAL_AMP),
+        "shock_mag": (TEST_SHOCK_MAG, TEST_SHOCK_MAG),
+        "shock_time": (TEST_SHOCK_TIME, TEST_SHOCK_TIME),
+    },
+}
+
+
+class DemandRandomization(gym.Wrapper):
+    """Give every TRAINING episode a different demand pattern ("domain randomisation").
+
+    At each reset, each of the three effects (trend, seasonal swing, shock) is
+    switched on with probability ``effect_prob`` and its strength is drawn
+    uniformly from the range for the chosen mode (``DR_MODES``).  With all
+    three off the episode is plain stationary demand, so the original training
+    regime stays in the mix.
+
+    Why our own wrapper: the one shipped with gym-invmgmt samples the effects
+    at exactly the benchmark's test settings and also randomises backlog,
+    goodwill and noise.  Training on it would be training on the test regimes.
+    Here only the demand pattern changes; costs, backlog rule, noise and
+    episode length stay as in every other run.
+
+    It works by setting attributes on the simulator's DemandEngine before the
+    episode starts (the engine keeps them across its own reset).  The wrapper
+    has its own random generator, seeded by the first ``reset(seed=...)``, so a
+    training run is reproducible.  Evaluation never uses this wrapper.
+    """
+
+    def __init__(self, env: gym.Env, mode: str = "half", effect_prob: float = 0.5):
+        super().__init__(env)
+        if mode not in DR_MODES:
+            raise ValueError(f"demand_randomization must be one of {sorted(DR_MODES)}, got {mode!r}")
+        self.mode, self.ranges, self.effect_prob = mode, DR_MODES[mode], float(effect_prob)
+        self.rng = np.random.default_rng()
+        self.last_sample: dict = {}  # what the current episode drew (for tests and debugging)
+
+    def reset(self, *, seed=None, options=None):
+        if seed is not None:
+            self.rng = np.random.default_rng(seed)
+        r, eng = self.ranges, self.env.unwrapped.demand_engine
+        effects = [e for e in ("trend", "seasonal", "shock") if self.rng.random() < self.effect_prob]
+        sample = {
+            "effects": effects,
+            "trend_slope": float(self.rng.uniform(*r["trend_slope"])),
+            "seasonal_amp": float(self.rng.uniform(*r["seasonal_amp"])),
+            "shock_mag": float(self.rng.uniform(*r["shock_mag"])),
+            "shock_time": int(self.rng.integers(r["shock_time"][0], r["shock_time"][1] + 1)),
+        }
+        eng.effects = effects
+        eng.type = "combined_chaos" if effects else "stationary"
+        eng.trend_slope, eng.seasonal_amp = sample["trend_slope"], sample["seasonal_amp"]
+        eng.shock_mag, eng.shock_time = sample["shock_mag"], sample["shock_time"]
+        self.last_sample = sample
+        return self.env.reset(seed=seed, options=options)
+
+
 def trim_observation(obs: np.ndarray, drop: tuple[int, ...] = DROP_OBS) -> np.ndarray:
     """Same trimming as ``TrimObservation`` but for a bare array (used when a saved
     agent is evaluated through the *raw* environment, see ``policies/rl.py``)."""
@@ -232,6 +312,7 @@ def make_rl_env(
     residual_bound: float | None = None,
     residual_base_obs: bool = True,
     demand_history: int = 1,
+    demand_randomization: str | None = None,
 ) -> gym.Env:
     """The environment an RL agent trains on: ``make_env`` plus the wrappers.
 
@@ -244,10 +325,16 @@ def make_rl_env(
     standardised later by SB3's ``VecNormalize`` in ``scripts/train.py``,
     because its running statistics must be saved with the model.
 
+    ``demand_randomization`` ("half" or "matched") randomises the demand pattern
+    per episode during training (see ``DemandRandomization``); it changes what
+    the agent experiences, not what it observes, so evaluation ignores it.
+
     The adapter in ``policies/rl.py`` rebuilds exactly this pipeline from a raw
     observation at evaluation time; ``tests/test_stage3.py`` checks they match.
     """
     env = make_env(regime, backlog=backlog, num_periods=num_periods)
+    if demand_randomization:  # training only; innermost, so every other wrapper sees the randomised demand
+        env = DemandRandomization(env, mode=demand_randomization)
     if residual_bound:
         env = TrimObservation(ResidualOrders(env, residual_bound))
         base_obs = residual_base_obs

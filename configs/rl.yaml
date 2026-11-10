@@ -10,6 +10,8 @@ obs_scale: 100        # divisor used only when obs_norm is "fixed" (the order ca
 residual_bound: null  # hybrid (Stage 3): (s,S) order + bound * [-1,1] per link, in units; null = plain RL
 residual_base_obs: true  # hybrid only: show the agent the three orders (s,S) proposes this period
 demand_history: 1     # periods of demand in the observation; 1 = last period only, 5 = same window as (s,S)
+demand_randomization: null  # training demand: null = stationary only; "half" = effects at up to half test strength;
+                            # "matched" = test-strength effects (in-distribution reference, not a robustness result)
 n_envs: 4             # parallel copies of the env for rollouts (one per CPU core on the Mac)
 
 # Seeds used to pick hyper-parameters and draw learning curves.  Deliberately

@@ -20,6 +20,11 @@ rising demand and costs profit on stationary demand.  A learned policy that
 sits ABOVE or to the RIGHT of this line has found a better trade-off than
 just holding more stock; one on or below it has not.
 
+Hollow markers are the same policy trained on randomised demand (Stage 4);
+the arrow runs from the stationary-trained version to it.  Points are
+identified by marker shape and fill plus the legend, not by labels on the
+plot, because several sit close together.
+
 Base-stock and "order 20" score 72-76% on stationary demand and are left off
 so the axis stays readable; they are in the tables.
 """
@@ -47,6 +52,13 @@ POINTS = {
     "ppo_hist5": ("PPO + history", "#eda100", "^"),
     "ppo_fixed": ("PPO, fixed-scale", "#008300", "P"),
 }
+# Stage 4: the same policy trained on randomised demand.  Drawn as a hollow marker in the base
+# policy's colour, with an arrow from the base point, so the figure shows which way training
+# on varied demand moved it.  (policy, base policy, label)
+DR_POINTS = [("ppo_dr", "ppo", "PPO, randomised"), ("residual5_dr", "residual5", "Hybrid, randomised")]
+# The in-distribution reference (PPO trained on test-strength shifts) is left off: it scores about
+# 10 points lower on stationary demand, so including it would squeeze every other point together.
+# It is reported in the tables (results/stage2_headline.*, stage4_paired.*).
 OFFSETS = ["sS_blind"] + [f"sS_plus{k}" for k in range(1, 6)]
 # Nudges (points) for the direct labels so they do not sit on top of markers; tuned by eye.
 LABEL_OFFSET = {"ppo": (6, 4), "sac": (6, -9), "residual5": (6, -10), "ppo_hist5": (6, 4), "ppo_fixed": (6, 4)}
@@ -92,6 +104,18 @@ def panel(ax, df: pd.DataFrame, regime: str, title: str, label_points: bool) -> 
         if label_points:
             ax.annotate(name, (x.value, y.value), textcoords="offset points", xytext=LABEL_OFFSET[pol], fontsize=7, color=INK)
 
+    for pol, base, name in DR_POINTS:
+        x, y, bx, by = get(pol, "stationary"), get(pol, regime), get(base, "stationary"), get(base, regime)
+        if x is None or y is None or bx is None:
+            continue
+        _, color, marker = POINTS[base]
+        ax.annotate("", xy=(x.value, y.value), xytext=(bx.value, by.value), zorder=3,
+                    arrowprops=dict(arrowstyle="->", color=MUTED, lw=1, shrinkA=5, shrinkB=5))
+        ax.errorbar(x.value, y.value, xerr=[[x.value - x.lo], [x.hi - x.value]], yerr=[[y.value - y.lo], [y.hi - y.value]],
+                    fmt="none", ecolor=color, elinewidth=1, alpha=0.7, zorder=3)
+        ax.scatter(x.value, y.value, facecolor="white", edgecolor=color, marker=marker, s=40, linewidth=1.6, zorder=5, label=name)
+        if label_points:
+            ax.annotate(name, (x.value, y.value), textcoords="offset points", xytext=(6, 4), fontsize=7, color=INK)
     ax.set_title(title, fontsize=9, color=INK, loc="left")
     ax.set_xlabel("stationary demand, % of oracle", fontsize=8.5, color=INK)
     ax.grid(color=GRID, lw=0.8)
@@ -105,14 +129,14 @@ def panel(ax, df: pd.DataFrame, regime: str, title: str, label_points: bool) -> 
 
 def main() -> None:
     df = load()
-    fig, axes = plt.subplots(1, 2, figsize=(7.2, 3.4), dpi=200)
-    panel(axes[0], df, "trend", "Trend (demand grows 5% of base per period)", label_points=True)
-    panel(axes[1], df, "shock", "Shock (demand doubles at period 15)", label_points=True)
+    fig, axes = plt.subplots(1, 2, figsize=(7.2, 3.7), dpi=200)
+    panel(axes[0], df, "trend", "Trend (demand grows 5% of base per period)", label_points=False)
+    panel(axes[1], df, "shock", "Shock (demand doubles at period 15)", label_points=False)
     axes[0].set_ylabel("shifted demand, % of oracle", fontsize=8.5, color=INK)
     handles, labels = axes[0].get_legend_handles_labels()
     fig.legend(handles, labels, loc="lower center", ncol=3, frameon=False, fontsize=7.5, labelcolor=INK,
                bbox_to_anchor=(0.5, -0.04))
-    fig.tight_layout(rect=(0, 0.1, 1, 1))
+    fig.tight_layout(rect=(0, 0.13, 1, 1))
     for ext in ("png", "pdf"):
         fig.savefig(RESULTS / f"tradeoff.{ext}", bbox_inches="tight")
     plt.close(fig)

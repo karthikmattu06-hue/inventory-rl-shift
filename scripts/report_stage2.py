@@ -43,13 +43,20 @@ MAIN = {"ppo": "PPO", "sac": "SAC", "residual5": "Hybrid (s,S)+PPO", "ppo_hist5"
         "sS_blind": "(s,S)", "base_stock_blind": "Base-stock", "order20": "Order 20"}
 # Hybrid bound sensitivity (Stage 3): main result is the +/-5 bound fixed in advance; wider bounds shown separately.
 SENSITIVITY = {"residual10": "Hybrid, bound 10", "residual20": "Hybrid, bound 20"}
+# Stage 4: the same policies trained on randomised demand (wrappers.py :: DemandRandomization).
+# "matched" trains on the test-strength shifts: an in-distribution reference, not a robustness result.
+DR = {"ppo_dr": "PPO, randomised training", "residual5_dr": "Hybrid, randomised training",
+      "ppo_dr_matched": "PPO, test-strength training (reference)"}
+DR_PAIRS = [("ppo_dr", "ppo"), ("ppo_dr", "sS_blind"), ("residual5_dr", "residual5"), ("residual5_dr", "sS_blind"),
+            ("ppo_dr_matched", "ppo_dr")]
 # Stage 3 control and check: (s,S) + k extra units per link per period (no learning), and the
 # hybrid evaluated with its training-time exploration noise switched on.
 CONTROL = {**{f"sS_plus{k}": f"(s,S) + {k} units" for k in range(1, 6)},
            "residual5_stoch": "Hybrid, with exploration noise"}
 SHORT = {"ppo": "PPO", "sac": "SAC", "residual5": "Hybrid", "ppo_hist5": "PPO+hist", "sS_blind": "(s,S)",
          "base_stock_blind": "Base-stock", "order20": "Order 20", "residual10": "Hybrid-10", "residual20": "Hybrid-20",
-         **{f"sS_plus{k}": f"(s,S)+{k}" for k in range(1, 6)}, "residual5_stoch": "Hybrid-noisy"}
+         **{f"sS_plus{k}": f"(s,S)+{k}" for k in range(1, 6)}, "residual5_stoch": "Hybrid-noisy",
+         "ppo_dr": "PPO-DR", "residual5_dr": "Hybrid-DR", "ppo_dr_matched": "PPO-matched"}
 INFORMED = {"sS_informed": "(s,S), true mean", "base_stock_informed": "Base-stock, true mean"}
 REGIME_NAMES = {"stationary": "Stationary", "trend": "Trend", "seasonal": "Seasonal", "shock": "Shock",
                 "heavy_tailed": "Heavy-tailed", "long_horizon": "Long horizon",
@@ -109,7 +116,7 @@ def to_tex_grid(tab: pd.DataFrame, regimes: list[str], caption: str, label: str,
             lines.append(" & ".join([tex_escape(name)] + cells) + r" \\")
 
     block(MAIN)
-    for extra in (SENSITIVITY, CONTROL, INFORMED):
+    for extra in (DR, SENSITIVITY, CONTROL, INFORMED):
         if tab.policy.isin(extra.keys()).any():
             lines.append(r"\midrule")
             block(extra)
@@ -119,7 +126,7 @@ def to_tex_grid(tab: pd.DataFrame, regimes: list[str], caption: str, label: str,
 
 def drop_table(df, regimes: list[str], reps: int) -> pd.DataFrame:
     rows = []
-    for pol in list(present(df, {**MAIN, **SENSITIVITY, **CONTROL, **INFORMED})):
+    for pol in list(present(df, {**MAIN, **DR, **SENSITIVITY, **CONTROL, **INFORMED})):
         base = score_matrix(df, pol, "stationary")
         for reg in regimes:
             if reg == "stationary":
@@ -222,7 +229,7 @@ def main() -> None:
 
     df = pd.read_csv(args.scores)
     regimes = list(yaml.safe_load((ROOT / "configs" / "experiment.yaml").read_text())["test_regimes"])
-    all_pols = present(df, {**MAIN, **SENSITIVITY, **CONTROL, **INFORMED})
+    all_pols = present(df, {**MAIN, **DR, **SENSITIVITY, **CONTROL, **INFORMED})
 
     head = estimate_table(df, all_pols, regimes, mean_score, args.reps)
     head.to_csv(RESULTS / "stage2_headline.csv", index=False)
@@ -249,6 +256,15 @@ def main() -> None:
         pairs3.to_csv(RESULTS / "stage3_paired.csv", index=False)
         (RESULTS / "stage3_paired.tex").write_text(paired_tex(pairs3, regimes, label="tab:paired-stage3"))
         pairs = pd.concat([pairs, pairs3], ignore_index=True)  # for the console summary
+    pairs_dr = paired_table(df, regimes, args.reps, pairs=DR_PAIRS)
+    if not pairs_dr.empty:
+        pairs_dr.to_csv(RESULTS / "stage4_paired.csv", index=False)
+        (RESULTS / "stage4_paired.tex").write_text(paired_tex(pairs_dr, regimes, label="tab:paired-dr"))
+        pairs = pd.concat([pairs, pairs_dr], ignore_index=True)
+        dr_rows = head[head.policy.isin(["ppo", "residual5", "sS_blind", *DR])]
+        print("randomised training: mean % of oracle\n")
+        print(dr_rows.pivot(index="policy", columns="regime", values="value").reindex(columns=regimes).round(1).to_string())
+        print()
     pairs_c = paired_table(df, regimes, args.reps, pairs=CONTROL_PAIRS)
     if not pairs_c.empty:
         pairs_c.to_csv(RESULTS / "stage3_control_paired.csv", index=False)
@@ -311,7 +327,7 @@ def main() -> None:
     print(show.pivot(index="policy", columns="regime", values="cell").reindex(index=list(present(df, MAIN)), columns=regimes).to_string())
     print("\npaired differences (points) and P(improvement)\n")
     for r in pairs.itertuples():
-        print(f"  {r.regime:<13} {SHORT[r.a]:>8} - {SHORT[r.b]:<8} {r.diff:+5.1f} [{r.diff_lo:+5.1f}, {r.diff_hi:+5.1f}]"
+        print(f"  {r.regime:<13} {SHORT[r.a]:>11} - {SHORT[r.b]:<9} {r.diff:+5.1f} [{r.diff_lo:+5.1f}, {r.diff_hi:+5.1f}]"
               f"   P={r.p_improve:.2f} [{r.p_lo:.2f}, {r.p_hi:.2f}]")
     print("\nwrote results/stage2_{headline,iqm,drop,paired,combined}.* ")
 
