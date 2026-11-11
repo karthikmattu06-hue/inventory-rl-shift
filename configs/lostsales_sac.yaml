@@ -1,0 +1,11 @@
+# Lost-sales training runs, SAC (Stage 1 configuration, not re-tuned).  At most 2 at a time on the Mac.
+#
+#   python scripts/sweep.py configs/lostsales_sac.yaml --jobs 2 --results results/lostsales/training
+
+algo: sac
+timesteps: 300000
+seeds: [0, 1, 2, 3, 4]
+last_k_steps: 100000
+
+grid:
+  sac_t60_ls: {train_periods: 60, backlog: false, sac.gradient_steps: -1}

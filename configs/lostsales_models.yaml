@@ -1,0 +1,7 @@
+# Policy name -> trained folder, lost sales (scripts/run_grid.py --models-file).
+ppo:          runs/ppo/ppo_t60_ls
+sac:          runs/sac/sac_t60_ls
+residual5:    runs/ppo/residual5_t60_ls
+ppo_dr:       runs/ppo/ppo_dr_t60_ls
+residual5_dr: runs/ppo/residual5_dr_t60_ls
+ppo_hist5_dr: runs/ppo/ppo_hist5_dr_t60_ls

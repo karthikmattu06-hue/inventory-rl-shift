@@ -136,6 +136,14 @@ PANELS = [("trend", "Trend (rising)"), ("shock", "Shock (×2 at period 15)"), ("
 
 
 def main() -> None:
+    import argparse
+
+    global RESULTS
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--results-dir", default=None, help="read and write here instead of results/ (e.g. results/lostsales)")
+    args = ap.parse_args()
+    if args.results_dir:
+        RESULTS = Path(args.results_dir) if Path(args.results_dir).is_absolute() else ROOT / args.results_dir
     df = load()
     panels = [(r, t) for r, t in PANELS if (df.regime == r).any()]
     ncols = 3 if len(panels) > 2 else len(panels)

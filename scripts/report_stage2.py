@@ -40,7 +40,7 @@ RESULTS = ROOT / "results"
 
 # Display names, in table order.  Informed rules are a diagnostic, shown below a rule.
 MAIN = {"ppo": "PPO", "sac": "SAC", "residual5": "Hybrid (s,S)+PPO", "ppo_hist5": "PPO + demand history",
-        "sS_blind": "(s,S)", "base_stock_blind": "Base-stock", "order20": "Order 20"}
+        "sS_blind": "(s,S)", "capped_bs": "Capped base-stock", "base_stock_blind": "Base-stock", "order20": "Order 20"}
 # Hybrid bound sensitivity (Stage 3): main result is the +/-5 bound fixed in advance; wider bounds shown separately.
 SENSITIVITY = {"residual10": "Hybrid, bound 10", "residual20": "Hybrid, bound 20"}
 # Stage 4: the same policies trained on randomised demand (wrappers.py :: DemandRandomization).
@@ -60,7 +60,7 @@ CONTROL = {**{f"sS_plus{k}": f"(s,S) + {k} units" for k in OFFSET_KS},
 SHORT = {"ppo": "PPO", "sac": "SAC", "residual5": "Hybrid", "ppo_hist5": "PPO+hist", "sS_blind": "(s,S)",
          "base_stock_blind": "Base-stock", "order20": "Order 20", "residual10": "Hybrid-10", "residual20": "Hybrid-20",
          **{f"sS_plus{k}": f"(s,S)+{k}" for k in (1, 2, 3, 4, 5, 10, 20, 30)}, "residual5_stoch": "Hybrid-noisy",
-         "ppo_dr": "PPO-DR", "ppo_hist5_dr": "PPO+hist-DR", "residual5_dr": "Hybrid-DR", "ppo_dr_matched": "PPO-matched"}
+         "ppo_dr": "PPO-DR", "ppo_hist5_dr": "PPO+hist-DR", "capped_bs": "Capped-BS", "residual5_dr": "Hybrid-DR", "ppo_dr_matched": "PPO-matched"}
 INFORMED = {"sS_informed": "(s,S), true mean", "base_stock_informed": "Base-stock, true mean"}
 REGIME_NAMES = {"stationary": "Stationary", "trend": "Trend", "seasonal": "Seasonal", "shock": "Shock",
                 "heavy_tailed": "Heavy-tailed", "long_horizon": "Long horizon",
@@ -69,6 +69,9 @@ PAIRS = [("ppo", "sS_blind"), ("sac", "sS_blind"), ("ppo", "sac")]
 STAGE3_PAIRS = [("residual5", "sS_blind"), ("residual5", "ppo"), ("ppo_hist5", "ppo")]
 # Control comparison.  (s,S)+3 is the pre-specified match: the hybrid's average correction on
 # stationary demand is +3.4 units per link per period, rounded to the nearest whole offset.
+# Lost sales: every learned policy against the tuned lost-sales heuristic, and that heuristic against (s,S).
+CAPPED_PAIRS = [("ppo", "capped_bs"), ("sac", "capped_bs"), ("residual5", "capped_bs"), ("ppo_dr", "capped_bs"),
+                ("residual5_dr", "capped_bs"), ("ppo_hist5_dr", "capped_bs"), ("capped_bs", "sS_blind")]
 CONTROL_PAIRS = [("residual5", "sS_plus3"), ("residual5_stoch", "residual5")]
 
 # Normaliser ablation: (variant, base model it is compared with, display name).
@@ -274,11 +277,17 @@ def deviation_tex(dev: pd.DataFrame, regimes: list[str]) -> str:
 
 
 def main() -> None:
+    global RESULTS  # --results-dir redirects every output below
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--scores", default=str(RESULTS / "stage2_scores.csv"))
     ap.add_argument("--reps", type=int, default=10_000)
+    ap.add_argument("--results-dir", default=None,
+                    help="where to write tables and figures (default results/); e.g. results/lostsales")
     args = ap.parse_args()
 
+    if args.results_dir:
+        RESULTS = Path(args.results_dir) if Path(args.results_dir).is_absolute() else ROOT / args.results_dir
+        RESULTS.mkdir(parents=True, exist_ok=True)
     df = pd.read_csv(args.scores)
     regimes = list(yaml.safe_load((ROOT / "configs" / "experiment.yaml").read_text())["test_regimes"])
     all_pols = present(df, {**MAIN, **DR, **SENSITIVITY, **CONTROL, **INFORMED})
@@ -330,6 +339,15 @@ def main() -> None:
         print("randomised training: mean % of oracle\n")
         print(dr_rows.pivot(index="policy", columns="regime", values="value").reindex(columns=regimes).round(1).to_string())
         print()
+    if (df.policy == "capped_bs").any():
+        pairs_cb = paired_table(df, regimes, args.reps, pairs=CAPPED_PAIRS)
+        pairs_cb.to_csv(RESULTS / "capped_paired.csv", index=False)
+        half = len(CAPPED_PAIRS) // 2 + 1
+        cb1 = pairs_cb[pairs_cb.apply(lambda r: (r.a, r.b) in CAPPED_PAIRS[:half], axis=1)]
+        cb2 = pairs_cb[pairs_cb.apply(lambda r: (r.a, r.b) in CAPPED_PAIRS[half:], axis=1)]
+        (RESULTS / "capped_paired.tex").write_text(paired_tex(cb1, regimes, label="tab:capped-a") + "\n"
+                                                   + paired_tex(cb2, regimes, label="tab:capped-b"))
+        pairs = pd.concat([pairs, pairs_cb], ignore_index=True)
     pairs_c = paired_table(df, regimes, args.reps, pairs=CONTROL_PAIRS)
     if not pairs_c.empty:
         pairs_c.to_csv(RESULTS / "stage3_control_paired.csv", index=False)
@@ -394,7 +412,7 @@ def main() -> None:
     for r in pairs.itertuples():
         print(f"  {r.regime:<13} {SHORT[r.a]:>11} - {SHORT[r.b]:<9} {r.diff:+5.1f} [{r.diff_lo:+5.1f}, {r.diff_hi:+5.1f}]"
               f"   P={r.p_improve:.2f} [{r.p_lo:.2f}, {r.p_hi:.2f}]")
-    print("\nwrote results/stage2_{headline,iqm,drop,paired,combined}.* ")
+    print(f"\nwrote tables and figures to {RESULTS}")
 
 
 if __name__ == "__main__":

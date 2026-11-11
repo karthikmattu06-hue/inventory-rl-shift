@@ -59,6 +59,7 @@ import yaml
 from invshift.envs import REGIMES, m5_windows, make_env
 from invshift.evaluate import PAPER_SEEDS, evaluate, run_episode
 from invshift.policies import BaseStockPolicy, ConstantPolicy, SSPolicy
+from invshift.policies.capped import CappedBaseStockPolicy
 from invshift.policies.control import OffsetSSPolicy
 from invshift.policies.rl import load_rl_policy
 
@@ -190,6 +191,13 @@ def main() -> None:
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     P = {r: periods_for(r, args.eval_periods) for r in regimes}  # None = the benchmark's 30
+
+    if not backlog:
+        # Lost sales: add the capped base-stock heuristic (Xin 2021), parameters tuned on stationary
+        # demand by scripts/tune_capped.py.  Under backlog it is not used (it was not tuned for it).
+        cb = yaml.safe_load((ROOT / "configs" / "capped_basestock.yaml").read_text())
+        lv, cp = float(cb["level"]), (float("inf") if cb["cap"] is None else float(cb["cap"]))
+        CLASSICAL["capped_bs"] = ("classical", lambda env, s, lv=lv, cp=cp: CappedBaseStockPolicy(env, level=lv, cap=cp))
 
     rl = rl_factories(parse_models(models))
     print(f"{len(rl)} RL runs + {len(CLASSICAL)} classical policies x {len(regimes)} regimes x {len(seeds)} seeds; "

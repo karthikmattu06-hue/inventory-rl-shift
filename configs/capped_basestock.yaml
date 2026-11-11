@@ -1,0 +1,5 @@
+# Capped base-stock parameters, chosen by scripts/tune_capped.py on stationary demand,
+# lost sales, 60-period episodes, tuning seeds 100-109.  Do not edit by hand.
+level: 1.7
+cap: 1.0   # null = no cap
+tuning_pct_of_oracle: 89.41
