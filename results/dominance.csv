@@ -1,0 +1,57 @@
+policy,regime,stationary,shifted,dominated_by,note
+ppo,trend,90.5,-18.4,,"only because its stationary score is above every offset; worse than (s,S) on this regime"
+ppo,seasonal,90.5,83.1,,no offset beats it on both
+ppo,shock,90.5,7.5,,"only because its stationary score is above every offset; worse than (s,S) on this regime"
+ppo,heavy_tailed,90.5,86.6,,no offset beats it on both
+ppo,long_horizon,90.5,92.7,,"only because its stationary score is above every offset; worse than (s,S) on this regime"
+ppo,decline,90.5,82.0,,"only because its stationary score is above every offset; worse than (s,S) on this regime"
+ppo,drop,90.5,81.0,,"only because its stationary score is above every offset; worse than (s,S) on this regime"
+ppo,m5,90.5,78.4,,"only because its stationary score is above every offset; worse than (s,S) on this regime"
+sac,trend,91.4,-7.6,,"only because its stationary score is above every offset; worse than (s,S) on this regime"
+sac,seasonal,91.4,84.7,,no offset beats it on both
+sac,shock,91.4,17.6,,"only because its stationary score is above every offset; worse than (s,S) on this regime"
+sac,heavy_tailed,91.4,87.9,,no offset beats it on both
+sac,long_horizon,91.4,93.7,,no offset beats it on both
+sac,decline,91.4,76.3,,"only because its stationary score is above every offset; worse than (s,S) on this regime"
+sac,drop,91.4,75.8,,"only because its stationary score is above every offset; worse than (s,S) on this regime"
+sac,m5,91.4,76.6,,"only because its stationary score is above every offset; worse than (s,S) on this regime"
+residual5,trend,89.9,29.1,"(s,S)",
+residual5,seasonal,89.9,83.4,,no offset beats it on both
+residual5,shock,89.9,53.4,"(s,S)",
+residual5,heavy_tailed,89.9,85.8,"(s,S)",
+residual5,long_horizon,89.9,92.6,"(s,S)",
+residual5,decline,89.9,85.2,"(s,S)",
+residual5,drop,89.9,85.1,"(s,S)",
+residual5,m5,89.9,81.4,"(s,S)",
+ppo_dr,trend,46.8,58.7,"(s,S)+20",
+ppo_dr,seasonal,46.8,42.2,"(s,S)",
+ppo_dr,shock,46.8,61.9,"(s,S)+5",
+ppo_dr,heavy_tailed,46.8,50.3,"(s,S)",
+ppo_dr,long_horizon,46.8,45.5,"(s,S)",
+ppo_dr,decline,46.8,44.0,"(s,S)",
+ppo_dr,drop,46.8,48.7,"(s,S)",
+ppo_dr,m5,46.8,45.8,"(s,S)",
+residual5_dr,trend,89.3,37.5,,no offset beats it on both
+residual5_dr,seasonal,89.3,83.4,,no offset beats it on both
+residual5_dr,shock,89.3,61.4,,no offset beats it on both
+residual5_dr,heavy_tailed,89.3,85.2,"(s,S)",
+residual5_dr,long_horizon,89.3,92.0,"(s,S)",
+residual5_dr,decline,89.3,84.6,"(s,S)",
+residual5_dr,drop,89.3,84.5,"(s,S)",
+residual5_dr,m5,89.3,80.7,"(s,S)",
+ppo_hist5,trend,90.2,-8.3,,"only because its stationary score is above every offset; worse than (s,S) on this regime"
+ppo_hist5,seasonal,90.2,83.1,,no offset beats it on both
+ppo_hist5,shock,90.2,19.2,,"only because its stationary score is above every offset; worse than (s,S) on this regime"
+ppo_hist5,heavy_tailed,90.2,86.6,,no offset beats it on both
+ppo_hist5,long_horizon,90.2,92.6,,"only because its stationary score is above every offset; worse than (s,S) on this regime"
+ppo_hist5,decline,90.2,82.5,,"only because its stationary score is above every offset; worse than (s,S) on this regime"
+ppo_hist5,drop,90.2,82.1,,"only because its stationary score is above every offset; worse than (s,S) on this regime"
+ppo_hist5,m5,90.2,78.8,,"only because its stationary score is above every offset; worse than (s,S) on this regime"
+ppo_hist5_dr,trend,58.6,65.5,,no offset beats it on both
+ppo_hist5_dr,seasonal,58.6,57.6,"(s,S)",
+ppo_hist5_dr,shock,58.6,72.0,"(s,S)+10",
+ppo_hist5_dr,heavy_tailed,58.6,56.3,"(s,S)",
+ppo_hist5_dr,long_horizon,58.6,61.3,"(s,S)",
+ppo_hist5_dr,decline,58.6,54.0,"(s,S)",
+ppo_hist5_dr,drop,58.6,54.0,"(s,S)",
+ppo_hist5_dr,m5,58.6,53.7,"(s,S)",
