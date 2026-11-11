@@ -169,7 +169,8 @@ def main() -> None:
     def make_one(i: int):
         def _init():
             env = make_rl_env(cfg["train_regime"], backlog=cfg["backlog"], **env_kwargs(features_of(cfg)),
-                              demand_randomization=cfg.get("demand_randomization"))
+                              demand_randomization=cfg.get("demand_randomization"),
+                              num_periods=cfg.get("train_periods"))
             env.reset(seed=10_000 * (args.seed + 1) + i)  # far from tuning/eval seeds
             return Monitor(env)  # records episode returns for SB3's own logs
 
@@ -207,6 +208,7 @@ def main() -> None:
                 "obs_scale": obs_scale_of(cfg),
                 "features": features_of(cfg),
                 "demand_randomization": cfg.get("demand_randomization"),
+                "train_periods": cfg.get("train_periods") or 30,
                 "gamma": cfg["gamma"],
                 "n_envs": cfg["n_envs"],
                 "train_regime": cfg["train_regime"],

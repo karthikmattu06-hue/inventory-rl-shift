@@ -12,6 +12,7 @@ residual_base_obs: true  # hybrid only: show the agent the three orders (s,S) pr
 demand_history: 1     # periods of demand in the observation; 1 = last period only, 5 = same window as (s,S)
 demand_randomization: null  # training demand: null = stationary only; "half" = effects at up to half test strength;
                             # "matched" = test-strength effects (in-distribution reference, not a robustness result)
+train_periods: null   # length of a TRAINING episode; null = the benchmark's 30 periods (Stage 6 check uses 60)
 n_envs: 4             # parallel copies of the env for rollouts (one per CPU core on the Mac)
 
 # Seeds used to pick hyper-parameters and draw learning curves.  Deliberately

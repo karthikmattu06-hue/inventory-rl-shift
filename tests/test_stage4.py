@@ -95,3 +95,15 @@ def test_evaluation_regimes_are_untouched():
 def test_unknown_mode_is_rejected():
     with pytest.raises(ValueError):
         make_rl_env("stationary", demand_randomization="full")
+
+
+def test_training_episode_length_can_be_set():
+    """Stage 6: train_periods=60 gives 60-period training episodes; the default stays 30."""
+    for periods, expected in ((None, 30), (60, 60)):
+        env = make_rl_env("stationary", num_periods=periods, demand_randomization="half")
+        env.reset(seed=0)
+        steps, done = 0, False
+        while not done:
+            _, _, term, trunc, _ = env.step(np.zeros(3))
+            steps, done = steps + 1, term or trunc
+        assert steps == expected
