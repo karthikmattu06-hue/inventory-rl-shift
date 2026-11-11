@@ -54,11 +54,12 @@ DR_PAIRS = [("ppo_dr", "ppo"), ("ppo_dr", "sS_blind"), ("residual5_dr", "residua
 DR_HIST_PAIRS = [("ppo_hist5_dr", "ppo_dr"), ("ppo_hist5_dr", "ppo_hist5"), ("ppo_hist5_dr", "sS_blind")]
 # Stage 3 control and check: (s,S) + k extra units per link per period (no learning), and the
 # hybrid evaluated with its training-time exploration noise switched on.
-CONTROL = {**{f"sS_plus{k}": f"(s,S) + {k} units" for k in range(1, 6)},
+OFFSET_KS = (1, 2, 3, 4, 5, 10, 20, 30)
+CONTROL = {**{f"sS_plus{k}": f"(s,S) + {k} units" for k in OFFSET_KS},
            "residual5_stoch": "Hybrid, with exploration noise"}
 SHORT = {"ppo": "PPO", "sac": "SAC", "residual5": "Hybrid", "ppo_hist5": "PPO+hist", "sS_blind": "(s,S)",
          "base_stock_blind": "Base-stock", "order20": "Order 20", "residual10": "Hybrid-10", "residual20": "Hybrid-20",
-         **{f"sS_plus{k}": f"(s,S)+{k}" for k in range(1, 6)}, "residual5_stoch": "Hybrid-noisy",
+         **{f"sS_plus{k}": f"(s,S)+{k}" for k in (1, 2, 3, 4, 5, 10, 20, 30)}, "residual5_stoch": "Hybrid-noisy",
          "ppo_dr": "PPO-DR", "ppo_hist5_dr": "PPO+hist-DR", "residual5_dr": "Hybrid-DR", "ppo_dr_matched": "PPO-matched"}
 INFORMED = {"sS_informed": "(s,S), true mean", "base_stock_informed": "Base-stock, true mean"}
 REGIME_NAMES = {"stationary": "Stationary", "trend": "Trend", "seasonal": "Seasonal", "shock": "Shock",
@@ -86,6 +87,14 @@ def present(df: pd.DataFrame, names: dict) -> dict:
     """The subset of ``names`` that has rows in the scores (Stage 3 policies may be absent)."""
     have = set(df["policy"].unique())
     return {k: v for k, v in names.items() if k in have}
+
+
+def periods_note(df: pd.DataFrame) -> str:
+    """Sentence for captions stating the episode length the scores were computed on."""
+    if "periods" not in df.columns:
+        return "Episodes last 30 periods."
+    main = int(df.loc[df.regime != "long_horizon", "periods"].mode().iloc[0])
+    return f"Episodes last {main} periods (100 for the long-horizon regime)."
 
 
 def tex_escape(s: str) -> str:
@@ -238,7 +247,7 @@ def main() -> None:
     head.to_csv(RESULTS / "stage2_headline.csv", index=False)
     (RESULTS / "stage2_headline.tex").write_text(to_tex_grid(
         head, regimes,
-        r"Profit as \% of the oracle on each demand regime: mean over 5 training runs (RL) and 10 demand paths [95\% bootstrap CI]. All policies were trained or tuned on stationary demand only. The rules marked ``true mean'' are told the real demand mean and are shown only for reference.",
+        r"Profit as \% of the oracle on each demand regime: mean over 5 training runs (RL) and 10 demand paths [95\% bootstrap CI]. " + periods_note(df) + r" Policies were trained or tuned on stationary demand unless marked as randomised training. The rules marked ``true mean'' are told the real demand mean and are shown only for reference.",
         "tab:headline"))
 
     iq = estimate_table(df, all_pols, regimes, iqm, args.reps)
@@ -277,7 +286,7 @@ def main() -> None:
         pairs_c.to_csv(RESULTS / "stage3_control_paired.csv", index=False)
         (RESULTS / "stage3_control_paired.tex").write_text(paired_tex(pairs_c, regimes, label="tab:control"))
         pairs = pd.concat([pairs, pairs_c], ignore_index=True)
-        ctrl = head[head.policy.isin(["sS_blind", "residual5", "residual5_stoch", *[f"sS_plus{k}" for k in range(1, 6)]])]
+        ctrl = head[head.policy.isin(["sS_blind", "residual5", "residual5_stoch", *[f"sS_plus{k}" for k in OFFSET_KS]])]
         print("control: (s,S) + k units vs the hybrid, mean % of oracle\n")
         print(ctrl.pivot(index="policy", columns="regime", values="value").reindex(columns=regimes).round(1).to_string())
         print()

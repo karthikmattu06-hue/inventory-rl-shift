@@ -29,6 +29,10 @@ What it does
   paper's combined regime (trend + seasonal + shock), kept for the appendix
   cross-check against the benchmark's Table 4.
 
+Baseline protocol (since Stage 6): ``--eval-periods 60 --models-file configs/final60_models.yaml``.
+Without ``--eval-periods`` the benchmark's 30-period episodes are used; those results are kept
+in results/protocol30/ as the benchmark-protocol comparison.
+
 Outputs
 -------
 ``results/stage2_scores.csv``   one row per (policy, train_seed, regime, eval_seed): profit,
@@ -52,7 +56,7 @@ import numpy as np
 import pandas as pd
 import yaml
 
-from invshift.envs import make_env
+from invshift.envs import REGIMES, make_env
 from invshift.evaluate import PAPER_SEEDS, evaluate, run_episode
 from invshift.policies import BaseStockPolicy, ConstantPolicy, SSPolicy
 from invshift.policies.control import OffsetSSPolicy
@@ -70,7 +74,9 @@ CLASSICAL = {
     "base_stock_informed": ("informed", lambda env, s: BaseStockPolicy(env, blind=False)),
 }
 # Stage 3 control: (s,S) + k extra units per link per period, no learning (policies/control.py).
-for _k in (1, 2, 3, 4, 5):
+# 10, 20 and 30 extend the line far enough left to compare with learned policies that give up
+# a lot of profit on stationary demand.
+for _k in (1, 2, 3, 4, 5, 10, 20, 30):
     CLASSICAL[f"sS_plus{_k}"] = ("control", lambda env, s, k=_k: OffsetSSPolicy(env, k))
 APPENDIX_REGIMES = ["trend_seasonal_shock"]
 
@@ -103,9 +109,9 @@ def rl_factories(models: dict[str, tuple[Path, dict]]) -> list[tuple[str, int, o
     return out
 
 
-def deviation_for(name: str, train_seed: int, factory, regime: str, seed: int, backlog: bool):
+def deviation_for(name: str, train_seed: int, factory, regime: str, seed: int, backlog: bool, periods: int | None = None):
     """Play one episode with a hybrid policy and record (s,S)'s order and the correction each period."""
-    env = make_env(regime, backlog=backlog)
+    env = make_env(regime, backlog=backlog, num_periods=periods)
     obs, _ = env.reset(seed=seed)
     pol = factory(env, seed)
     pol.reset(env)
@@ -132,8 +138,9 @@ def deviation_for(name: str, train_seed: int, factory, regime: str, seed: int, b
     return summary, per_period
 
 
-def traces_for(policy_name: str, train_seed, factory, regime: str, seed: int, backlog: bool) -> pd.DataFrame:
-    env = make_env(regime, backlog=backlog)
+def traces_for(policy_name: str, train_seed, factory, regime: str, seed: int, backlog: bool,
+               periods: int | None = None) -> pd.DataFrame:
+    env = make_env(regime, backlog=backlog, num_periods=periods)
     env.reset(seed=seed)
     tr = run_episode(env, factory(env, seed), seed, record=True)["trace"]
     T = len(tr["demand"])
@@ -150,49 +157,75 @@ def traces_for(policy_name: str, train_seed, factory, regime: str, seed: int, ba
     return df
 
 
+def periods_for(regime: str, eval_periods: int | None) -> int | None:
+    """Episode length for one regime.  A regime that fixes its own length (long_horizon: 100)
+    keeps it; every other regime uses --eval-periods, or the benchmark's 30 when that is not set."""
+    return REGIMES[regime].get("num_periods") or eval_periods
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--models", nargs="+", default=["ppo=runs/ppo/final", "sac=runs/sac/final"], metavar="NAME=FOLDER")
+    ap.add_argument("--models", nargs="+", default=None, metavar="NAME=FOLDER")
+    ap.add_argument("--models-file", default=None, help="YAML file {name: folder[:option]} listing the RL models to score")
+    ap.add_argument("--eval-periods", type=int, default=None,
+                    help="episode length for scoring (default: the benchmark's 30). The study's baseline is 60.")
     ap.add_argument("--exp-config", default=str(ROOT / "configs" / "experiment.yaml"))
     ap.add_argument("--trace-seed", type=int, default=42, help="demand path whose per-period trace is saved")
     ap.add_argument("--no-appendix", action="store_true", help="skip the combined trend+seasonal+shock regime")
     ap.add_argument("--out", default=str(ROOT / "results"))
     args = ap.parse_args()
 
+    if args.models_file:
+        models = [f"{k}={v}" for k, v in yaml.safe_load(Path(args.models_file).read_text()).items()]
+    else:
+        models = args.models or ["ppo=runs/ppo/final", "sac=runs/sac/final"]
+
     exp = yaml.safe_load(Path(args.exp_config).read_text())
-    regimes = list(exp["test_regimes"]) + ([] if args.no_appendix else APPENDIX_REGIMES)
+    # The combined trend+seasonal+shock regime exists only to cross-check the benchmark's 30-period
+    # table; on longer episodes its demand passes the factory's capacity, so it is left out.
+    appendix = [] if (args.no_appendix or args.eval_periods) else APPENDIX_REGIMES
+    regimes = list(exp["test_regimes"]) + appendix
     seeds = [int(s) for s in exp.get("eval_seeds", PAPER_SEEDS)]
     backlog = bool(exp["backlog"])
     out = Path(args.out)
-    out.mkdir(exist_ok=True)
+    out.mkdir(parents=True, exist_ok=True)
+    P = {r: periods_for(r, args.eval_periods) for r in regimes}  # None = the benchmark's 30
 
-    rl = rl_factories(parse_models(args.models))
-    print(f"{len(rl)} RL runs + {len(CLASSICAL)} classical policies x {len(regimes)} regimes x {len(seeds)} seeds")
+    rl = rl_factories(parse_models(models))
+    print(f"{len(rl)} RL runs + {len(CLASSICAL)} classical policies x {len(regimes)} regimes x {len(seeds)} seeds; "
+          f"episode length {args.eval_periods or 30} (long_horizon: 100)")
+
+    def score(policies: dict) -> pd.DataFrame:
+        """evaluate() one regime at a time so each regime can have its own episode length."""
+        parts = []
+        for r in regimes:
+            d = evaluate(policies, regimes=[r], seeds=seeds, backlog=backlog, num_periods=P[r], verbose=False)
+            d["periods"] = P[r] or 30
+            parts.append(d)
+        return pd.concat(parts, ignore_index=True)
 
     t0 = time.perf_counter()
     frames = []
-    # Classical rules: one evaluate() call covers all of them.
-    df = evaluate({k: f for k, (_, f) in CLASSICAL.items()}, regimes=regimes, seeds=seeds, backlog=backlog, verbose=False)
+    df = score({k: f for k, (_, f) in CLASSICAL.items()})
     df["family"] = df["policy"].map({k: fam for k, (fam, _) in CLASSICAL.items()})
     df["train_seed"] = pd.NA
     frames.append(df)
-    # RL runs: one call per training seed so each row knows which run produced it.
+    # RL runs: one pass per training seed so each row knows which run produced it.
     # The oracle's LP solutions are cached inside evaluate(), so they are solved once.
     for name, train_seed, factory in rl:
-        df = evaluate({name: factory}, regimes=regimes, seeds=seeds, backlog=backlog, verbose=False)
+        df = score({name: factory})
         df["family"] = "rl"
         df["train_seed"] = train_seed
         frames.append(df)
         print(f"  {name} seed{train_seed}: done ({time.perf_counter() - t0:.0f}s)")
 
     scores = pd.concat(frames, ignore_index=True)
-    cols = ["policy", "family", "train_seed", "regime", "seed"] + [c for c in scores.columns if c not in
-                                                                    {"policy", "family", "train_seed", "regime", "seed"}]
-    scores = scores[cols].rename(columns={"seed": "eval_seed"})
+    lead = ["policy", "family", "train_seed", "regime", "periods", "seed"]
+    scores = scores[lead + [c for c in scores.columns if c not in lead]].rename(columns={"seed": "eval_seed"})
     scores.to_csv(out / "stage2_scores.csv", index=False)
 
-    traces = [traces_for(k, pd.NA, f, r, args.trace_seed, backlog) for k, (_, f) in CLASSICAL.items() for r in regimes]
-    traces += [traces_for(n, s, f, r, args.trace_seed, backlog) for n, s, f in rl for r in regimes]
+    traces = [traces_for(k, pd.NA, f, r, args.trace_seed, backlog, P[r]) for k, (_, f) in CLASSICAL.items() for r in regimes]
+    traces += [traces_for(n, s, f, r, args.trace_seed, backlog, P[r]) for n, s, f in rl for r in regimes]
     pd.concat(traces, ignore_index=True).to_csv(out / "stage2_traces.csv", index=False)
 
     # Hybrid policies: how far did learning move the (s,S) orders?  (Prof. Baheri's point 4.)
@@ -202,7 +235,7 @@ def main() -> None:
         for n, s_, f in hybrids:
             for r in regimes:
                 for sd in seeds:
-                    row, trace = deviation_for(n, s_, f, r, sd, backlog)
+                    row, trace = deviation_for(n, s_, f, r, sd, backlog, P[r])
                     summ.append(row)
                     if sd == args.trace_seed:
                         per.append(trace)

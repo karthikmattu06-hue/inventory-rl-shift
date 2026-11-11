@@ -110,6 +110,7 @@ class LearningCurveCallback(BaseCallback):
             regimes=[self.cfg["train_regime"]],
             seeds=self.cfg["tuning_seeds"],
             backlog=self.cfg["backlog"],
+            num_periods=self.cfg.get("train_periods"),  # score the curve on episodes as long as the training ones
             verbose=False,
         )
         row = {

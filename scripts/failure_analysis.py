@@ -7,7 +7,8 @@ Usage (repo root, venv active)::
 The Stage 2 tables say how much profit each policy loses under a shift.  This
 script shows the behaviour behind those numbers.  For each policy and regime it
 replays every episode of the evaluation grid (5 training runs x 10 demand
-paths for RL, 10 paths for the rules) and averages, for each period:
+paths for RL, 10 paths for the rules; 60-period episodes, models trained on
+60-period episodes) and averages, for each period:
 
     demand             customers arriving at the retailer
     order_link1..3     units ordered by the retailer / distributor / factory
@@ -27,8 +28,8 @@ ahead; one that orders for today's demand falls behind and never catches up.
 
 Writes, into results/
     stage5_period_means.csv     the per-period averages (long format)
-    stage5_windows.csv          the same, averaged over the windows that matter
-                                (trend: periods 20-29; shock: 15-19 and 20-29)
+    stage5_windows.csv          the same, averaged over thirds of the episode (trend) and
+                                before / after / long after the shock
     failure_trend_shock.png/pdf production, stock in the system, backlog and profit over time
     stage5_horizon.csv          the same trained policies scored on longer episodes (shock: 30, 60,
                                 100 periods; trend: 30, 60), with the paired difference from (s,S)
@@ -58,8 +59,11 @@ RESULTS = ROOT / "results"
 REGIMES = ["stationary", "trend", "shock"]
 
 # name -> list of (train_seed, factory).  Rules and the oracle have one entry.
-RL_FOLDERS = {"ppo": "runs/ppo/final", "sac": "runs/sac/final", "residual5": "runs/ppo/residual5",
-              "ppo_dr": "runs/ppo/ppo_dr", "ppo_hist5_dr": "runs/ppo/ppo_hist5_dr", "residual5_dr": "runs/ppo/residual5_dr"}
+# Baseline models: trained on 60-period episodes (configs/final60_*.yaml).
+RL_FOLDERS = {"ppo": "runs/ppo/ppo_t60", "sac": "runs/sac/sac_t60", "residual5": "runs/ppo/residual5_t60",
+              "ppo_dr": "runs/ppo/ppo_dr_t60", "ppo_hist5_dr": "runs/ppo/ppo_hist5_dr_t60",
+              "residual5_dr": "runs/ppo/residual5_dr_t60"}
+EVAL_PERIODS = 60  # the study's baseline episode length (the benchmark's default is 30)
 RULES = {
     "oracle": lambda env, s: OraclePolicy(env, s),
     "sS_blind": lambda env, s: SSPolicy(env, blind=True),
@@ -83,7 +87,7 @@ def policies() -> dict[str, list]:
 
 def episode_arrays(factory, regime: str, seed: int, backlog: bool) -> dict[str, np.ndarray]:
     """Play one episode, then read the simulator's own per-period records."""
-    env = make_env(regime, backlog=backlog)
+    env = make_env(regime, backlog=backlog, num_periods=EVAL_PERIODS)
     env.reset(seed=seed)
     run_episode(env, factory(env, seed), seed)
     core = env.unwrapped
@@ -123,8 +127,11 @@ def collect(backlog: bool, seeds: list[int]) -> pd.DataFrame:
 
 def windows(pm: pd.DataFrame) -> pd.DataFrame:
     """Average the per-period means over the windows the story is told in."""
-    spans = {"stationary": [("all", 0, 30)], "trend": [("0-9", 0, 10), ("10-19", 10, 20), ("20-29", 20, 30)],
-             "shock": [("0-14 before", 0, 15), ("15-19 just after", 15, 20), ("20-29 later", 20, 30)]}
+    T = EVAL_PERIODS
+    spans = {"stationary": [("all", 0, T)],
+             "trend": [(f"0-{T // 3 - 1}", 0, T // 3), (f"{T // 3}-{2 * T // 3 - 1}", T // 3, 2 * T // 3),
+                       (f"{2 * T // 3}-{T - 1}", 2 * T // 3, T)],
+             "shock": [("0-14 before", 0, 15), ("15-29 after", 15, 30), (f"30-{T - 1} later", 30, T)]}
     cols = ["demand", "order_link1", "order_link2", "order_link3", "system_stock", "onhand_retail", "backlog", "profit"]
     rows = []
     for (pol, reg), g in pm.groupby(["policy", "regime"], sort=False):
@@ -147,7 +154,7 @@ def plot(pm: pd.DataFrame) -> None:
     cols = [("trend", "Trend"), ("shock", "Shock")]
     fig, axes = plt.subplots(len(panels), len(cols), figsize=(7.2, 7.4), dpi=200, sharex=True)
     for j, (reg, title) in enumerate(cols):
-        mu = regime_mean_path(reg)
+        mu = regime_mean_path(reg, EVAL_PERIODS)
         for i, (col, ylabel) in enumerate(panels):
             ax = axes[i, j]
             if col == "cum_production":

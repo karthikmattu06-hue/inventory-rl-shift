@@ -1,0 +1,28 @@
+# Baseline training runs on 60-period episodes, PPO family (scripts/sweep.py reads this file).
+#
+# Since Stage 6 the study trains AND scores on 60-period episodes: the benchmark's
+# 30-period episode cannot show whether a policy adapts to a lasting demand change
+# (scripts/failure_analysis.py).  Hyper-parameters are the Stage 1 choices, made on
+# 30-period stationary episodes; they are NOT re-tuned.  Same 5 training seeds, 1M steps.
+#
+#   python scripts/sweep.py configs/final60_ppo.yaml --jobs 2 --results results/final60_training
+#
+# Runs land in runs/ppo/<name>/seed<k>/.  configs/final60_models.yaml maps them to policy names.
+
+algo: ppo
+timesteps: 1000000
+seeds: [0, 1, 2, 3, 4]
+last_k_steps: 100000
+
+grid:
+  # main policies
+  ppo_t60:              {train_periods: 60}
+  residual5_t60:        {train_periods: 60, residual_bound: 5}
+  ppo_dr_t60:           {train_periods: 60, demand_randomization: half}
+  residual5_dr_t60:     {train_periods: 60, residual_bound: 5, demand_randomization: half}
+  # ablations
+  hist5_t60:            {train_periods: 60, demand_history: 5}
+  ppo_hist5_dr_t60:     {train_periods: 60, demand_history: 5, demand_randomization: half}
+  fixedscale_t60:       {train_periods: 60, obs_norm: fixed}
+  residual10_t60:       {train_periods: 60, residual_bound: 10}
+  residual20_t60:       {train_periods: 60, residual_bound: 20}

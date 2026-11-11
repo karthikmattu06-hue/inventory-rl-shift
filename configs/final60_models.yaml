@@ -1,0 +1,16 @@
+# Policy name -> folder of trained runs, for scripts/run_grid.py --models-file.
+# All trained on 60-period episodes (configs/final60_ppo.yaml, final60_sac.yaml).
+# The policy names are the ones scripts/report_stage2.py knows.
+ppo:             runs/ppo/ppo_t60
+sac:             runs/sac/sac_t60
+residual5:       runs/ppo/residual5_t60
+ppo_dr:          runs/ppo/ppo_dr_t60
+residual5_dr:    runs/ppo/residual5_dr_t60
+ppo_hist5:       runs/ppo/hist5_t60
+ppo_hist5_dr:    runs/ppo/ppo_hist5_dr_t60
+ppo_fixed:       runs/ppo/fixedscale_t60
+residual10:      runs/ppo/residual10_t60
+residual20:      runs/ppo/residual20_t60
+ppo_noclip:      runs/ppo/ppo_t60:noclip
+sac_noclip:      runs/sac/sac_t60:noclip
+residual5_stoch: runs/ppo/residual5_t60:stochastic

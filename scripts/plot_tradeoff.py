@@ -60,7 +60,8 @@ DR_POINTS = [("ppo_dr", "ppo", "PPO, randomised"), ("residual5_dr", "residual5",
 # The in-distribution reference (PPO trained on test-strength shifts) is left off: it scores about
 # 10 points lower on stationary demand, so including it would squeeze every other point together.
 # It is reported in the tables (results/stage2_headline.*, stage4_paired.*).
-OFFSETS = ["sS_blind"] + [f"sS_plus{k}" for k in range(1, 6)]
+OFFSET_KS = (1, 2, 3, 4, 5, 10, 20, 30)
+OFFSETS = ["sS_blind"] + [f"sS_plus{k}" for k in OFFSET_KS]
 # Nudges (points) for the direct labels so they do not sit on top of markers; tuned by eye.
 LABEL_OFFSET = {"ppo": (6, 4), "sac": (6, -9), "residual5": (6, -10), "ppo_hist5": (6, 4), "ppo_fixed": (6, 4)}
 
@@ -88,11 +89,12 @@ def panel(ax, df: pd.DataFrame, regime: str, title: str, label_points: bool) -> 
             continue
         xs.append(x.value)
         ys.append(y.value)
-    ax.plot(xs, ys, color=CURVE, lw=2, zorder=2, label="(s,S) + k extra units, k = 0 to 5")
+    ax.plot(xs, ys, color=CURVE, lw=2, zorder=2, label="(s,S) + k extra units, k = 0 to 30")
     ax.scatter(xs, ys, color=CURVE, s=16, zorder=3, edgecolor="white", linewidth=1)
     if xs:  # label only the two ends; the legend names the line
         ax.annotate("(s,S)", (xs[0], ys[0]), textcoords="offset points", xytext=(6, -3), fontsize=7, color=INK)
-        ax.annotate("+5", (xs[-1], ys[-1]), textcoords="offset points", xytext=(-4, 6), fontsize=7, color=MUTED)
+        ax.annotate(f"+{OFFSET_KS[len(xs) - 2]}", (xs[-1], ys[-1]), textcoords="offset points", xytext=(-4, 6),
+                    fontsize=7, color=MUTED)
 
     # Learned policies with 95% intervals on both axes.
     for pol, (name, color, marker) in POINTS.items():
