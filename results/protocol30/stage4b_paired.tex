@@ -1,0 +1,24 @@
+\begin{table*}[t]
+\centering
+\footnotesize
+\caption{Paired comparisons on the same demand paths. Each cell: difference in profit as \% of the oracle [95\% CI]; below it, the probability that a random run of the first policy beats the second on the same path [95\% CI]. An interval that excludes 0 (difference) or 0.5 (probability) indicates a reliable difference.}
+\label{tab:paired-dr-hist}
+\begin{tabular}{lccc}
+\toprule
+Regime & PPO+hist-DR $-$ PPO-DR & PPO+hist-DR $-$ PPO+hist & PPO+hist-DR $-$ (s,S) \\
+\midrule
+Stationary & +0.8 [-5.5, +6.6] & -10.8 [-15.8, -7.4] & -9.4 [-14.2, -5.9] \\
+ & $P$=0.54 [0.25, 0.82] & $P$=0.03 [0.00, 0.12] & $P$=0.06 [0.00, 0.18] \\[2pt]
+Trend & -3.6 [-9.9, +3.0] & +3.6 [-2.1, +9.5] & -6.5 [-11.0, -1.7] \\
+ & $P$=0.34 [0.04, 0.67] & $P$=0.64 [0.32, 0.90] & $P$=0.18 [0.00, 0.42] \\[2pt]
+Seasonal & +3.9 [+1.1, +6.9] & +3.1 [+0.8, +5.1] & +1.8 [-0.5, +3.9] \\
+ & $P$=0.79 [0.53, 0.98] & $P$=0.84 [0.63, 1.00] & $P$=0.72 [0.44, 0.94] \\[2pt]
+Shock & -3.8 [-10.1, +3.2] & -7.8 [-13.5, -1.4] & -6.9 [-12.6, -0.6] \\
+ & $P$=0.35 [0.06, 0.68] & $P$=0.20 [0.00, 0.51] & $P$=0.26 [0.00, 0.60] \\[2pt]
+Heavy-tailed & +0.8 [-4.1, +5.4] & -8.3 [-13.0, -4.0] & -8.4 [-14.2, -3.0] \\
+ & $P$=0.58 [0.32, 0.81] & $P$=0.18 [0.02, 0.40] & $P$=0.20 [0.04, 0.42] \\[2pt]
+Long horizon & -3.3 [-8.6, +0.7] & -9.3 [-14.5, -5.6] & -9.1 [-14.4, -5.4] \\
+ & $P$=0.34 [0.09, 0.64] & $P$=0.00 [0.00, 0.00] & $P$=0.00 [0.00, 0.00] \\[2pt]
+\bottomrule
+\end{tabular}
+\end{table*}

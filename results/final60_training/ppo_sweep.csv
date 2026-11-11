@@ -1,0 +1,10 @@
+config,overrides,n_seeds,pct_of_oracle_lastk_mean,pct_of_oracle_lastk_std,per_seed
+fixedscale_t60,"{""train_periods"": 60, ""obs_norm"": ""fixed""}",5,91.15,0.17,91.2 91.2 91.1 91.4 90.9
+residual20_t60,"{""train_periods"": 60, ""residual_bound"": 20}",5,90.62,0.16,90.8 90.6 90.8 90.4 90.5
+residual10_t60,"{""train_periods"": 60, ""residual_bound"": 10}",5,90.3,0.26,90.7 90.4 90.2 90.4 89.9
+ppo_t60,"{""train_periods"": 60}",5,89.94,0.12,90.1 89.9 90.0 90.0 89.8
+residual5_t60,"{""train_periods"": 60, ""residual_bound"": 5}",5,89.81,0.18,89.8 89.6 90.2 89.7 89.8
+hist5_t60,"{""train_periods"": 60, ""demand_history"": 5}",5,89.7,0.37,89.1 89.9 90.2 89.5 89.9
+residual5_dr_t60,"{""train_periods"": 60, ""residual_bound"": 5, ""demand_randomization"": ""half""}",5,84.27,0.21,84.6 84.3 84.1 84.0 84.4
+ppo_hist5_dr_t60,"{""train_periods"": 60, ""demand_history"": 5, ""demand_randomization"": ""half""}",5,59.48,10.86,49.7 69.5 47.3 74.7 56.1
+ppo_dr_t60,"{""train_periods"": 60, ""demand_randomization"": ""half""}",5,49.89,21.24,10.3 62.6 60.4 46.1 70.0
