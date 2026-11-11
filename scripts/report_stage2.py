@@ -64,7 +64,7 @@ SHORT = {"ppo": "PPO", "sac": "SAC", "residual5": "Hybrid", "ppo_hist5": "PPO+hi
 INFORMED = {"sS_informed": "(s,S), true mean", "base_stock_informed": "Base-stock, true mean"}
 REGIME_NAMES = {"stationary": "Stationary", "trend": "Trend", "seasonal": "Seasonal", "shock": "Shock",
                 "heavy_tailed": "Heavy-tailed", "long_horizon": "Long horizon",
-                "trend_seasonal_shock": "Trend+seasonal+shock"}
+                "trend_seasonal_shock": "Trend+seasonal+shock", "decline": "Decline", "drop": "Drop", "m5": "M5 (real)"}
 PAIRS = [("ppo", "sS_blind"), ("sac", "sS_blind"), ("ppo", "sac")]
 STAGE3_PAIRS = [("residual5", "sS_blind"), ("residual5", "ppo"), ("ppo_hist5", "ppo")]
 # Control comparison.  (s,S)+3 is the pre-specified match: the hybrid's average correction on
@@ -105,7 +105,10 @@ def estimate_table(df, policies: dict, regimes: list[str], stat, reps: int) -> p
     rows = []
     for pol in policies:
         for reg in regimes:
-            m = score_matrix(df, pol, reg)
+            try:
+                m = score_matrix(df, pol, reg)
+            except KeyError:  # e.g. the "true mean" rules are not run on M5
+                continue
             e = interval(m, stat=stat, reps=reps)
             rows.append({"policy": pol, "regime": reg, "value": e.value, "lo": e.lo, "hi": e.hi, "n_runs": m.shape[0]})
     return pd.DataFrame(rows)
@@ -124,7 +127,8 @@ def to_tex_grid(tab: pd.DataFrame, regimes: list[str], caption: str, label: str,
             sub = tab[tab.policy == pol].set_index("regime")
             if sub.empty:
                 continue
-            cells = [f"{sub.loc[r, 'value']:.1f} [{sub.loc[r, 'lo']:.1f}, {sub.loc[r, 'hi']:.1f}]" for r in regimes]
+            cells = [f"{sub.loc[r, 'value']:.1f} [{sub.loc[r, 'lo']:.1f}, {sub.loc[r, 'hi']:.1f}]" if r in sub.index else "--"
+                     for r in regimes]
             lines.append(" & ".join([tex_escape(name)] + cells) + r" \\")
 
     block(MAIN)
@@ -141,7 +145,7 @@ def drop_table(df, regimes: list[str], reps: int) -> pd.DataFrame:
     for pol in list(present(df, {**MAIN, **DR, **SENSITIVITY, **CONTROL, **INFORMED})):
         base = score_matrix(df, pol, "stationary")
         for reg in regimes:
-            if reg == "stationary":
+            if reg == "stationary" or not ((df.policy == pol) & (df.regime == reg)).any():
                 continue
             e = drop(score_matrix(df, pol, reg), base, reps=reps)
             rows.append({"policy": pol, "regime": reg, "drop": e.value, "lo": e.lo, "hi": e.hi})
@@ -205,6 +209,42 @@ def plot_drops(tab: pd.DataFrame, regimes: list[str]) -> None:
     plt.close(fig)
 
 
+# Learned policies checked against the safety-stock reference line (criterion fixed 2026-11-11).
+DOMINANCE_POLICIES = ["ppo", "sac", "residual5", "ppo_dr", "residual5_dr", "ppo_hist5", "ppo_hist5_dr", "ppo_fixed"]
+
+
+def dominance(head: pd.DataFrame, regimes: list[str]) -> pd.DataFrame:
+    """Is a learned policy dominated by some (s,S) + k, k in {0,1,2,3,4,5,10,20,30}?
+
+    Dominated on a shifted regime = some member of the family scores at least as high on
+    stationary demand AND on that regime (mean % of oracle).  "Not dominated" only means no
+    single offset beats it on both; the "why" column says what kind of case it is.
+    """
+    fam = ["sS_blind"] + [f"sS_plus{k}" for k in OFFSET_KS]
+    val = head.set_index(["policy", "regime"])["value"]
+    rows = []
+    for pol in DOMINANCE_POLICIES:
+        if (pol, "stationary") not in val.index:
+            continue
+        x = val[(pol, "stationary")]
+        for reg in regimes:
+            if reg == "stationary" or (pol, reg) not in val.index:
+                continue
+            y = val[(pol, reg)]
+            by = [k for k in fam if (k, reg) in val.index and val[(k, "stationary")] >= x and val[(k, reg)] >= y]
+            sS_x, sS_y = val[("sS_blind", "stationary")], val[("sS_blind", reg)]
+            if by:
+                why = ""
+            elif x > max(val[(k, "stationary")] for k in fam) and y < sS_y:
+                why = "only because its stationary score is above every offset; worse than (s,S) on this regime"
+            else:
+                why = "no offset beats it on both"
+            rows.append({"policy": pol, "regime": reg, "stationary": round(x, 1), "shifted": round(y, 1),
+                         "dominated_by": (by[0].replace("sS_blind", "(s,S)").replace("sS_plus", "(s,S)+") if by else ""),
+                         "note": why})
+    return pd.DataFrame(rows)
+
+
 def deviation_summary(dev: pd.DataFrame, regimes: list[str], reps: int) -> pd.DataFrame:
     """Per hybrid policy and regime: mean |correction| with a bootstrap CI (same nested scheme
     as the scores: training runs, then demand paths) and the share of periods at the bound."""
@@ -245,16 +285,25 @@ def main() -> None:
 
     head = estimate_table(df, all_pols, regimes, mean_score, args.reps)
     head.to_csv(RESULTS / "stage2_headline.csv", index=False)
-    (RESULTS / "stage2_headline.tex").write_text(to_tex_grid(
-        head, regimes,
+    first, second = regimes[:6], regimes[6:]  # the second table holds the falling regimes and M5
+    tex = to_tex_grid(
+        head, first,
         r"Profit as \% of the oracle on each demand regime: mean over 5 training runs (RL) and 10 demand paths [95\% bootstrap CI]. " + periods_note(df) + r" Policies were trained or tuned on stationary demand unless marked as randomised training. The rules marked ``true mean'' are told the real demand mean and are shown only for reference.",
-        "tab:headline"))
+        "tab:headline")
+    if second:
+        tex += "\n" + to_tex_grid(
+            head, second,
+            r"As Table~\ref{tab:headline}, for the falling-demand regimes and 50 real Walmart demand windows (M5), each 60 days, chosen and scaled by a rule fixed before any result was seen. On M5 each window is one demand path; the ``true mean'' rules are omitted there because the mean of a replayed series is its future demand.",
+            "tab:headline-b")
+    (RESULTS / "stage2_headline.tex").write_text(tex)
 
     iq = estimate_table(df, all_pols, regimes, iqm, args.reps)
     iq.to_csv(RESULTS / "stage2_iqm.csv", index=False)
-    (RESULTS / "stage2_iqm.tex").write_text(to_tex_grid(
-        iq, regimes, r"As Table~\ref{tab:headline}, with the interquartile mean (top and bottom 25\% of scores removed) in place of the mean.",
-        "tab:iqm"))
+    (RESULTS / "stage2_iqm.tex").write_text(
+        to_tex_grid(iq, regimes[:6], r"As Table~\ref{tab:headline}, with the interquartile mean (top and bottom 25\% of scores removed) in place of the mean.", "tab:iqm")
+        + ("\n" + to_tex_grid(iq, regimes[6:], r"Interquartile mean for the falling-demand regimes and M5.", "tab:iqm-b") if regimes[6:] else ""))
+
+    dominance(head, regimes).to_csv(RESULTS / "dominance.csv", index=False)
 
     drops = drop_table(df, regimes, args.reps)
     drops.to_csv(RESULTS / "stage2_drop.csv", index=False)

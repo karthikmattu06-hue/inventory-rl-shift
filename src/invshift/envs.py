@@ -29,6 +29,9 @@ Observation (15 numbers for Serial-v0), in order:
 
 from __future__ import annotations
 
+import csv
+from functools import lru_cache
+from pathlib import Path
 from typing import Any
 
 import gymnasium as gym
@@ -63,6 +66,14 @@ REGIMES: dict[str, dict[str, Any]] = {
     "heavy_tailed": {"type": "stationary", "demand_dist": "negbin", "negbin_dispersion": 5.0},
     # Stationary demand but a 100-period episode (tests long-horizon drift of the policy).
     "long_horizon": {"type": "stationary", "num_periods": 100},
+    # Falling demand (added 2026-11-11, design review): mirrors of the two rising regimes.
+    # decline: demand falls linearly from 20 to 5 over 60 periods (the reciprocal of the upward
+    # trend's 3.95x at period 59).  drop: demand halves at period 15 (mirror of the x2 shock).
+    "decline": {"type": "trend", "trend_slope": -0.75 / 59},
+    "drop": {"type": "shock", "shock_time": 15, "shock_mag": 0.5},
+    # Real demand: 50 Walmart M5 windows, chosen and scaled by scripts/build_m5_windows.py.
+    # Not a demand recipe like the others; make_env("m5:<k>") replays window k.
+    "m5": {"type": "external"},
     # The paper's hardest built-in combination, kept for cross-checks against Table 4.
     "trend_seasonal_shock": {"type": "combined_chaos", "effects": ["trend", "seasonal", "shock"]},
 }
@@ -88,6 +99,27 @@ class NegativeBinomialDemand:
         mu = max(float(mu), 1e-6)
         p = self.r / (self.r + mu)  # numpy's success-probability parameterisation
         return float(self.engine.np_random.negative_binomial(self.r, p))
+
+
+M5_WINDOWS = Path(__file__).resolve().parents[2] / "data" / "m5_windows.csv"
+
+
+@lru_cache(maxsize=1)
+def m5_windows() -> np.ndarray:
+    """The 50 scaled M5 demand windows (rows) x 60 days (columns)."""
+    if not M5_WINDOWS.exists():
+        raise FileNotFoundError(f"{M5_WINDOWS} missing; run scripts/build_m5_windows.py first")
+    with M5_WINDOWS.open() as f:
+        rows = list(csv.DictReader(f))
+    cols = sorted((c for c in rows[0] if c.startswith("d") and c[1:].isdigit()), key=lambda c: int(c[1:]))
+    return np.array([[float(r[c]) for c in cols] for r in rows])
+
+
+def split_regime(regime: str) -> tuple[str, int | None]:
+    """"m5:7" -> ("m5", 7); any other name -> (name, None)."""
+    if regime.startswith("m5:"):
+        return "m5", int(regime.split(":", 1)[1])
+    return regime, None
 
 
 def regime_config(name: str) -> dict[str, Any]:
@@ -116,6 +148,18 @@ def make_env(regime: str = "stationary", *, backlog: bool = True, num_periods: i
         the demand path, so two policies evaluated with the same seed face the
         same customers.  That is what makes "% of oracle" a fair comparison.
     """
+    base, window = split_regime(regime)
+    if base == "m5":
+        # Replay one real demand window exactly: no extra noise, the series is the demand.
+        if window is None:
+            raise KeyError('the M5 regime needs a window index: make_env("m5:<k>")')
+        series = m5_windows()[window]
+        T = len(series)
+        if num_periods not in (None, T):
+            raise ValueError(f"M5 windows are {T} periods long; got num_periods={num_periods}")
+        demand_config = {"type": "stationary", "base_mu": float(series.mean()), "use_goodwill": False,
+                         "external_series": series, "noise_scale": 0.0}
+        return gym.make(ENV_ID, demand_config=demand_config, num_periods=T, backlog=backlog)
     if regime not in REGIMES:
         raise KeyError(f"Unknown regime {regime!r}. Choose from {sorted(REGIMES)}")
     spec = REGIMES[regime]

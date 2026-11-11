@@ -8,6 +8,9 @@ import numpy as np
 import pytest
 
 from invshift.envs import REGIMES, make_env, regime_mean_path
+
+# M5 replays fixed real windows (no seed-driven demand); it has its own tests in test_stage8.py.
+SEEDED_REGIMES = sorted(r for r in REGIMES if r != "m5")
 from invshift.evaluate import PAPER_SEEDS, evaluate, run_episode
 from invshift.policies import BaseStockPolicy, OraclePolicy, RandomPolicy, SSPolicy, ZeroPolicy
 
@@ -24,7 +27,7 @@ def test_env_shapes_and_episode_length():
     assert env.unwrapped.period == 30 and np.isfinite(k["profit"])
 
 
-@pytest.mark.parametrize("regime", sorted(REGIMES))
+@pytest.mark.parametrize("regime", SEEDED_REGIMES)
 def test_same_seed_same_demand(regime):
     paths = []
     for _ in range(2):
@@ -72,7 +75,7 @@ def test_classical_policies_match_paper_table():
 
 
 def test_oracle_is_an_upper_bound_on_every_regime():
-    for regime in REGIMES:
+    for regime in SEEDED_REGIMES:
         env = make_env(regime)
         env.reset(seed=42)
         bs = run_episode(env, SSPolicy(env), 42)["profit"]

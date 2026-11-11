@@ -8,3 +8,6 @@ runs/
 models/
 *.zip
 .DS_Store
+
+# raw M5 download (122 MB); data/m5_windows.csv, the 50 windows actually used, IS committed
+data/m5/

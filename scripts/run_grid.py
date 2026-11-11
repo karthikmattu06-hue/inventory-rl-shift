@@ -56,7 +56,7 @@ import numpy as np
 import pandas as pd
 import yaml
 
-from invshift.envs import REGIMES, make_env
+from invshift.envs import REGIMES, m5_windows, make_env
 from invshift.evaluate import PAPER_SEEDS, evaluate, run_episode
 from invshift.policies import BaseStockPolicy, ConstantPolicy, SSPolicy
 from invshift.policies.control import OffsetSSPolicy
@@ -195,13 +195,33 @@ def main() -> None:
     print(f"{len(rl)} RL runs + {len(CLASSICAL)} classical policies x {len(regimes)} regimes x {len(seeds)} seeds; "
           f"episode length {args.eval_periods or 30} (long_horizon: 100)")
 
+    def path_groups(r: str) -> list[tuple[str, list[int], int | None]]:
+        """(name make_env understands, evaluation seeds, episode length) for one regime.
+
+        Synthetic regimes: every evaluation seed is a different demand path.
+        M5: every window is one fixed demand path, replayed exactly; the window
+        index stands in for the seed, so the statistics treat windows as paths.
+        """
+        if r == "m5":
+            return [(f"m5:{k}", [k], None) for k in range(len(m5_windows()))]
+        return [(r, seeds, P[r])]
+
+    informed = {k for k, (fam, _) in CLASSICAL.items() if fam == "informed"}
+
     def score(policies: dict) -> pd.DataFrame:
         """evaluate() one regime at a time so each regime can have its own episode length."""
         parts = []
         for r in regimes:
-            d = evaluate(policies, regimes=[r], seeds=seeds, backlog=backlog, num_periods=P[r], verbose=False)
-            d["periods"] = P[r] or 30
-            parts.append(d)
+            # The "true mean" rules read the demand engine's mean; on M5 that IS the future demand,
+            # so they would be clairvoyant there.  Left out on M5.
+            pols = {k: v for k, v in policies.items() if not (r == "m5" and k in informed)}
+            if not pols:
+                continue
+            for env_r, sd, T in path_groups(r):
+                d = evaluate(pols, regimes=[env_r], seeds=sd, backlog=backlog, num_periods=T, verbose=False)
+                d["regime"] = r
+                d["periods"] = T or (len(m5_windows()[0]) if r == "m5" else 30)
+                parts.append(d)
         return pd.concat(parts, ignore_index=True)
 
     t0 = time.perf_counter()
@@ -224,8 +244,17 @@ def main() -> None:
     scores = scores[lead + [c for c in scores.columns if c not in lead]].rename(columns={"seed": "eval_seed"})
     scores.to_csv(out / "stage2_scores.csv", index=False)
 
-    traces = [traces_for(k, pd.NA, f, r, args.trace_seed, backlog, P[r]) for k, (_, f) in CLASSICAL.items() for r in regimes]
-    traces += [traces_for(n, s, f, r, args.trace_seed, backlog, P[r]) for n, s, f in rl for r in regimes]
+    def trace_target(r):  # which single path to record: the trace seed, or M5 window 0
+        return ("m5:0", 0, None) if r == "m5" else (r, args.trace_seed, P[r])
+
+    traces = []
+    for r in regimes:
+        env_r, sd, T = trace_target(r)
+        for k, (fam, f) in CLASSICAL.items():
+            if not (r == "m5" and fam == "informed"):
+                traces.append(traces_for(k, pd.NA, f, env_r, sd, backlog, T).assign(regime=r))
+        for n, s_, f in rl:
+            traces.append(traces_for(n, s_, f, env_r, sd, backlog, T).assign(regime=r))
     pd.concat(traces, ignore_index=True).to_csv(out / "stage2_traces.csv", index=False)
 
     # Hybrid policies: how far did learning move the (s,S) orders?  (Prof. Baheri's point 4.)
@@ -234,11 +263,13 @@ def main() -> None:
         summ, per = [], []
         for n, s_, f in hybrids:
             for r in regimes:
-                for sd in seeds:
-                    row, trace = deviation_for(n, s_, f, r, sd, backlog, P[r])
-                    summ.append(row)
-                    if sd == args.trace_seed:
-                        per.append(trace)
+                for env_r, sds, T in path_groups(r):
+                    for sd in sds:
+                        row, trace = deviation_for(n, s_, f, env_r, sd, backlog, T)
+                        row["regime"] = r
+                        summ.append(row)
+                        if sd == (0 if r == "m5" else args.trace_seed):
+                            per.append(trace.assign(regime=r))
         pd.DataFrame(summ).to_csv(out / "stage3_deviation.csv", index=False)
         pd.concat(per, ignore_index=True).to_csv(out / "stage3_residual_trace.csv", index=False)
         print(f"hybrid deviation: {len(summ)} episodes -> {out / 'stage3_deviation.csv'}")

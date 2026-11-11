@@ -14,6 +14,10 @@ test_regimes:
   - shock
   - heavy_tailed
   - long_horizon
+  # added 2026-11-11 (design review): the set had only rising shifts, which rewards over-ordering
+  - decline              # demand falls from 20 to 5 over 60 periods
+  - drop                 # demand halves at period 15
+  - m5                   # 50 real Walmart demand windows (data/m5_windows.csv)
 
 # Seeds.  Evaluation seeds are the gym-invmgmt paper's, so Table 4 is directly comparable.
 eval_seeds: [42, 123, 456, 789, 1011, 2022, 3033, 4044, 5055, 6066]

@@ -9,9 +9,9 @@ Writes results/tradeoff.png and results/tradeoff.pdf.
 
 How to read it
 --------------
-Two panels share the x-axis: profit on stationary demand (the regime every
-policy was trained or tuned on).  The y-axis is profit under trend (left) or
-under the demand shock (right).  Everything is % of the oracle, with 95%
+Every panel has the same x-axis: profit on stationary demand (the regime
+every policy was trained or tuned on).  The y-axis is profit under one shifted
+regime: the two rising shifts, the 50 real M5 windows, and the two falling shifts.  Everything is % of the oracle, with 95%
 bootstrap intervals as thin bars on both axes.
 
 The green line is the no-learning reference: the blind (s,S) rule plus k extra
@@ -130,16 +130,27 @@ def panel(ax, df: pd.DataFrame, regime: str, title: str, label_points: bool) -> 
     ax.tick_params(colors=MUTED, labelsize=7.5)
 
 
+# Short titles: five panels share a 7.2-inch-wide figure.  The regimes are defined in the paper.
+PANELS = [("trend", "Trend (rising)"), ("shock", "Shock (×2 at period 15)"), ("m5", "M5 real demand (50 windows)"),
+          ("decline", "Decline (20 to 5)"), ("drop", "Drop (×0.5 at period 15)")]
+
+
 def main() -> None:
     df = load()
-    fig, axes = plt.subplots(1, 2, figsize=(7.2, 3.7), dpi=200)
-    panel(axes[0], df, "trend", "Trend (demand grows 5% of base per period)", label_points=False)
-    panel(axes[1], df, "shock", "Shock (demand doubles at period 15)", label_points=False)
-    axes[0].set_ylabel("shifted demand, % of oracle", fontsize=8.5, color=INK)
-    handles, labels = axes[0].get_legend_handles_labels()
+    panels = [(r, t) for r, t in PANELS if (df.regime == r).any()]
+    ncols = 3 if len(panels) > 2 else len(panels)
+    nrows = -(-len(panels) // ncols)
+    fig, axes = plt.subplots(nrows, ncols, figsize=(7.2, 3.3 * nrows + 0.6), dpi=200, squeeze=False)
+    for ax, (reg, title) in zip(axes.flat, panels):
+        panel(ax, df, reg, title, label_points=False)
+    for row in axes:
+        row[0].set_ylabel("shifted demand, % of oracle", fontsize=8.5, color=INK)
+    for ax in list(axes.flat)[len(panels):]:
+        ax.set_visible(False)
+    handles, labels = axes[0, 0].get_legend_handles_labels()
     fig.legend(handles, labels, loc="lower center", ncol=3, frameon=False, fontsize=7.5, labelcolor=INK,
-               bbox_to_anchor=(0.5, -0.04))
-    fig.tight_layout(rect=(0, 0.13, 1, 1))
+               bbox_to_anchor=(0.5, -0.01))
+    fig.tight_layout(rect=(0, 0.09, 1, 1))
     for ext in ("png", "pdf"):
         fig.savefig(RESULTS / f"tradeoff.{ext}", bbox_inches="tight")
     plt.close(fig)
