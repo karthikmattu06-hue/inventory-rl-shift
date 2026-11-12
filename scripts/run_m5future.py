@@ -165,7 +165,8 @@ def main() -> None:
                  rf"RL policy (trained on M5 history) & $\Delta$ vs tuned heuristic & 95\% CI & 98.75\% CI & verdict \\",
                  r"\midrule"]
         for r in prim.itertuples():
-            lines.append(rf"{r.a.replace('_', r'\_')} & {r.diff:+.1f} & [{r.lo:+.1f}, {r.hi:+.1f}] & "
+            name = r.a.replace("_", "\\_")  # LaTeX-escaped; kept out of the f-string for Python < 3.12
+            lines.append(rf"{name} & {r.diff:+.1f} & [{r.lo:+.1f}, {r.hi:+.1f}] & "
                          rf"[{r.lo_bonf:+.1f}, {r.hi_bonf:+.1f}] & {r.verdict} \\")
         lines += [r"\bottomrule", r"\end{tabular}"]
         (out / "paired.tex").write_text("\n".join(lines) + "\n")
