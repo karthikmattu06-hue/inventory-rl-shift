@@ -1,0 +1,12 @@
+# Option B, lost sales: policy name -> trained folder (scripts/run_m5future.py --models-file).
+# Trained on M5 history (configs/m5train_*.yaml):
+ppo_m5:        runs/ppo/ppo_m5_ls
+sac_m5:        runs/sac/sac_m5_ls
+residual5_m5:  runs/ppo/residual5_m5_ls
+ppo_hist5_m5:  runs/ppo/hist5_m5_ls
+# Trained on synthetic demand (configs/lostsales_*.yaml), for the secondary comparison.
+# There is no plain PPO-with-history lost-sales run, so the randomised-demand one is used.
+ppo:           runs/ppo/ppo_t60_ls
+sac:           runs/sac/sac_t60_ls
+residual5:     runs/ppo/residual5_t60_ls
+ppo_hist5_dr:  runs/ppo/ppo_hist5_dr_t60_ls

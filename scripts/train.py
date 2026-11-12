@@ -43,6 +43,7 @@ from stable_baselines3.common.callbacks import BaseCallback
 from stable_baselines3.common.monitor import Monitor
 from stable_baselines3.common.vec_env import DummyVecEnv, VecNormalize
 
+from invshift.envs import m5_windows
 from invshift.evaluate import evaluate
 from invshift.policies.rl import SB3Policy, env_kwargs, features_from
 from invshift.wrappers import make_rl_env
@@ -84,6 +85,19 @@ def features_of(cfg: dict) -> dict:
     return features_from({**cfg, "obs_scale": obs_scale_of(cfg)})
 
 
+def curve_paths(cfg: dict) -> dict:
+    """Demand paths the learning curve is scored on.
+
+    Synthetic training: the training regime on the tuning seeds.  M5 training
+    ("m5train", option B): the 10 validation windows (data/m5_val.csv), which
+    are from the training period but never in the training pool.  M5 windows
+    are replayed exactly, so one seed per window is enough.
+    """
+    if cfg["train_regime"] == "m5train":
+        return {"regimes": [f"m5val:{k}" for k in range(len(m5_windows("m5val")))], "seeds": [0]}
+    return {"regimes": [cfg["train_regime"]], "seeds": cfg["tuning_seeds"]}
+
+
 # --------------------------------------------------------------------------
 # Learning-curve callback
 # --------------------------------------------------------------------------
@@ -107,8 +121,7 @@ class LearningCurveCallback(BaseCallback):
         policy = SB3Policy(self.model, self.vecnorm, name=self.name, features=features_of(self.cfg))
         df = evaluate(
             {self.name: lambda env, seed: policy},
-            regimes=[self.cfg["train_regime"]],
-            seeds=self.cfg["tuning_seeds"],
+            **curve_paths(self.cfg),
             backlog=self.cfg["backlog"],
             num_periods=self.cfg.get("train_periods"),  # score the curve on episodes as long as the training ones
             verbose=False,

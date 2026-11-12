@@ -10,7 +10,7 @@ import pytest
 from invshift.envs import REGIMES, make_env, regime_mean_path
 
 # M5 replays fixed real windows (no seed-driven demand); it has its own tests in test_stage8.py.
-SEEDED_REGIMES = sorted(r for r in REGIMES if r != "m5")
+SEEDED_REGIMES = sorted(r for r in REGIMES if REGIMES[r].get("type") != "external")  # M5 sets are replayed, not seeded
 from invshift.evaluate import PAPER_SEEDS, evaluate, run_episode
 from invshift.policies import BaseStockPolicy, OraclePolicy, RandomPolicy, SSPolicy, ZeroPolicy
 

@@ -1,0 +1,11 @@
+# Option B, backlog: policy name -> trained folder (scripts/run_m5future.py --models-file).
+# Trained on M5 history (configs/m5train_*.yaml):
+ppo_m5:        runs/ppo/ppo_m5
+sac_m5:        runs/sac/sac_m5
+residual5_m5:  runs/ppo/residual5_m5
+ppo_hist5_m5:  runs/ppo/hist5_m5
+# Trained on synthetic stationary demand (configs/final60_*.yaml), for the secondary comparison:
+ppo:           runs/ppo/ppo_t60
+sac:           runs/sac/sac_t60
+residual5:     runs/ppo/residual5_t60
+ppo_hist5:     runs/ppo/hist5_t60

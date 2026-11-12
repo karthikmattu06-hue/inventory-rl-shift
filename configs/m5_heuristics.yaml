@@ -1,0 +1,23 @@
+# Heuristic parameters re-tuned on the M5 training pool (option B), chosen by
+# scripts/tune_heuristics_m5.py on the first 200 pool windows.  Do not edit by hand.
+# sS: service_level and offset of (s,S)+k.  capped: level and cap (null = no cap).
+backlog:
+  capped:
+    cap: 3.0
+    level: 1.3
+    tuning_pct_of_oracle: 78.89
+  primary: capped
+  sS:
+    offset: 0.0
+    service_level: 0.95
+    tuning_pct_of_oracle: 77.83
+lostsales:
+  capped:
+    cap: 1.25
+    level: 1.7
+    tuning_pct_of_oracle: 74.34
+  primary: capped
+  sS:
+    offset: 0.0
+    service_level: 0.9
+    tuning_pct_of_oracle: 72.49

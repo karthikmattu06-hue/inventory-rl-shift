@@ -1,0 +1,13 @@
+# Option B training runs, SAC (Stage 1 configuration, not re-tuned), on the M5 training pool.
+# Both cost structures.  At most 2 at a time on the Mac.
+#
+#   python scripts/sweep.py configs/m5train_sac.yaml --jobs 2 --results results/m5train/training
+
+algo: sac
+timesteps: 300000
+seeds: [0, 1, 2, 3, 4]
+last_k_steps: 100000
+
+grid:
+  sac_m5:    {train_periods: 60, train_regime: m5train, sac.gradient_steps: -1}
+  sac_m5_ls: {train_periods: 60, train_regime: m5train, backlog: false, sac.gradient_steps: -1}

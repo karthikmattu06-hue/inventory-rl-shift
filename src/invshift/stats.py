@@ -100,8 +100,9 @@ def _resample(m: np.ndarray, runs: np.ndarray, paths: np.ndarray) -> np.ndarray:
     return m[np.ix_(runs, paths)]
 
 
-def _ci(point: float, samples: np.ndarray) -> Estimate:
-    lo, hi = np.percentile(samples, [2.5, 97.5])
+def _ci(point: float, samples: np.ndarray, level: float = 0.95) -> Estimate:
+    tail = 100 * (1 - level) / 2
+    lo, hi = np.percentile(samples, [tail, 100 - tail])
     return Estimate(point, float(lo), float(hi))
 
 
@@ -116,10 +117,13 @@ def interval(m: np.ndarray, stat=mean_score, reps: int = DEFAULT_REPS, seed: int
     return _ci(stat(m), samples)
 
 
-def paired_difference(a: np.ndarray, b: np.ndarray, reps: int = DEFAULT_REPS, seed: int = 0) -> tuple[Estimate, Estimate]:
+def paired_difference(a: np.ndarray, b: np.ndarray, reps: int = DEFAULT_REPS, seed: int = 0,
+                      level: float = 0.95) -> tuple[Estimate, Estimate]:
     """mean(A) - mean(B) and P(A > B) in the same regime, with shared path draws.
 
     Returns (difference in points of % of oracle, probability of improvement).
+    ``level`` is the interval's coverage (0.95 by default; e.g. 1 - 0.05/4 for a
+    Bonferroni correction over four comparisons).
     """
     assert a.shape[1] == b.shape[1], "both policies must be scored on the same paths"
     rng = np.random.default_rng(seed)
@@ -131,7 +135,7 @@ def paired_difference(a: np.ndarray, b: np.ndarray, reps: int = DEFAULT_REPS, se
         ak, bk = _resample(a, Ra[k], P[k]), _resample(b, Rb[k], P[k])
         diff[k] = ak.mean() - bk.mean()
         poi[k] = prob_improvement(ak, bk)
-    return _ci(a.mean() - b.mean(), diff), _ci(prob_improvement(a, b), poi)
+    return _ci(a.mean() - b.mean(), diff, level), _ci(prob_improvement(a, b), poi, level)
 
 
 def drop(shifted: np.ndarray, base: np.ndarray, reps: int = DEFAULT_REPS, seed: int = 0) -> Estimate:

@@ -74,6 +74,14 @@ REGIMES: dict[str, dict[str, Any]] = {
     # Real demand: 50 Walmart M5 windows, chosen and scaled by scripts/build_m5_windows.py.
     # Not a demand recipe like the others; make_env("m5:<k>") replays window k.
     "m5": {"type": "external"},
+    # Option B (design review 2026-11-11): a time split of M5, files from scripts/build_m5_pool.py.
+    # "m5future:<k>" = later held-out test window k; "m5val:<k>" = learning-curve window k;
+    # "m5pool:<k>" = training-pool window k (used to re-tune the heuristics);
+    # "m5train" = TRAINING ONLY: every reset replays a random training-pool window.
+    "m5future": {"type": "external"},
+    "m5val": {"type": "external"},
+    "m5pool": {"type": "external"},
+    "m5train": {"type": "external"},
     # The paper's hardest built-in combination, kept for cross-checks against Table 4.
     "trend_seasonal_shock": {"type": "combined_chaos", "effects": ["trend", "seasonal", "shock"]},
 }
@@ -101,25 +109,68 @@ class NegativeBinomialDemand:
         return float(self.engine.np_random.negative_binomial(self.r, p))
 
 
-M5_WINDOWS = Path(__file__).resolve().parents[2] / "data" / "m5_windows.csv"
+DATA = Path(__file__).resolve().parents[2] / "data"
+M5_WINDOWS = DATA / "m5_windows.csv"
+# Window sets that make_env replays as "<set>:<k>".
+M5_SETS = {"m5": M5_WINDOWS, "m5future": DATA / "m5_future.csv", "m5val": DATA / "m5_val.csv",
+           "m5pool": DATA / "m5_pool.csv"}
 
 
-@lru_cache(maxsize=1)
-def m5_windows() -> np.ndarray:
-    """The 50 scaled M5 demand windows (rows) x 60 days (columns)."""
-    if not M5_WINDOWS.exists():
-        raise FileNotFoundError(f"{M5_WINDOWS} missing; run scripts/build_m5_windows.py first")
-    with M5_WINDOWS.open() as f:
+@lru_cache(maxsize=None)
+def m5_windows(name: str = "m5") -> np.ndarray:
+    """One M5 window set: rows are windows, columns the 60 scaled daily demands (d00 .. d59)."""
+    path = M5_SETS[name]
+    if not path.exists():
+        script = "build_m5_windows.py" if name == "m5" else "build_m5_pool.py"
+        raise FileNotFoundError(f"{path} missing; run scripts/{script} first")
+    with path.open() as f:
         rows = list(csv.DictReader(f))
     cols = sorted((c for c in rows[0] if c.startswith("d") and c[1:].isdigit()), key=lambda c: int(c[1:]))
     return np.array([[float(r[c]) for c in cols] for r in rows])
 
 
 def split_regime(regime: str) -> tuple[str, int | None]:
-    """"m5:7" -> ("m5", 7); any other name -> (name, None)."""
-    if regime.startswith("m5:"):
-        return "m5", int(regime.split(":", 1)[1])
+    """"m5:7" -> ("m5", 7), "m5future:3" -> ("m5future", 3); any other name -> (name, None)."""
+    base, sep, k = regime.partition(":")
+    if sep and base in M5_SETS:
+        return base, int(k)
     return regime, None
+
+
+def _replay_env(series: np.ndarray, backlog: bool, num_periods: int | None) -> gym.Env:
+    """Serial-v0 that replays one demand series exactly (no added noise: the series is the demand)."""
+    T = len(series)
+    if num_periods not in (None, T):
+        raise ValueError(f"M5 windows are {T} periods long; got num_periods={num_periods}")
+    demand_config = {"type": "stationary", "base_mu": float(series.mean()), "use_goodwill": False,
+                     "external_series": np.asarray(series, dtype=float), "noise_scale": 0.0}
+    return gym.make(ENV_ID, demand_config=demand_config, num_periods=T, backlog=backlog)
+
+
+class M5Replay(gym.Wrapper):
+    """TRAINING ONLY: at every reset, replay a different window drawn at random from the training pool.
+
+    Works like DemandRandomization (wrappers.py): it swaps the DemandEngine's
+    external series before the episode starts.  Its own random generator is
+    seeded by the first ``reset(seed=...)``, so a training run is reproducible.
+    Never used for evaluation (there is no single demand path to score against).
+    """
+
+    def __init__(self, env: gym.Env, pool: np.ndarray):
+        super().__init__(env)
+        self.pool = pool
+        self.rng = np.random.default_rng()
+        self.last_window: int | None = None
+
+    def reset(self, *, seed=None, options=None):
+        if seed is not None:
+            self.rng = np.random.default_rng(seed)
+        k = int(self.rng.integers(len(self.pool)))
+        eng = self.env.unwrapped.demand_engine
+        eng.external_series = self.pool[k]
+        eng.base_mu = float(self.pool[k].mean())
+        self.last_window = k
+        return self.env.reset(seed=seed, options=options)
 
 
 def regime_config(name: str) -> dict[str, Any]:
@@ -149,17 +200,14 @@ def make_env(regime: str = "stationary", *, backlog: bool = True, num_periods: i
         same customers.  That is what makes "% of oracle" a fair comparison.
     """
     base, window = split_regime(regime)
-    if base == "m5":
-        # Replay one real demand window exactly: no extra noise, the series is the demand.
+    if regime == "m5train":
+        pool = m5_windows("m5pool")
+        return M5Replay(_replay_env(pool[0], backlog, num_periods), pool)
+    if base in M5_SETS:
+        # Replay one real demand window exactly.
         if window is None:
-            raise KeyError('the M5 regime needs a window index: make_env("m5:<k>")')
-        series = m5_windows()[window]
-        T = len(series)
-        if num_periods not in (None, T):
-            raise ValueError(f"M5 windows are {T} periods long; got num_periods={num_periods}")
-        demand_config = {"type": "stationary", "base_mu": float(series.mean()), "use_goodwill": False,
-                         "external_series": series, "noise_scale": 0.0}
-        return gym.make(ENV_ID, demand_config=demand_config, num_periods=T, backlog=backlog)
+            raise KeyError(f'the {base} regime needs a window index: make_env("{base}:<k>")')
+        return _replay_env(m5_windows(base)[window], backlog, num_periods)
     if regime not in REGIMES:
         raise KeyError(f"Unknown regime {regime!r}. Choose from {sorted(REGIMES)}")
     spec = REGIMES[regime]

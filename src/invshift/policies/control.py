@@ -24,8 +24,8 @@ from invshift.policies.classical import SSPolicy
 class OffsetSSPolicy(Policy):
     """Blind (s,S) order + ``offset`` units on every link, every period (never below 0)."""
 
-    def __init__(self, env, offset: float):
-        self.inner = SSPolicy(env, blind=True)
+    def __init__(self, env, offset: float, service_level: float = 0.95):
+        self.inner = SSPolicy(env, blind=True, service_level=service_level)
         self.offset = float(offset)
         self.high = env.unwrapped.action_space.high
         self.name = f"sS_plus{offset:g}"
