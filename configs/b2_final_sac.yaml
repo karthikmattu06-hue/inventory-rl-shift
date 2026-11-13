@@ -1,0 +1,30 @@
+# Option B2 final runs: the settings scripts/select_b2.py chose on the validation period.
+# Generated; do not edit by hand.  5 seeds at the selected training length.
+#
+#   python scripts/sweep.py configs/b2_final_sac.yaml --jobs 2 --results results/m5train_b2/final
+
+algo: sac
+timesteps: 300000
+seeds:
+- 0
+- 1
+- 2
+- 3
+- 4
+last_k_steps: 50000
+grid:
+  sac_b2final:
+    train_periods: 60
+    train_regime: m5train2
+    eval_every: 50000
+    sac.learning_rate: 0.0003
+    sac.gradient_steps: 1
+    timesteps: 150000
+  sac_b2final_ls:
+    train_periods: 60
+    train_regime: m5train2
+    backlog: false
+    eval_every: 50000
+    sac.learning_rate: 0.0001
+    sac.gradient_steps: 1
+    timesteps: 300000

@@ -1,0 +1,64 @@
+# Option B2 final runs: the settings scripts/select_b2.py chose on the validation period.
+# Generated; do not edit by hand.  5 seeds at the selected training length.
+#
+#   python scripts/sweep.py configs/b2_final_ppo.yaml --jobs 2 --results results/m5train_b2/final
+
+algo: ppo
+timesteps: 3000000
+seeds:
+- 0
+- 1
+- 2
+- 3
+- 4
+last_k_steps: 100000
+grid:
+  ppo_b2final:
+    train_periods: 60
+    train_regime: m5train2
+    eval_every: 100000
+    ppo.learning_rate: 0.0001
+    ppo.ent_coef: 0.0
+    timesteps: 1000000
+  ppo_hist5_b2final:
+    train_periods: 60
+    train_regime: m5train2
+    demand_history: 5
+    eval_every: 100000
+    ppo.learning_rate: 0.0001
+    ppo.ent_coef: 0.01
+    timesteps: 1000000
+  hybrid_b2final:
+    train_periods: 60
+    train_regime: m5train2
+    eval_every: 100000
+    residual_bound: 5
+    ppo.learning_rate: 0.0003
+    ppo.ent_coef: 0.0
+    timesteps: 1000000
+  ppo_b2final_ls:
+    train_periods: 60
+    train_regime: m5train2
+    backlog: false
+    eval_every: 100000
+    ppo.learning_rate: 0.0001
+    ppo.ent_coef: 0.0
+    timesteps: 1000000
+  ppo_hist5_b2final_ls:
+    train_periods: 60
+    train_regime: m5train2
+    backlog: false
+    demand_history: 5
+    eval_every: 100000
+    ppo.learning_rate: 0.0003
+    ppo.ent_coef: 0.0
+    timesteps: 1000000
+  hybrid_b2final_ls:
+    train_periods: 60
+    train_regime: m5train2
+    backlog: false
+    eval_every: 100000
+    residual_bound: 10
+    ppo.learning_rate: 0.0001
+    ppo.ent_coef: 0.0
+    timesteps: 3000000
