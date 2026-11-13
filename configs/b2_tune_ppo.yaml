@@ -1,0 +1,273 @@
+# Option B2 tuning runs (claude/design-review-b2-tuning-2026-11-12.md).  Generated; do not edit by hand.
+# Train on data/m5_pool2.csv; the learning curve scores all 100 data/m5_val2.csv windows and records
+# profit_ratio, which scripts/select_b2.py uses to pick each family's settings and training length.
+# Grid order is the tie-break order (first listed wins a tie within 0.05 points).
+#
+#   python scripts/sweep.py configs/b2_tune_ppo.yaml --jobs 2 --results results/m5train_b2/tuning
+
+algo: ppo
+timesteps: 3000000
+seeds:
+- 0
+- 1
+- 2
+last_k_steps: 100000
+grid:
+  b2_ppo_lr0.0003_ent0:
+    train_periods: 60
+    train_regime: m5train2
+    eval_every: 100000
+    ppo.learning_rate: 0.0003
+    ppo.ent_coef: 0.0
+  b2_ppo_lr0.0003_ent0.01:
+    train_periods: 60
+    train_regime: m5train2
+    eval_every: 100000
+    ppo.learning_rate: 0.0003
+    ppo.ent_coef: 0.01
+  b2_ppo_lr0.0001_ent0:
+    train_periods: 60
+    train_regime: m5train2
+    eval_every: 100000
+    ppo.learning_rate: 0.0001
+    ppo.ent_coef: 0.0
+  b2_ppo_lr0.0001_ent0.01:
+    train_periods: 60
+    train_regime: m5train2
+    eval_every: 100000
+    ppo.learning_rate: 0.0001
+    ppo.ent_coef: 0.01
+  b2_ppo_lr0.001_ent0:
+    train_periods: 60
+    train_regime: m5train2
+    eval_every: 100000
+    ppo.learning_rate: 0.001
+    ppo.ent_coef: 0.0
+  b2_ppo_lr0.001_ent0.01:
+    train_periods: 60
+    train_regime: m5train2
+    eval_every: 100000
+    ppo.learning_rate: 0.001
+    ppo.ent_coef: 0.01
+  b2_hist5_lr0.0003_ent0:
+    train_periods: 60
+    train_regime: m5train2
+    demand_history: 5
+    eval_every: 100000
+    ppo.learning_rate: 0.0003
+    ppo.ent_coef: 0.0
+  b2_hist5_lr0.0003_ent0.01:
+    train_periods: 60
+    train_regime: m5train2
+    demand_history: 5
+    eval_every: 100000
+    ppo.learning_rate: 0.0003
+    ppo.ent_coef: 0.01
+  b2_hist5_lr0.0001_ent0:
+    train_periods: 60
+    train_regime: m5train2
+    demand_history: 5
+    eval_every: 100000
+    ppo.learning_rate: 0.0001
+    ppo.ent_coef: 0.0
+  b2_hist5_lr0.0001_ent0.01:
+    train_periods: 60
+    train_regime: m5train2
+    demand_history: 5
+    eval_every: 100000
+    ppo.learning_rate: 0.0001
+    ppo.ent_coef: 0.01
+  b2_hist5_lr0.001_ent0:
+    train_periods: 60
+    train_regime: m5train2
+    demand_history: 5
+    eval_every: 100000
+    ppo.learning_rate: 0.001
+    ppo.ent_coef: 0.0
+  b2_hist5_lr0.001_ent0.01:
+    train_periods: 60
+    train_regime: m5train2
+    demand_history: 5
+    eval_every: 100000
+    ppo.learning_rate: 0.001
+    ppo.ent_coef: 0.01
+  b2_hybrid_b5_lr0.0003:
+    train_periods: 60
+    train_regime: m5train2
+    eval_every: 100000
+    residual_bound: 5
+    ppo.learning_rate: 0.0003
+    ppo.ent_coef: 0.0
+  b2_hybrid_b5_lr0.0001:
+    train_periods: 60
+    train_regime: m5train2
+    eval_every: 100000
+    residual_bound: 5
+    ppo.learning_rate: 0.0001
+    ppo.ent_coef: 0.0
+  b2_hybrid_b10_lr0.0003:
+    train_periods: 60
+    train_regime: m5train2
+    eval_every: 100000
+    residual_bound: 10
+    ppo.learning_rate: 0.0003
+    ppo.ent_coef: 0.0
+  b2_hybrid_b10_lr0.0001:
+    train_periods: 60
+    train_regime: m5train2
+    eval_every: 100000
+    residual_bound: 10
+    ppo.learning_rate: 0.0001
+    ppo.ent_coef: 0.0
+  b2_hybrid_b20_lr0.0003:
+    train_periods: 60
+    train_regime: m5train2
+    eval_every: 100000
+    residual_bound: 20
+    ppo.learning_rate: 0.0003
+    ppo.ent_coef: 0.0
+  b2_hybrid_b20_lr0.0001:
+    train_periods: 60
+    train_regime: m5train2
+    eval_every: 100000
+    residual_bound: 20
+    ppo.learning_rate: 0.0001
+    ppo.ent_coef: 0.0
+  b2_ppo_lr0.0003_ent0_ls:
+    train_periods: 60
+    train_regime: m5train2
+    backlog: false
+    eval_every: 100000
+    ppo.learning_rate: 0.0003
+    ppo.ent_coef: 0.0
+  b2_ppo_lr0.0003_ent0.01_ls:
+    train_periods: 60
+    train_regime: m5train2
+    backlog: false
+    eval_every: 100000
+    ppo.learning_rate: 0.0003
+    ppo.ent_coef: 0.01
+  b2_ppo_lr0.0001_ent0_ls:
+    train_periods: 60
+    train_regime: m5train2
+    backlog: false
+    eval_every: 100000
+    ppo.learning_rate: 0.0001
+    ppo.ent_coef: 0.0
+  b2_ppo_lr0.0001_ent0.01_ls:
+    train_periods: 60
+    train_regime: m5train2
+    backlog: false
+    eval_every: 100000
+    ppo.learning_rate: 0.0001
+    ppo.ent_coef: 0.01
+  b2_ppo_lr0.001_ent0_ls:
+    train_periods: 60
+    train_regime: m5train2
+    backlog: false
+    eval_every: 100000
+    ppo.learning_rate: 0.001
+    ppo.ent_coef: 0.0
+  b2_ppo_lr0.001_ent0.01_ls:
+    train_periods: 60
+    train_regime: m5train2
+    backlog: false
+    eval_every: 100000
+    ppo.learning_rate: 0.001
+    ppo.ent_coef: 0.01
+  b2_hist5_lr0.0003_ent0_ls:
+    train_periods: 60
+    train_regime: m5train2
+    backlog: false
+    demand_history: 5
+    eval_every: 100000
+    ppo.learning_rate: 0.0003
+    ppo.ent_coef: 0.0
+  b2_hist5_lr0.0003_ent0.01_ls:
+    train_periods: 60
+    train_regime: m5train2
+    backlog: false
+    demand_history: 5
+    eval_every: 100000
+    ppo.learning_rate: 0.0003
+    ppo.ent_coef: 0.01
+  b2_hist5_lr0.0001_ent0_ls:
+    train_periods: 60
+    train_regime: m5train2
+    backlog: false
+    demand_history: 5
+    eval_every: 100000
+    ppo.learning_rate: 0.0001
+    ppo.ent_coef: 0.0
+  b2_hist5_lr0.0001_ent0.01_ls:
+    train_periods: 60
+    train_regime: m5train2
+    backlog: false
+    demand_history: 5
+    eval_every: 100000
+    ppo.learning_rate: 0.0001
+    ppo.ent_coef: 0.01
+  b2_hist5_lr0.001_ent0_ls:
+    train_periods: 60
+    train_regime: m5train2
+    backlog: false
+    demand_history: 5
+    eval_every: 100000
+    ppo.learning_rate: 0.001
+    ppo.ent_coef: 0.0
+  b2_hist5_lr0.001_ent0.01_ls:
+    train_periods: 60
+    train_regime: m5train2
+    backlog: false
+    demand_history: 5
+    eval_every: 100000
+    ppo.learning_rate: 0.001
+    ppo.ent_coef: 0.01
+  b2_hybrid_b5_lr0.0003_ls:
+    train_periods: 60
+    train_regime: m5train2
+    backlog: false
+    eval_every: 100000
+    residual_bound: 5
+    ppo.learning_rate: 0.0003
+    ppo.ent_coef: 0.0
+  b2_hybrid_b5_lr0.0001_ls:
+    train_periods: 60
+    train_regime: m5train2
+    backlog: false
+    eval_every: 100000
+    residual_bound: 5
+    ppo.learning_rate: 0.0001
+    ppo.ent_coef: 0.0
+  b2_hybrid_b10_lr0.0003_ls:
+    train_periods: 60
+    train_regime: m5train2
+    backlog: false
+    eval_every: 100000
+    residual_bound: 10
+    ppo.learning_rate: 0.0003
+    ppo.ent_coef: 0.0
+  b2_hybrid_b10_lr0.0001_ls:
+    train_periods: 60
+    train_regime: m5train2
+    backlog: false
+    eval_every: 100000
+    residual_bound: 10
+    ppo.learning_rate: 0.0001
+    ppo.ent_coef: 0.0
+  b2_hybrid_b20_lr0.0003_ls:
+    train_periods: 60
+    train_regime: m5train2
+    backlog: false
+    eval_every: 100000
+    residual_bound: 20
+    ppo.learning_rate: 0.0003
+    ppo.ent_coef: 0.0
+  b2_hybrid_b20_lr0.0001_ls:
+    train_periods: 60
+    train_regime: m5train2
+    backlog: false
+    eval_every: 100000
+    residual_bound: 20
+    ppo.learning_rate: 0.0001
+    ppo.ent_coef: 0.0

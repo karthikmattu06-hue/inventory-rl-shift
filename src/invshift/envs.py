@@ -82,6 +82,11 @@ REGIMES: dict[str, dict[str, Any]] = {
     "m5val": {"type": "external"},
     "m5pool": {"type": "external"},
     "m5train": {"type": "external"},
+    # Option B2 (design review 2026-11-12): time-based validation period.  "m5train2" trains on
+    # data/m5_pool2.csv (windows before day index 1300); "m5val2:<k>" is validation window k.
+    "m5train2": {"type": "external"},
+    "m5pool2": {"type": "external"},
+    "m5val2": {"type": "external"},
     # The paper's hardest built-in combination, kept for cross-checks against Table 4.
     "trend_seasonal_shock": {"type": "combined_chaos", "effects": ["trend", "seasonal", "shock"]},
 }
@@ -113,7 +118,9 @@ DATA = Path(__file__).resolve().parents[2] / "data"
 M5_WINDOWS = DATA / "m5_windows.csv"
 # Window sets that make_env replays as "<set>:<k>".
 M5_SETS = {"m5": M5_WINDOWS, "m5future": DATA / "m5_future.csv", "m5val": DATA / "m5_val.csv",
-           "m5pool": DATA / "m5_pool.csv"}
+           "m5pool": DATA / "m5_pool.csv", "m5pool2": DATA / "m5_pool2.csv", "m5val2": DATA / "m5_val2.csv"}
+# Training regimes that replay a random pool window each episode: regime -> (pool set, validation set).
+M5_TRAINING = {"m5train": ("m5pool", "m5val"), "m5train2": ("m5pool2", "m5val2")}
 
 
 @lru_cache(maxsize=None)
@@ -200,8 +207,8 @@ def make_env(regime: str = "stationary", *, backlog: bool = True, num_periods: i
         same customers.  That is what makes "% of oracle" a fair comparison.
     """
     base, window = split_regime(regime)
-    if regime == "m5train":
-        pool = m5_windows("m5pool")
+    if regime in M5_TRAINING:
+        pool = m5_windows(M5_TRAINING[regime][0])
         return M5Replay(_replay_env(pool[0], backlog, num_periods), pool)
     if base in M5_SETS:
         # Replay one real demand window exactly.

@@ -43,6 +43,8 @@ def overrides_to_args(overrides: dict) -> list[str]:
     """
     args = []
     for key, value in overrides.items():
+        if key == "timesteps":  # per-configuration training length (option B2 final runs); not a train.py setting
+            continue
         args += ["--set", f"{key}={yaml.safe_dump(value, default_flow_style=True).strip()}"]
     return args
 
@@ -69,6 +71,7 @@ def collect(sweep: dict, out: Path) -> pd.DataFrame:
     algo, total, last_k = sweep["algo"], sweep["timesteps"], sweep["last_k_steps"]
     rows = []
     for tag, overrides in sweep["grid"].items():
+        total = overrides.get("timesteps", sweep["timesteps"])
         per_seed = []
         for seed in sweep["seeds"]:
             run_dir = out / algo / tag / f"seed{seed}"
@@ -109,7 +112,7 @@ def main() -> None:
 
     if not args.collect_only:
         jobs = [
-            (sweep["algo"], tag, seed, sweep["timesteps"], overrides, out)
+            (sweep["algo"], tag, seed, overrides.get("timesteps", sweep["timesteps"]), overrides, out)
             for tag, overrides in sweep["grid"].items()
             for seed in sweep["seeds"]
         ]

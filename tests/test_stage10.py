@@ -69,3 +69,25 @@ def test_training_replay_draws_pool_windows_reproducibly():
             env.step(np.zeros(3))
         assert np.allclose(env.unwrapped.D[:60].ravel(), m5_windows("m5pool")[ks[-1]])
     assert picks[0] == picks[1] and len(set(picks[0])) > 1
+
+
+# ---- Option B2: time-based validation period (design review 2026-11-12) ----
+
+def test_b2_split():
+    pool2, val2, fut = (pd.read_csv(DATA / f) for f in ("m5_pool2.csv", "m5_val2.csv", "m5_future.csv"))
+    assert len(pool2) == 5000 and len(val2) == 100
+    assert day(pool2.end_day).max() < 1300                    # B2 training: every day before index 1300
+    assert (day(val2.start_day) - 28).min() >= 1300            # validation history starts at 1300 or later
+    assert day(val2.end_day).max() < 1500                      # ... and ends before the B gap
+    assert day(val2.end_day).max() < (day(fut.start_day) - 28).min()   # validation is entirely before the test
+    assert val2.id.is_unique and pool2.id.value_counts().max() <= 2
+    assert np.allclose(val2.history_mean * val2.scale, 20.0, rtol=1e-4)
+
+
+def test_b2_training_regime_uses_pool2():
+    env = make_env("m5train2")
+    env.reset(seed=7)
+    k = env.last_window
+    for _ in range(60):
+        env.step(np.zeros(3))
+    assert np.allclose(env.unwrapped.D[:60].ravel(), m5_windows("m5pool2")[k])

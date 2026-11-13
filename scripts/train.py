@@ -43,7 +43,7 @@ from stable_baselines3.common.callbacks import BaseCallback
 from stable_baselines3.common.monitor import Monitor
 from stable_baselines3.common.vec_env import DummyVecEnv, VecNormalize
 
-from invshift.envs import m5_windows
+from invshift.envs import M5_TRAINING, m5_windows
 from invshift.evaluate import evaluate
 from invshift.policies.rl import SB3Policy, env_kwargs, features_from
 from invshift.wrappers import make_rl_env
@@ -93,8 +93,9 @@ def curve_paths(cfg: dict) -> dict:
     are from the training period but never in the training pool.  M5 windows
     are replayed exactly, so one seed per window is enough.
     """
-    if cfg["train_regime"] == "m5train":
-        return {"regimes": [f"m5val:{k}" for k in range(len(m5_windows("m5val")))], "seeds": [0]}
+    if cfg["train_regime"] in M5_TRAINING:  # m5train -> m5val (10 windows); m5train2 -> m5val2 (100 windows)
+        val = M5_TRAINING[cfg["train_regime"]][1]
+        return {"regimes": [f"{val}:{k}" for k in range(len(m5_windows(val)))], "seeds": [0]}
     return {"regimes": [cfg["train_regime"]], "seeds": cfg["tuning_seeds"]}
 
 
@@ -131,6 +132,8 @@ class LearningCurveCallback(BaseCallback):
             "pct_of_oracle_mean": float(df["pct_of_oracle"].mean()),
             "pct_of_oracle_std": float(df["pct_of_oracle"].std(ddof=0)),
             "profit_mean": float(df["profit"].mean()),
+            # total profit / total oracle profit: the B2 selection metric (robust to near-empty windows)
+            "profit_ratio": float(100 * df["profit"].sum() / df["oracle_profit"].sum()),
             "fill_rate_mean": float(df["fill_rate"].mean()),
             "seconds": round(time.perf_counter() - self.t0, 1),
         }

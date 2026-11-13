@@ -1,0 +1,23 @@
+# Heuristic parameters chosen by scripts/tune_heuristics_m5.py on
+# the 100 B2 validation windows by profit ratio (option B2).  Do not edit by hand.
+# sS: service_level and offset of (s,S)+k.  capped: level and cap (null = no cap).
+backlog:
+  capped:
+    cap: 2.0
+    level: 1.4
+    tuning_profit_ratio: 81.45
+  primary: sS
+  sS:
+    offset: 0.0
+    service_level: 0.95
+    tuning_profit_ratio: 81.48
+lostsales:
+  capped:
+    cap: 1.25
+    level: 1.7
+    tuning_profit_ratio: 77.61
+  primary: capped
+  sS:
+    offset: 0.0
+    service_level: 0.9
+    tuning_profit_ratio: 75.76

@@ -28,6 +28,17 @@ Three files, all in the same format as data/m5_windows.csv (d00 .. d59 = the
     data/m5_future.csv  50 windows from the test period (seed 2027, one per
                         series).  The option-B test set, "M5-future".
 
+Option B2 (claude/design-review-b2-tuning-2026-11-12.md) adds a time-based
+validation period for choosing settings:
+
+    data/m5_pool2.csv   5,000 windows that end before index 1300 (seed 2040, at
+                        most 2 per series).  B2 training pool.
+    data/m5_val2.csv    100 windows whose history starts at index 1300 or later
+                        and that end before index 1500 (seed 2041, one per
+                        series).  B2 validation set.
+
+Each set has its own seed, so adding B2 leaves the first three files unchanged.
+
 Why at most 2 per series in the pool: 5,000 windows from 2,700 series needs
 some repeats, and a cap keeps a few long-lived series from filling the pool
 with near-copies of themselves.  Why validation series are kept out of the pool:
@@ -57,7 +68,12 @@ SETS = {  # name: (period, how many, seed, max windows per series)
     "val": ("train", 10, 2031, 1),
     "pool": ("train", 5000, 2030, 2),
     "future": ("test", 50, 2027, 1),
+    # Option B2 (design review 2026-11-12): a time-based validation period for tuning.
+    "pool2": ("train2", 5000, 2040, 2),
+    "val2": ("val2", 100, 2041, 1),
 }
+TRAIN2_END = 1300    # B2 training windows: last day index < 1300
+# B2 validation windows: history starts at index >= 1300 and the window ends before index 1500
 
 
 def rolling(a: np.ndarray, n: int) -> np.ndarray:
@@ -82,7 +98,9 @@ def main() -> None:
     hist_nonzero = rolling((sales > 0).astype(float), HISTORY)[:, :n_starts] / HISTORY
     usable = (hist_mean >= MIN_HISTORY_MEAN) & (hist_nonzero >= MIN_NONZERO)
     s = np.arange(n_starts) + HISTORY                              # first test day (0-based)
-    period_mask = {"train": (s + WINDOW - 1 < TRAIN_END), "test": (s - HISTORY >= TEST_START)}
+    period_mask = {"train": (s + WINDOW - 1 < TRAIN_END), "test": (s - HISTORY >= TEST_START),
+                   "train2": (s + WINDOW - 1 < TRAIN2_END),
+                   "val2": (s - HISTORY >= TRAIN2_END) & (s + WINDOW - 1 < TRAIN_END)}
 
     used_series: set[int] = set()                                  # validation series, kept out of the pool
     for name, (period, n_keep, seed, per_series) in SETS.items():
