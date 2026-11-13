@@ -1,0 +1,7 @@
+config,overrides,n_seeds,pct_of_oracle_lastk_mean,pct_of_oracle_lastk_std,per_seed
+residual5_m5,"{""train_periods"": 60, ""train_regime"": ""m5train"", ""residual_bound"": 5}",5,80.14,0.23,80.1 79.7 80.2 80.4 80.2
+hist5_m5,"{""train_periods"": 60, ""train_regime"": ""m5train"", ""demand_history"": 5}",5,77.22,2.96,80.0 71.7 78.9 78.8 76.7
+residual5_m5_ls,"{""train_periods"": 60, ""train_regime"": ""m5train"", ""backlog"": false, ""residual_bound"": 5}",5,76.72,0.15,76.8 76.7 76.7 76.5 77.0
+ppo_m5,"{""train_periods"": 60, ""train_regime"": ""m5train""}",5,75.07,3.01,69.8 75.4 78.3 77.6 74.2
+ppo_m5_ls,"{""train_periods"": 60, ""train_regime"": ""m5train"", ""backlog"": false}",5,74.1,2.93,70.6 76.3 76.8 76.4 70.4
+hist5_m5_ls,"{""train_periods"": 60, ""train_regime"": ""m5train"", ""backlog"": false, ""demand_history"": 5}",5,73.48,3.62,77.3 73.9 68.9 69.8 77.5

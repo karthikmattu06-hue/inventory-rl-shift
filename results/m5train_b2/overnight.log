@@ -1,0 +1,388 @@
+108 runs (36 configs x 3 seeds), 4 at a time
+done: ppo_seed2 -> 39.1% of oracle in 14.5 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/b2_hist5_lr0.0001_ent0/seed2
+done: ppo_seed0 -> 71.1% of oracle in 14.6 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/b2_hist5_lr0.0001_ent0/seed0
+done: ppo_seed1 -> 72.2% of oracle in 14.6 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/b2_hist5_lr0.0001_ent0/seed1
+done: ppo_seed0 -> 69.7% of oracle in 14.7 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/b2_hist5_lr0.0001_ent0.01/seed0
+done: ppo_seed0 -> 73.7% of oracle in 11.5 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/b2_hist5_lr0.001_ent0/seed0
+done: ppo_seed1 -> 64.4% of oracle in 11.6 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/b2_hist5_lr0.0001_ent0.01/seed1
+done: ppo_seed2 -> 49.0% of oracle in 11.5 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/b2_hist5_lr0.0001_ent0.01/seed2
+done: ppo_seed1 -> 68.5% of oracle in 11.5 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/b2_hist5_lr0.001_ent0/seed1
+done: ppo_seed1 -> 68.2% of oracle in 10.9 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/b2_hist5_lr0.001_ent0.01/seed1
+done: ppo_seed2 -> 75.6% of oracle in 10.9 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/b2_hist5_lr0.001_ent0.01/seed2
+done: ppo_seed2 -> 73.2% of oracle in 11.0 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/b2_hist5_lr0.001_ent0/seed2
+done: ppo_seed0 -> 75.9% of oracle in 10.9 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/b2_hist5_lr0.001_ent0.01/seed0
+done: ppo_seed1 -> 77.3% of oracle in 19.3 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/b2_hybrid_b5_lr0.0003/seed1
+done: ppo_seed2 -> 78.4% of oracle in 19.3 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/b2_hybrid_b5_lr0.0003/seed2
+done: ppo_seed0 -> 78.1% of oracle in 19.3 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/b2_hybrid_b5_lr0.0003/seed0
+done: ppo_seed0 -> 77.8% of oracle in 19.3 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/b2_hybrid_b5_lr0.0001/seed0
+done: ppo_seed1 -> 77.5% of oracle in 19.6 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/b2_hybrid_b5_lr0.0001/seed1
+done: ppo_seed1 -> 78.1% of oracle in 19.6 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/b2_hybrid_b10_lr0.0003/seed1
+done: ppo_seed0 -> 75.6% of oracle in 19.6 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/b2_hybrid_b10_lr0.0003/seed0
+done: ppo_seed2 -> 77.9% of oracle in 19.6 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/b2_hybrid_b5_lr0.0001/seed2
+done: ppo_seed2 -> 77.4% of oracle in 14.4 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/b2_hybrid_b10_lr0.0001/seed2
+done: ppo_seed0 -> 75.9% of oracle in 14.5 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/b2_hybrid_b10_lr0.0001/seed0
+done: ppo_seed1 -> 75.8% of oracle in 14.5 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/b2_hybrid_b10_lr0.0001/seed1
+done: ppo_seed2 -> 76.9% of oracle in 14.6 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/b2_hybrid_b10_lr0.0003/seed2
+done: ppo_seed1 -> 75.4% of oracle in 14.2 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/b2_hybrid_b20_lr0.0003/seed1
+done: ppo_seed0 -> 71.0% of oracle in 14.2 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/b2_hybrid_b20_lr0.0003/seed0
+done: ppo_seed2 -> 73.2% of oracle in 14.3 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/b2_hybrid_b20_lr0.0003/seed2
+done: ppo_seed0 -> 74.5% of oracle in 14.4 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/b2_hybrid_b20_lr0.0001/seed0
+done: ppo_seed0 -> 73.9% of oracle in 8.5 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/b2_ppo_lr0.0003_ent0_ls/seed0
+done: ppo_seed1 -> 74.7% of oracle in 8.5 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/b2_ppo_lr0.0003_ent0_ls/seed1
+done: ppo_seed2 -> 78.6% of oracle in 14.4 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/b2_hybrid_b20_lr0.0001/seed2
+done: ppo_seed1 -> 74.2% of oracle in 14.5 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/b2_hybrid_b20_lr0.0001/seed1
+done: ppo_seed2 -> 71.7% of oracle in 8.7 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/b2_ppo_lr0.0003_ent0_ls/seed2
+done: ppo_seed0 -> 73.6% of oracle in 8.7 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/b2_ppo_lr0.0003_ent0.01_ls/seed0
+done: ppo_seed1 -> 72.5% of oracle in 8.7 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/b2_ppo_lr0.0003_ent0.01_ls/seed1
+done: ppo_seed2 -> 65.0% of oracle in 8.7 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/b2_ppo_lr0.0003_ent0.01_ls/seed2
+done: ppo_seed0 -> 73.1% of oracle in 8.7 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/b2_ppo_lr0.0001_ent0_ls/seed0
+done: ppo_seed1 -> 72.5% of oracle in 8.7 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/b2_ppo_lr0.0001_ent0_ls/seed1
+done: ppo_seed2 -> 60.4% of oracle in 8.7 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/b2_ppo_lr0.0001_ent0_ls/seed2
+done: ppo_seed0 -> 73.0% of oracle in 8.7 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/b2_ppo_lr0.0001_ent0.01_ls/seed0
+done: ppo_seed1 -> 71.6% of oracle in 8.7 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/b2_ppo_lr0.0001_ent0.01_ls/seed1
+done: ppo_seed2 -> 72.9% of oracle in 8.6 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/b2_ppo_lr0.0001_ent0.01_ls/seed2
+done: ppo_seed0 -> 71.5% of oracle in 8.6 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/b2_ppo_lr0.001_ent0_ls/seed0
+done: ppo_seed1 -> 70.3% of oracle in 8.6 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/b2_ppo_lr0.001_ent0_ls/seed1
+done: ppo_seed2 -> 74.3% of oracle in 8.9 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/b2_ppo_lr0.001_ent0_ls/seed2
+done: ppo_seed0 -> 70.5% of oracle in 8.9 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/b2_ppo_lr0.001_ent0.01_ls/seed0
+done: ppo_seed1 -> 70.1% of oracle in 9.0 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/b2_ppo_lr0.001_ent0.01_ls/seed1
+done: ppo_seed2 -> 71.7% of oracle in 8.9 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/b2_ppo_lr0.001_ent0.01_ls/seed2
+done: ppo_seed0 -> 75.2% of oracle in 9.0 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/b2_hist5_lr0.0003_ent0_ls/seed0
+done: ppo_seed1 -> 75.5% of oracle in 8.9 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/b2_hist5_lr0.0003_ent0_ls/seed1
+done: ppo_seed2 -> 51.8% of oracle in 8.9 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/b2_hist5_lr0.0003_ent0_ls/seed2
+done: ppo_seed0 -> 67.4% of oracle in 8.9 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/b2_hist5_lr0.0003_ent0.01_ls/seed0
+done: ppo_seed1 -> 72.3% of oracle in 8.9 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/b2_hist5_lr0.0003_ent0.01_ls/seed1
+done: ppo_seed2 -> 42.6% of oracle in 8.9 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/b2_hist5_lr0.0003_ent0.01_ls/seed2
+done: ppo_seed1 -> 59.5% of oracle in 9.0 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/b2_hist5_lr0.0001_ent0_ls/seed1
+done: ppo_seed0 -> 55.6% of oracle in 9.0 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/b2_hist5_lr0.0001_ent0_ls/seed0
+done: ppo_seed2 -> 37.6% of oracle in 9.0 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/b2_hist5_lr0.0001_ent0_ls/seed2
+done: ppo_seed0 -> 58.3% of oracle in 9.0 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/b2_hist5_lr0.0001_ent0.01_ls/seed0
+done: ppo_seed2 -> 56.0% of oracle in 9.0 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/b2_hist5_lr0.0001_ent0.01_ls/seed2
+done: ppo_seed1 -> 38.3% of oracle in 9.1 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/b2_hist5_lr0.0001_ent0.01_ls/seed1
+done: ppo_seed0 -> 69.4% of oracle in 9.1 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/b2_hist5_lr0.001_ent0_ls/seed0
+done: ppo_seed1 -> 71.0% of oracle in 9.0 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/b2_hist5_lr0.001_ent0_ls/seed1
+done: ppo_seed0 -> 68.0% of oracle in 9.2 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/b2_hist5_lr0.001_ent0.01_ls/seed0
+done: ppo_seed2 -> 67.4% of oracle in 9.3 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/b2_hist5_lr0.001_ent0_ls/seed2
+done: ppo_seed1 -> 62.8% of oracle in 9.2 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/b2_hist5_lr0.001_ent0.01_ls/seed1
+done: ppo_seed2 -> 71.1% of oracle in 9.2 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/b2_hist5_lr0.001_ent0.01_ls/seed2
+done: ppo_seed1 -> 72.4% of oracle in 14.2 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/b2_hybrid_b5_lr0.0003_ls/seed1
+done: ppo_seed0 -> 73.4% of oracle in 14.5 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/b2_hybrid_b5_lr0.0003_ls/seed0
+done: ppo_seed2 -> 74.2% of oracle in 14.2 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/b2_hybrid_b5_lr0.0003_ls/seed2
+done: ppo_seed0 -> 73.4% of oracle in 14.3 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/b2_hybrid_b5_lr0.0001_ls/seed0
+done: ppo_seed1 -> 72.8% of oracle in 14.6 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/b2_hybrid_b5_lr0.0001_ls/seed1
+done: ppo_seed2 -> 73.5% of oracle in 14.6 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/b2_hybrid_b5_lr0.0001_ls/seed2
+done: ppo_seed0 -> 73.0% of oracle in 14.5 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/b2_hybrid_b10_lr0.0003_ls/seed0
+done: ppo_seed1 -> 72.4% of oracle in 14.4 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/b2_hybrid_b10_lr0.0003_ls/seed1
+done: ppo_seed2 -> 74.5% of oracle in 14.3 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/b2_hybrid_b10_lr0.0003_ls/seed2
+done: ppo_seed0 -> 73.8% of oracle in 14.3 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/b2_hybrid_b10_lr0.0001_ls/seed0
+done: ppo_seed1 -> 72.0% of oracle in 14.3 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/b2_hybrid_b10_lr0.0001_ls/seed1
+done: ppo_seed2 -> 74.4% of oracle in 14.4 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/b2_hybrid_b10_lr0.0001_ls/seed2
+done: ppo_seed0 -> 70.2% of oracle in 14.2 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/b2_hybrid_b20_lr0.0003_ls/seed0
+done: ppo_seed1 -> 73.2% of oracle in 14.2 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/b2_hybrid_b20_lr0.0003_ls/seed1
+done: ppo_seed2 -> 69.6% of oracle in 14.1 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/b2_hybrid_b20_lr0.0003_ls/seed2
+done: ppo_seed0 -> 72.1% of oracle in 14.0 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/b2_hybrid_b20_lr0.0001_ls/seed0
+done: ppo_seed1 -> 68.8% of oracle in 11.1 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/b2_hybrid_b20_lr0.0001_ls/seed1
+done: ppo_seed2 -> 74.3% of oracle in 11.0 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/b2_hybrid_b20_lr0.0001_ls/seed2
+
+ranked by mean % of oracle over the last 100000 steps (saved to results/m5train_b2/tuning/ppo_sweep.csv):
+
+                      config  n_seeds  pct_of_oracle_lastk_mean  pct_of_oracle_lastk_std       per_seed
+     b2_ppo_lr0.0001_ent0.01        3                     79.95                     0.79 79.5 79.3 81.1
+     b2_ppo_lr0.0003_ent0.01        3                     79.02                     0.32 79.5 78.8 78.8
+        b2_ppo_lr0.0001_ent0        3                     78.79                     1.38 79.7 76.8 79.8
+        b2_ppo_lr0.0003_ent0        3                     78.58                     1.18 79.4 76.9 79.4
+       b2_hybrid_b5_lr0.0003        3                     77.93                     0.46 78.1 77.3 78.4
+       b2_hybrid_b5_lr0.0001        3                     77.75                     0.20 77.8 77.5 78.0
+      b2_ppo_lr0.001_ent0.01        3                     77.11                     0.54 76.4 77.3 77.7
+      b2_hybrid_b10_lr0.0003        3                     76.86                     1.05 75.6 78.1 76.9
+      b2_hybrid_b10_lr0.0001        3                     76.37                     0.71 75.9 75.8 77.4
+      b2_hybrid_b20_lr0.0001        3                     75.81                     1.97 74.5 74.3 78.6
+         b2_ppo_lr0.001_ent0        3                     75.65                     1.61 76.9 76.7 73.4
+     b2_ppo_lr0.0003_ent0_ls        3                     73.41                     1.16 73.9 74.6 71.8
+   b2_hybrid_b10_lr0.0001_ls        3                     73.35                     1.01 73.7 72.0 74.4
+      b2_hybrid_b20_lr0.0003        3                     73.31                     1.75 71.2 75.5 73.2
+    b2_hybrid_b5_lr0.0003_ls        3                     73.31                     0.70 73.4 72.4 74.1
+   b2_hybrid_b10_lr0.0003_ls        3                     73.29                     0.92 72.9 72.5 74.6
+    b2_hybrid_b5_lr0.0001_ls        3                     73.28                     0.31 73.4 72.9 73.6
+    b2_hist5_lr0.001_ent0.01        3                     72.96                     3.90 75.0 67.5 76.4
+  b2_ppo_lr0.0001_ent0.01_ls        3                     72.73                     0.80 73.7 71.7 72.8
+   b2_hybrid_b20_lr0.0001_ls        3                     72.08                     1.80 72.1 69.9 74.3
+      b2_ppo_lr0.001_ent0_ls        3                     71.70                     1.73 71.8 69.5 73.7
+      b2_hist5_lr0.0003_ent0        3                     71.67                     9.08 79.0 77.1 58.9
+       b2_hist5_lr0.001_ent0        3                     71.63                     2.52 73.4 68.1 73.4
+   b2_ppo_lr0.001_ent0.01_ls        3                     71.09                     0.49 70.7 70.8 71.8
+   b2_hybrid_b20_lr0.0003_ls        3                     71.02                     1.44 70.4 73.0 69.7
+  b2_ppo_lr0.0003_ent0.01_ls        3                     70.53                     3.81 74.0 72.4 65.2
+    b2_hist5_lr0.001_ent0_ls        3                     69.58                     1.60 70.0 71.3 67.4
+     b2_ppo_lr0.0001_ent0_ls        3                     68.82                     5.93 73.3 72.7 60.4
+ b2_hist5_lr0.001_ent0.01_ls        3                     67.75                     2.98 67.7 64.1 71.4
+   b2_hist5_lr0.0003_ent0_ls        3                     67.37                    11.27 75.3 75.4 51.4
+   b2_hist5_lr0.0003_ent0.01        3                     66.06                    12.67 77.6 72.1 48.4
+   b2_hist5_lr0.0001_ent0.01        3                     62.48                     7.40 69.8 65.3 52.3
+b2_hist5_lr0.0003_ent0.01_ls        3                     61.25                    12.91 67.9 72.6 43.2
+      b2_hist5_lr0.0001_ent0        3                     61.04                    15.42 71.4 72.5 39.2
+   b2_hist5_lr0.0001_ent0_ls        3                     51.20                     9.68 56.2 59.7 37.7
+b2_hist5_lr0.0001_ent0.01_ls        3                     50.84                     8.68 59.8 39.1 53.6
+36 runs (12 configs x 3 seeds), 4 at a time
+done: sac_seed0 -> 60.8% of oracle in 6.9 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/sac/b2_sac_lr0.0003_gs1/seed0
+done: sac_seed1 -> 69.1% of oracle in 6.6 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/sac/b2_sac_lr0.0003_gs1/seed1
+done: sac_seed2 -> 66.4% of oracle in 6.5 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/sac/b2_sac_lr0.0003_gs1/seed2
+done: sac_seed0 -> 60.8% of oracle in 21.8 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/sac/b2_sac_lr0.0003_gs-1/seed0
+done: sac_seed1 -> 68.4% of oracle in 21.8 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/sac/b2_sac_lr0.0003_gs-1/seed1
+done: sac_seed2 -> 68.1% of oracle in 21.9 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/sac/b2_sac_lr0.0003_gs-1/seed2
+done: sac_seed0 -> 70.0% of oracle in 6.3 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/sac/b2_sac_lr0.0001_gs1/seed0
+done: sac_seed1 -> 67.5% of oracle in 6.4 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/sac/b2_sac_lr0.0001_gs1/seed1
+done: sac_seed0 -> 66.7% of oracle in 21.0 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/sac/b2_sac_lr0.0001_gs-1/seed0
+done: sac_seed2 -> 66.2% of oracle in 6.5 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/sac/b2_sac_lr0.0001_gs1/seed2
+done: sac_seed1 -> 64.7% of oracle in 21.1 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/sac/b2_sac_lr0.0001_gs-1/seed1
+done: sac_seed2 -> 64.1% of oracle in 21.1 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/sac/b2_sac_lr0.0001_gs-1/seed2
+done: sac_seed0 -> -78.4% of oracle in 6.4 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/sac/b2_sac_lr3e-05_gs1/seed0
+done: sac_seed1 -> -78.0% of oracle in 6.5 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/sac/b2_sac_lr3e-05_gs1/seed1
+done: sac_seed2 -> -135.7% of oracle in 6.5 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/sac/b2_sac_lr3e-05_gs1/seed2
+done: sac_seed0 -> 65.0% of oracle in 21.3 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/sac/b2_sac_lr3e-05_gs-1/seed0
+done: sac_seed1 -> 66.4% of oracle in 21.3 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/sac/b2_sac_lr3e-05_gs-1/seed1
+done: sac_seed2 -> 60.0% of oracle in 21.2 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/sac/b2_sac_lr3e-05_gs-1/seed2
+done: sac_seed0 -> 56.9% of oracle in 6.3 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/sac/b2_sac_lr0.0003_gs1_ls/seed0
+done: sac_seed1 -> 65.6% of oracle in 6.3 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/sac/b2_sac_lr0.0003_gs1_ls/seed1
+done: sac_seed2 -> 69.3% of oracle in 6.3 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/sac/b2_sac_lr0.0003_gs1_ls/seed2
+done: sac_seed1 -> 68.3% of oracle in 20.9 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/sac/b2_sac_lr0.0003_gs-1_ls/seed1
+done: sac_seed0 -> 59.8% of oracle in 20.9 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/sac/b2_sac_lr0.0003_gs-1_ls/seed0
+done: sac_seed2 -> 65.1% of oracle in 20.9 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/sac/b2_sac_lr0.0003_gs-1_ls/seed2
+done: sac_seed0 -> 69.1% of oracle in 6.5 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/sac/b2_sac_lr0.0001_gs1_ls/seed0
+done: sac_seed1 -> 72.8% of oracle in 6.4 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/sac/b2_sac_lr0.0001_gs1_ls/seed1
+done: sac_seed2 -> 68.9% of oracle in 6.5 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/sac/b2_sac_lr0.0001_gs1_ls/seed2
+done: sac_seed0 -> 68.2% of oracle in 21.5 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/sac/b2_sac_lr0.0001_gs-1_ls/seed0
+done: sac_seed1 -> 73.0% of oracle in 21.5 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/sac/b2_sac_lr0.0001_gs-1_ls/seed1
+done: sac_seed2 -> 68.0% of oracle in 21.5 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/sac/b2_sac_lr0.0001_gs-1_ls/seed2
+done: sac_seed0 -> -57.1% of oracle in 6.4 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/sac/b2_sac_lr3e-05_gs1_ls/seed0
+done: sac_seed1 -> -70.9% of oracle in 6.5 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/sac/b2_sac_lr3e-05_gs1_ls/seed1
+done: sac_seed2 -> -118.0% of oracle in 6.4 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/sac/b2_sac_lr3e-05_gs1_ls/seed2
+done: sac_seed0 -> 65.0% of oracle in 21.5 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/sac/b2_sac_lr3e-05_gs-1_ls/seed0
+done: sac_seed1 -> 69.1% of oracle in 20.7 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/sac/b2_sac_lr3e-05_gs-1_ls/seed1
+done: sac_seed2 -> 67.8% of oracle in 20.6 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/sac/b2_sac_lr3e-05_gs-1_ls/seed2
+
+ranked by mean % of oracle over the last 50000 steps (saved to results/m5train_b2/tuning/sac_sweep.csv):
+
+                 config  n_seeds  pct_of_oracle_lastk_mean  pct_of_oracle_lastk_std             per_seed
+b2_sac_lr0.0001_gs-1_ls        3                     68.84                     1.69       67.2 71.2 68.1
+    b2_sac_lr0.0001_gs1        3                     68.32                     1.20       70.0 67.2 67.8
+ b2_sac_lr0.0001_gs1_ls        3                     68.17                     1.58       66.5 70.3 67.7
+    b2_sac_lr0.0003_gs1        3                     67.71                     2.84       63.8 70.4 69.0
+ b2_sac_lr3e-05_gs-1_ls        3                     67.48                     1.07       66.0 68.3 68.2
+   b2_sac_lr0.0001_gs-1        3                     65.75                     0.71       66.5 65.9 64.8
+b2_sac_lr0.0003_gs-1_ls        3                     64.92                     3.67       59.7 67.9 67.2
+    b2_sac_lr3e-05_gs-1        3                     64.15                     1.71       64.1 66.3 62.1
+ b2_sac_lr0.0003_gs1_ls        3                     64.14                     5.25       57.0 65.8 69.6
+   b2_sac_lr0.0003_gs-1        3                     62.70                     5.07       55.6 65.5 67.0
+  b2_sac_lr3e-05_gs1_ls        3                   -109.91                    23.28  -87.6 -100.1 -142.0
+     b2_sac_lr3e-05_gs1        3                   -122.04                    24.15 -104.5 -105.4 -156.2
+[backlog  ] ppo_m5        <- b2_ppo_lr0.0001_ent0 at 1,000,000 steps: validation profit ratio 81.02 (seeds 81.48 81.90 79.68)
+[backlog  ] ppo_hist5_m5  <- b2_hist5_lr0.0001_ent0.01 at 1,000,000 steps: validation profit ratio 77.63 (seeds 80.87 78.33 73.69)
+[backlog  ] hybrid_m5     <- b2_hybrid_b5_lr0.0003 at 1,000,000 steps: validation profit ratio 80.07 (seeds 80.14 79.85 80.20)
+[lostsales] ppo_m5        <- b2_ppo_lr0.0001_ent0_ls at 1,000,000 steps: validation profit ratio 75.55 (seeds 75.42 75.50 75.72)
+[lostsales] ppo_hist5_m5  <- b2_hist5_lr0.0003_ent0_ls at 1,000,000 steps: validation profit ratio 73.26 (seeds 77.24 76.90 65.63)
+[lostsales] hybrid_m5     <- b2_hybrid_b10_lr0.0001_ls at 3,000,000 steps: validation profit ratio 76.01 (seeds 76.38 75.00 76.67)
+[backlog  ] sac_m5        <- b2_sac_lr0.0003_gs1 at 150,000 steps: validation profit ratio 66.73 (seeds 58.52 68.40 73.25)
+[lostsales] sac_m5        <- b2_sac_lr0.0001_gs1_ls at 300,000 steps: validation profit ratio 67.39 (seeds 67.17 66.91 68.09)
+wrote results/m5train_b2/selection.csv, configs/b2_final_{ppo,sac}.yaml, configs/b2_models{,_ls}.yaml
+30 runs (6 configs x 5 seeds), 4 at a time
+done: ppo_seed3 -> 79.9% of oracle in 3.0 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/ppo_b2final/seed3
+done: ppo_seed1 -> 81.2% of oracle in 3.0 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/ppo_b2final/seed1
+done: ppo_seed0 -> 80.8% of oracle in 3.0 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/ppo_b2final/seed0
+done: ppo_seed2 -> 79.3% of oracle in 3.0 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/ppo_b2final/seed2
+done: ppo_seed4 -> 80.6% of oracle in 3.0 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/ppo_b2final/seed4
+done: ppo_seed1 -> 76.4% of oracle in 3.1 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/ppo_hist5_b2final/seed1
+done: ppo_seed0 -> 79.3% of oracle in 3.1 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/ppo_hist5_b2final/seed0
+done: ppo_seed2 -> 70.3% of oracle in 3.1 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/ppo_hist5_b2final/seed2
+done: ppo_seed3 -> 50.7% of oracle in 3.0 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/ppo_hist5_b2final/seed3
+done: ppo_seed4 -> 64.2% of oracle in 3.0 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/ppo_hist5_b2final/seed4
+done: ppo_seed1 -> 77.6% of oracle in 4.8 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/hybrid_b2final/seed1
+done: ppo_seed0 -> 78.0% of oracle in 4.8 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/hybrid_b2final/seed0
+done: ppo_seed0 -> 74.9% of oracle in 2.9 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/ppo_b2final_ls/seed0
+done: ppo_seed2 -> 78.5% of oracle in 4.8 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/hybrid_b2final/seed2
+done: ppo_seed3 -> 77.7% of oracle in 4.8 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/hybrid_b2final/seed3
+done: ppo_seed4 -> 78.7% of oracle in 4.9 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/hybrid_b2final/seed4
+done: ppo_seed2 -> 74.0% of oracle in 2.9 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/ppo_b2final_ls/seed2
+done: ppo_seed1 -> 74.5% of oracle in 2.9 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/ppo_b2final_ls/seed1
+done: ppo_seed3 -> 74.3% of oracle in 2.9 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/ppo_b2final_ls/seed3
+done: ppo_seed4 -> 75.3% of oracle in 3.0 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/ppo_b2final_ls/seed4
+done: ppo_seed0 -> 76.4% of oracle in 3.1 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/ppo_hist5_b2final_ls/seed0
+done: ppo_seed1 -> 76.2% of oracle in 3.1 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/ppo_hist5_b2final_ls/seed1
+done: ppo_seed2 -> 63.2% of oracle in 3.1 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/ppo_hist5_b2final_ls/seed2
+done: ppo_seed3 -> 74.6% of oracle in 3.0 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/ppo_hist5_b2final_ls/seed3
+done: ppo_seed4 -> 69.0% of oracle in 3.0 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/ppo_hist5_b2final_ls/seed4
+done: ppo_seed0 -> 73.8% of oracle in 14.3 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/hybrid_b2final_ls/seed0
+done: ppo_seed1 -> 72.0% of oracle in 14.3 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/hybrid_b2final_ls/seed1
+done: ppo_seed2 -> 74.4% of oracle in 14.0 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/hybrid_b2final_ls/seed2
+done: ppo_seed3 -> 73.2% of oracle in 13.7 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/hybrid_b2final_ls/seed3
+done: ppo_seed4 -> 73.4% of oracle in 9.6 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/ppo/hybrid_b2final_ls/seed4
+
+ranked by mean % of oracle over the last 100000 steps (saved to results/m5train_b2/final/ppo_sweep.csv):
+
+              config  n_seeds  pct_of_oracle_lastk_mean  pct_of_oracle_lastk_std                 per_seed
+         ppo_b2final        5                     80.18                     0.73 80.5 81.2 79.3 79.4 80.5
+      hybrid_b2final        5                     78.04                     0.44 78.0 77.5 78.4 77.7 78.7
+      ppo_b2final_ls        5                     74.44                     0.31 74.4 74.4 74.4 74.0 75.0
+   hybrid_b2final_ls        5                     73.31                     0.79 73.7 72.0 74.4 73.1 73.3
+ppo_hist5_b2final_ls        5                     72.36                     4.76 76.5 76.4 64.4 75.1 69.4
+   ppo_hist5_b2final        5                     68.58                     9.93 79.8 77.1 69.1 51.8 65.0
+10 runs (2 configs x 5 seeds), 4 at a time
+done: sac_seed1 -> 70.5% of oracle in 2.8 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/sac/sac_b2final/seed1
+done: sac_seed3 -> 67.1% of oracle in 2.8 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/sac/sac_b2final/seed3
+done: sac_seed2 -> 74.4% of oracle in 2.8 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/sac/sac_b2final/seed2
+done: sac_seed0 -> 60.7% of oracle in 2.8 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/sac/sac_b2final/seed0
+done: sac_seed4 -> 68.5% of oracle in 3.1 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/sac/sac_b2final/seed4
+done: sac_seed2 -> 68.9% of oracle in 6.1 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/sac/sac_b2final_ls/seed2
+done: sac_seed1 -> 72.8% of oracle in 6.1 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/sac/sac_b2final_ls/seed1
+done: sac_seed0 -> 69.1% of oracle in 6.1 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/sac/sac_b2final_ls/seed0
+done: sac_seed3 -> 66.9% of oracle in 4.9 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/sac/sac_b2final_ls/seed3
+done: sac_seed4 -> 68.0% of oracle in 3.4 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/sac/sac_b2final_ls/seed4
+
+ranked by mean % of oracle over the last 50000 steps (saved to results/m5train_b2/final/sac_sweep.csv):
+
+        config  n_seeds  pct_of_oracle_lastk_mean  pct_of_oracle_lastk_std                 per_seed
+sac_b2final_ls        5                     67.61                     1.46 66.5 70.3 67.7 66.1 67.4
+   sac_b2final        5                     67.31                     3.02 62.3 69.5 71.1 66.4 67.3
+scored ppo_m5 (5 runs)
+scored ppo_hist5_m5 (5 runs)
+scored hybrid_m5 (5 runs)
+scored sac_m5 (5 runs)
+scored ppo_m5_B (5 runs)
+scored sac_m5_B (5 runs)
+scored hybrid_m5_B (5 runs)
+scored ppo_hist5_m5_B (5 runs)
+scored ppo (5 runs)
+scored sac (5 runs)
+scored residual5 (5 runs)
+scored ppo_hist5 (5 runs)
+near-empty rule drops windows [34]
+
+[backlog] M5-future, 50 windows. Primary heuristic: sS_m5
+
+        policy  value   lo   hi  profit_ratio_all
+        ppo_m5   79.4 74.2 82.9              81.3
+      sS_blind   78.3 69.0 83.8              82.6
+         sS_m5   78.3 69.0 83.8              82.6
+     capped_m5   78.3 66.8 84.8              83.3
+           ppo   77.5 71.5 82.1              79.0
+     ppo_hist5   77.4 70.9 82.2              79.4
+      ppo_m5_B   77.4 72.1 81.3              78.6
+      sS_plus1   77.1 66.3 83.5              82.4
+     residual5   76.9 66.0 83.3              82.4
+   hybrid_m5_B   76.0 64.5 82.9              81.9
+      sS_plus2   75.8 63.4 83.1              82.0
+     hybrid_m5   75.2 62.3 82.8              81.7
+      sS_plus3   74.5 60.5 82.7              81.5
+ppo_hist5_m5_B   73.8 63.6 81.2              78.8
+           sac   73.4 62.7 80.8              77.0
+      sS_plus5   70.6 53.0 81.0              79.7
+  ppo_hist5_m5   66.6 53.1 77.2              72.2
+        sac_m5   62.9 54.1 69.5              63.5
+     sS_plus10   59.0 32.2 75.3              73.6
+      sac_m5_B   50.8 41.0 58.2              50.3
+
+                  kind              windows  n_windows            a              b   diff     lo     hi  prob_improvement  lo_bonf  hi_bonf verdict
+               primary                  all         49       ppo_m5          sS_m5   1.15  -2.17   6.32              0.44    -2.66     8.33     tie
+               primary                  all         49       sac_m5          sS_m5 -15.42 -20.94 -10.18              0.13   -22.32    -8.83   loses
+               primary                  all         49    hybrid_m5          sS_m5  -3.04  -6.64  -0.62              0.32    -7.87    -0.20   loses
+               primary                  all         49 ppo_hist5_m5          sS_m5 -11.73 -21.88  -3.15              0.19   -25.19    -1.46   loses
+  primary, all windows all incl. near-empty         50       ppo_m5          sS_m5   0.93  -2.29   6.09              0.43    -2.84     8.17     tie
+  primary, all windows all incl. near-empty         50       sac_m5          sS_m5 -14.18 -20.04  -8.37              0.14   -21.65    -6.82   loses
+  primary, all windows all incl. near-empty         50    hybrid_m5          sS_m5  -2.44  -6.14   0.33              0.33    -7.57     0.98     tie
+  primary, all windows all incl. near-empty         50 ppo_hist5_m5          sS_m5 -11.57 -21.69  -2.99              0.19   -24.55    -1.36   loses
+               b2_vs_b                  all         49       ppo_m5       ppo_m5_B   2.07  -0.01   4.56              0.62      NaN      NaN     NaN
+               b2_vs_b                  all         49       sac_m5       sac_m5_B  12.01   3.90  22.18              0.87      NaN      NaN     NaN
+               b2_vs_b                  all         49    hybrid_m5    hybrid_m5_B  -0.78  -3.05   0.36              0.41      NaN      NaN     NaN
+               b2_vs_b                  all         49 ppo_hist5_m5 ppo_hist5_m5_B  -7.21 -18.05   2.39              0.31      NaN      NaN     NaN
+       m5_vs_synthetic                  all         49       ppo_m5            ppo   1.95  -0.37   4.73              0.53      NaN      NaN     NaN
+       m5_vs_synthetic                  all         49       sac_m5            sac -10.57 -17.10  -3.88              0.22      NaN      NaN     NaN
+       m5_vs_synthetic                  all         49    hybrid_m5      residual5  -1.69  -4.18  -0.38              0.31      NaN      NaN     NaN
+       m5_vs_synthetic                  all         49 ppo_hist5_m5      ppo_hist5 -10.87 -22.03  -1.84              0.20      NaN      NaN     NaN
+              retuning                  all         49        sS_m5       sS_blind   0.00   0.00   0.00              0.50      NaN      NaN     NaN
+       other_heuristic                  all         49    capped_m5          sS_m5  -0.02  -2.79   2.00              0.59      NaN      NaN     NaN
+subgroup (exploratory)                level         25       ppo_m5          sS_m5  -2.05  -4.39   0.12              0.32      NaN      NaN     NaN
+subgroup (exploratory)                level         25       sac_m5          sS_m5 -19.95 -25.56 -14.04              0.04      NaN      NaN     NaN
+subgroup (exploratory)                level         25    hybrid_m5          sS_m5  -1.10  -3.18   0.24              0.33      NaN      NaN     NaN
+subgroup (exploratory)                level         25 ppo_hist5_m5          sS_m5 -12.49 -23.15  -4.23              0.14      NaN      NaN     NaN
+subgroup (exploratory)               rising          9       ppo_m5          sS_m5  -1.20  -5.70   3.05              0.42      NaN      NaN     NaN
+subgroup (exploratory)               rising          9       sac_m5          sS_m5 -20.72 -28.90 -11.96              0.09      NaN      NaN     NaN
+subgroup (exploratory)               rising          9    hybrid_m5          sS_m5   2.51   0.37   4.68              0.73      NaN      NaN     NaN
+subgroup (exploratory)               rising          9 ppo_hist5_m5          sS_m5  -4.07 -12.17   2.86              0.44      NaN      NaN     NaN
+subgroup (exploratory)              falling         15       ppo_m5          sS_m5   7.87  -0.26  23.46              0.64      NaN      NaN     NaN
+subgroup (exploratory)              falling         15       sac_m5          sS_m5  -4.68 -12.21   5.01              0.29      NaN      NaN     NaN
+subgroup (exploratory)              falling         15    hybrid_m5          sS_m5  -9.59 -19.84  -3.45              0.05      NaN      NaN     NaN
+subgroup (exploratory)              falling         15 ppo_hist5_m5          sS_m5 -15.05 -27.18  -2.45              0.11      NaN      NaN     NaN
+
+wrote /Users/karthikmattu/inventory-rl-shift/results/m5train_b2/backlog/scores.csv, summary.csv, paired.csv, paired.tex
+scored ppo_m5 (5 runs)
+scored ppo_hist5_m5 (5 runs)
+scored hybrid_m5 (5 runs)
+scored sac_m5 (5 runs)
+scored ppo_m5_B (5 runs)
+scored sac_m5_B (5 runs)
+scored hybrid_m5_B (5 runs)
+scored ppo_hist5_m5_B (5 runs)
+scored ppo (5 runs)
+scored sac (5 runs)
+scored residual5 (5 runs)
+scored ppo_hist5_dr (5 runs)
+near-empty rule drops windows [31, 34]
+
+[lostsales] M5-future, 50 windows. Primary heuristic: capped_m5
+
+        policy  value   lo   hi  profit_ratio_all
+     capped_m5   80.1 77.7 82.3              80.3
+     capped_bs   78.4 75.9 80.8              78.5
+           ppo   78.2 75.1 81.0              79.0
+      sS_blind   77.9 75.7 80.0              78.1
+         sS_m5   77.9 75.8 79.8              77.8
+     residual5   77.8 75.0 80.3              78.2
+      sS_plus1   77.8 75.4 80.0              77.9
+   hybrid_m5_B   77.4 74.5 80.0              78.0
+      sS_plus2   77.3 74.7 79.7              77.4
+      sS_plus3   77.0 74.2 79.6              77.1
+     hybrid_m5   76.7 73.1 79.9              78.0
+           sac   76.6 72.3 80.4              77.5
+        ppo_m5   76.3 74.0 78.5              76.6
+      sS_plus5   75.5 71.4 78.9              76.3
+      ppo_m5_B   74.4 71.8 77.0              75.0
+  ppo_hist5_m5   73.2 67.4 78.0              74.9
+ppo_hist5_m5_B   71.3 65.9 76.0              72.9
+     sS_plus10   68.5 60.4 75.0              71.3
+        sac_m5   67.4 64.3 70.4              66.1
+      sac_m5_B   61.2 55.1 65.9              58.3
+  ppo_hist5_dr   40.9 33.0 48.2              41.7
+
+                  kind              windows  n_windows            a              b   diff     lo     hi  prob_improvement  lo_bonf  hi_bonf verdict
+               primary                  all         48       ppo_m5      capped_m5  -3.80  -5.39  -2.24              0.20    -5.83    -1.83   loses
+               primary                  all         48       sac_m5      capped_m5 -12.72 -15.44  -9.98              0.10   -16.14    -9.29   loses
+               primary                  all         48    hybrid_m5      capped_m5  -3.42  -5.71  -1.40              0.33    -6.44    -0.94   loses
+               primary                  all         48 ppo_hist5_m5      capped_m5  -6.90 -12.14  -2.62              0.23   -13.71    -1.86   loses
+  primary, all windows all incl. near-empty         50       ppo_m5      capped_m5  15.85  -5.01  60.63              0.21    -5.53    82.00     tie
+  primary, all windows all incl. near-empty         50       sac_m5      capped_m5   1.36 -14.06  30.19              0.14   -14.96    42.90     tie
+  primary, all windows all incl. near-empty         50    hybrid_m5      capped_m5  -7.24 -17.85  -1.37              0.34   -22.66    -0.63   loses
+  primary, all windows all incl. near-empty         50 ppo_hist5_m5      capped_m5   0.93 -12.25  27.82              0.25   -17.65    41.71     tie
+               b2_vs_b                  all         48       ppo_m5       ppo_m5_B   1.89   0.36   3.34              0.62      NaN      NaN     NaN
+               b2_vs_b                  all         48       sac_m5       sac_m5_B   6.20   1.97  12.20              0.84      NaN      NaN     NaN
+               b2_vs_b                  all         48    hybrid_m5    hybrid_m5_B  -0.70  -2.01   0.42              0.50      NaN      NaN     NaN
+               b2_vs_b                  all         48 ppo_hist5_m5 ppo_hist5_m5_B   1.89  -4.17   7.71              0.60      NaN      NaN     NaN
+       m5_vs_synthetic                  all         48       ppo_m5            ppo  -1.90  -3.43  -0.36              0.30      NaN      NaN     NaN
+       m5_vs_synthetic                  all         48       sac_m5            sac  -9.22 -12.19  -5.91              0.18      NaN      NaN     NaN
+       m5_vs_synthetic                  all         48    hybrid_m5      residual5  -1.17  -2.86   0.21              0.48      NaN      NaN     NaN
+       m5_vs_synthetic                  all         48 ppo_hist5_m5   ppo_hist5_dr  32.24  24.01  40.05              0.95      NaN      NaN     NaN
+              retuning                  all         48    capped_m5      capped_bs   1.66   1.11   2.21              0.85      NaN      NaN     NaN
+       other_heuristic                  all         48        sS_m5      capped_m5  -2.17  -3.15  -1.02              0.17      NaN      NaN     NaN
+subgroup (exploratory)                level         25       ppo_m5      capped_m5  -3.92  -5.58  -2.39              0.14      NaN      NaN     NaN
+subgroup (exploratory)                level         25       sac_m5      capped_m5 -13.84 -17.41 -10.07              0.06      NaN      NaN     NaN
+subgroup (exploratory)                level         25    hybrid_m5      capped_m5  -2.02  -3.57  -0.66              0.24      NaN      NaN     NaN
+subgroup (exploratory)                level         25 ppo_hist5_m5      capped_m5  -6.32 -11.17  -2.32              0.17      NaN      NaN     NaN
+subgroup (exploratory)               rising          9       ppo_m5      capped_m5  -0.61  -4.85   3.70              0.40      NaN      NaN     NaN
+subgroup (exploratory)               rising          9       sac_m5      capped_m5  -9.32 -17.37  -1.10              0.27      NaN      NaN     NaN
+subgroup (exploratory)               rising          9    hybrid_m5      capped_m5   2.41   0.32   4.66              0.71      NaN      NaN     NaN
+subgroup (exploratory)               rising          9 ppo_hist5_m5      capped_m5   0.73  -2.90   4.43              0.53      NaN      NaN     NaN
+subgroup (exploratory)              falling         14       ppo_m5      capped_m5  -5.65  -8.65  -2.92              0.19      NaN      NaN     NaN
+subgroup (exploratory)              falling         14       sac_m5      capped_m5 -12.90 -17.14  -8.53              0.07      NaN      NaN     NaN
+subgroup (exploratory)              falling         14    hybrid_m5      capped_m5  -9.66 -15.22  -4.69              0.26      NaN      NaN     NaN
+subgroup (exploratory)              falling         14 ppo_hist5_m5      capped_m5 -12.86 -22.14  -5.06              0.14      NaN      NaN     NaN
+
+wrote /Users/karthikmattu/inventory-rl-shift/results/m5train_b2/lostsales/scores.csv, summary.csv, paired.csv, paired.tex

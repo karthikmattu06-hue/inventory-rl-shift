@@ -1,0 +1,10 @@
+\begin{tabular}{lrrrl}
+\toprule
+RL policy (trained on M5 history) & $\Delta$ vs tuned heuristic & 95\% CI & 98.75\% CI & verdict \\
+\midrule
+ppo\_m5 & -3.8 & [-5.4, -2.2] & [-5.8, -1.8] & loses \\
+sac\_m5 & -12.7 & [-15.4, -10.0] & [-16.1, -9.3] & loses \\
+hybrid\_m5 & -3.4 & [-5.7, -1.4] & [-6.4, -0.9] & loses \\
+ppo\_hist5\_m5 & -6.9 & [-12.1, -2.6] & [-13.7, -1.9] & loses \\
+\bottomrule
+\end{tabular}

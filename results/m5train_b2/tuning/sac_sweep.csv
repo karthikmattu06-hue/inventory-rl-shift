@@ -1,0 +1,13 @@
+config,overrides,n_seeds,pct_of_oracle_lastk_mean,pct_of_oracle_lastk_std,per_seed
+b2_sac_lr0.0001_gs-1_ls,"{""train_periods"": 60, ""train_regime"": ""m5train2"", ""backlog"": false, ""eval_every"": 50000, ""sac.learning_rate"": 0.0001, ""sac.gradient_steps"": -1}",3,68.84,1.69,67.2 71.2 68.1
+b2_sac_lr0.0001_gs1,"{""train_periods"": 60, ""train_regime"": ""m5train2"", ""eval_every"": 50000, ""sac.learning_rate"": 0.0001, ""sac.gradient_steps"": 1}",3,68.32,1.2,70.0 67.2 67.8
+b2_sac_lr0.0001_gs1_ls,"{""train_periods"": 60, ""train_regime"": ""m5train2"", ""backlog"": false, ""eval_every"": 50000, ""sac.learning_rate"": 0.0001, ""sac.gradient_steps"": 1}",3,68.17,1.58,66.5 70.3 67.7
+b2_sac_lr0.0003_gs1,"{""train_periods"": 60, ""train_regime"": ""m5train2"", ""eval_every"": 50000, ""sac.learning_rate"": 0.0003, ""sac.gradient_steps"": 1}",3,67.71,2.84,63.8 70.4 69.0
+b2_sac_lr3e-05_gs-1_ls,"{""train_periods"": 60, ""train_regime"": ""m5train2"", ""backlog"": false, ""eval_every"": 50000, ""sac.learning_rate"": 3e-05, ""sac.gradient_steps"": -1}",3,67.48,1.07,66.0 68.3 68.2
+b2_sac_lr0.0001_gs-1,"{""train_periods"": 60, ""train_regime"": ""m5train2"", ""eval_every"": 50000, ""sac.learning_rate"": 0.0001, ""sac.gradient_steps"": -1}",3,65.75,0.71,66.5 65.9 64.8
+b2_sac_lr0.0003_gs-1_ls,"{""train_periods"": 60, ""train_regime"": ""m5train2"", ""backlog"": false, ""eval_every"": 50000, ""sac.learning_rate"": 0.0003, ""sac.gradient_steps"": -1}",3,64.92,3.67,59.7 67.9 67.2
+b2_sac_lr3e-05_gs-1,"{""train_periods"": 60, ""train_regime"": ""m5train2"", ""eval_every"": 50000, ""sac.learning_rate"": 3e-05, ""sac.gradient_steps"": -1}",3,64.15,1.71,64.1 66.3 62.1
+b2_sac_lr0.0003_gs1_ls,"{""train_periods"": 60, ""train_regime"": ""m5train2"", ""backlog"": false, ""eval_every"": 50000, ""sac.learning_rate"": 0.0003, ""sac.gradient_steps"": 1}",3,64.14,5.25,57.0 65.8 69.6
+b2_sac_lr0.0003_gs-1,"{""train_periods"": 60, ""train_regime"": ""m5train2"", ""eval_every"": 50000, ""sac.learning_rate"": 0.0003, ""sac.gradient_steps"": -1}",3,62.7,5.07,55.6 65.5 67.0
+b2_sac_lr3e-05_gs1_ls,"{""train_periods"": 60, ""train_regime"": ""m5train2"", ""backlog"": false, ""eval_every"": 50000, ""sac.learning_rate"": 3e-05, ""sac.gradient_steps"": 1}",3,-109.91,23.28,-87.6 -100.1 -142.0
+b2_sac_lr3e-05_gs1,"{""train_periods"": 60, ""train_regime"": ""m5train2"", ""eval_every"": 50000, ""sac.learning_rate"": 3e-05, ""sac.gradient_steps"": 1}",3,-122.04,24.15,-104.5 -105.4 -156.2
