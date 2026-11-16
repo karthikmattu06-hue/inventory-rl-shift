@@ -14,6 +14,7 @@ set -euo pipefail
 export PYTHONUNBUFFERED=1
 J=${JOBS:-4}
 R=results/ckpt
+mkdir -p $R
 
 python scripts/sweep.py configs/ckpt_ppo.yaml --jobs "$J" --results $R/training
 python scripts/sweep.py configs/ckpt_sac.yaml --jobs "$J" --results $R/training

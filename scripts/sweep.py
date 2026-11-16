@@ -122,7 +122,7 @@ def main() -> None:
 
     df = collect(sweep, out)
     results = Path(args.results)
-    results.mkdir(exist_ok=True)
+    results.mkdir(parents=True, exist_ok=True)
     path = results / f"{sweep['algo']}_sweep.csv"
     df.to_csv(path, index=False)
     print(f"\nranked by mean % of oracle over the last {sweep['last_k_steps']} steps (saved to {path}):\n")
