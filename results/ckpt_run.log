@@ -1,0 +1,722 @@
+45 runs (9 configs x 5 seeds), 4 at a time
+
+ranked by mean % of oracle over the last 100000 steps (saved to results/ckpt/training/ppo_sweep.csv):
+
+                   config  n_seeds  pct_of_oracle_lastk_mean  pct_of_oracle_lastk_std                 per_seed
+            hist5_m5_ckpt        5                     77.22                     2.96 80.0 71.7 78.9 78.8 76.7
+              ppo_m5_ckpt        5                     75.07                     3.01 69.8 75.4 78.3 77.6 74.2
+         hist5_m5_ls_ckpt        5                     73.48                     3.62 77.3 73.9 68.9 69.8 77.5
+ppo_hist5_b2final_ls_ckpt        5                     72.36                     4.76 76.5 76.4 64.4 75.1 69.4
+   ppo_hist5_b2final_ckpt        5                     68.58                     9.93 79.8 77.1 69.1 51.8 65.0
+    ppo_hist5_dr_t60_ckpt        5                     59.48                    10.86 49.7 69.5 47.3 74.7 56.1
+ ppo_hist5_dr_t60_ls_ckpt        5                     51.43                     7.79 37.2 49.4 55.8 55.6 59.1
+          ppo_dr_t60_ckpt        5                     48.18                    22.40 20.0 46.1 66.0 28.8 80.1
+       ppo_dr_t60_ls_ckpt        5                     24.45                    25.26 48.5 48.9 36.7 -2.7 -9.1
+10 runs (2 configs x 5 seeds), 4 at a time
+done: sac_seed1 -> 59.2% of oracle in 18.0 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/sac/sac_m5_ckpt/seed1done: sac_seed0 -> 47.1% of oracle in 18.0 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/sac/sac_m5_ckpt/seed0
+
+done: sac_seed2 -> 48.3% of oracle in 18.1 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/sac/sac_m5_ckpt/seed2
+done: sac_seed3 -> 31.8% of oracle in 18.1 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/sac/sac_m5_ckpt/seed3
+done: sac_seed4 -> 53.3% of oracle in 23.3 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/sac/sac_m5_ckpt/seed4
+done: sac_seed0 -> 48.7% of oracle in 23.3 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/sac/sac_m5_ls_ckpt/seed0
+done: sac_seed1 -> 60.5% of oracle in 23.3 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/sac/sac_m5_ls_ckpt/seed1
+done: sac_seed2 -> 60.9% of oracle in 23.3 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/sac/sac_m5_ls_ckpt/seed2
+done: sac_seed3 -> 59.6% of oracle in 15.1 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/sac/sac_m5_ls_ckpt/seed3
+done: sac_seed4 -> 60.9% of oracle in 15.1 min; saved to /Users/karthikmattu/inventory-rl-shift/runs/sac/sac_m5_ls_ckpt/seed4
+
+ranked by mean % of oracle over the last 100000 steps (saved to results/ckpt/training/sac_sweep.csv):
+
+        config  n_seeds  pct_of_oracle_lastk_mean  pct_of_oracle_lastk_std                 per_seed
+sac_m5_ls_ckpt        5                     57.11                     5.55 46.2 60.7 61.3 59.1 58.2
+   sac_m5_ckpt        5                     50.00                     6.06 45.0 60.4 47.6 44.0 53.0
+10 RL runs + 13 classical policies x 9 regimes x 10 seeds; episode length 60 (long_horizon: 100)
+  ppo_dr_best seed0: done (15s)
+  ppo_dr_best seed1: done (16s)
+  ppo_dr_best seed2: done (17s)
+  ppo_dr_best seed3: done (18s)
+  ppo_dr_best seed4: done (19s)
+  ppo_hist5_dr_best seed0: done (20s)
+  ppo_hist5_dr_best seed1: done (21s)
+  ppo_hist5_dr_best seed2: done (22s)
+  ppo_hist5_dr_best seed3: done (23s)
+  ppo_hist5_dr_best seed4: done (24s)
+
+2890 episodes in 25s -> results/ckpt/synthetic_backlog/stage2_scores.csv
+
+mean % of oracle (quick look; confidence intervals come from scripts/report_stage2.py):
+regime               stationary  trend  seasonal  shock  heavy_tailed  long_horizon  decline  drop    m5
+policy                                                                                                  
+base_stock_blind           50.5  -15.5      53.4    4.2          76.4          13.9     94.1  83.6  69.2
+base_stock_informed        57.3   -2.4      56.5    9.3          50.3          21.2     95.5  85.7   NaN
+order20                    79.6  -42.0      72.9  -10.9          74.2          82.4     26.4  23.6  48.9
+ppo_dr_best                82.6   60.2      75.4   74.1          78.7          85.4     83.8  75.0  76.3
+ppo_hist5_dr_best          86.3   62.4      77.9   80.6          81.9          88.1     77.9  66.7  77.7
+sS_blind                   90.1   30.2      82.0   54.2          86.0          92.7     88.9  87.6  81.8
+sS_informed                89.1   43.6      86.2   70.0          87.7          91.6     91.0  88.3   NaN
+sS_plus1                   90.0   32.4      82.6   56.4          85.4          92.4     88.0  86.9  81.9
+sS_plus10                  86.8   48.6      82.1   72.7          81.7          89.6     73.8  69.6  74.7
+sS_plus2                   89.8   33.9      83.3   58.0          85.4          92.3     87.1  86.3  81.5
+sS_plus20                  75.9   63.1      69.3   86.5          68.0          78.3     21.4  17.9  52.0
+sS_plus3                   89.5   36.1      83.4   60.4          85.3          92.2     86.1  85.3  80.9
+sS_plus30                  36.5   74.4      38.5   85.1          37.6          17.8    -38.9 -41.8  13.5
+sS_plus4                   89.3   37.8      83.8   61.7          84.8          91.8     84.8  84.6  80.3
+sS_plus5                   88.7   39.9      84.2   64.1          84.5          91.4     84.1  83.8  79.7
+10 RL runs + 14 classical policies x 9 regimes x 10 seeds; episode length 60 (long_horizon: 100)
+  ppo_dr_best seed0: done (15s)
+  ppo_dr_best seed1: done (16s)
+  ppo_dr_best seed2: done (17s)
+  ppo_dr_best seed3: done (18s)
+  ppo_dr_best seed4: done (19s)
+  ppo_hist5_dr_best seed0: done (20s)
+  ppo_hist5_dr_best seed1: done (21s)
+  ppo_hist5_dr_best seed2: done (22s)
+  ppo_hist5_dr_best seed3: done (23s)
+  ppo_hist5_dr_best seed4: done (24s)
+
+3020 episodes in 25s -> results/ckpt/synthetic_lostsales/stage2_scores.csv
+
+mean % of oracle (quick look; confidence intervals come from scripts/report_stage2.py):
+regime               stationary  trend  seasonal  shock  heavy_tailed  long_horizon  decline  drop    m5
+policy                                                                                                  
+base_stock_blind           75.5   48.8      68.2   60.3          77.6          73.9     90.5  84.0  72.3
+base_stock_informed        78.7   53.2      76.1   62.4          76.5          76.2     93.6  88.4   NaN
+capped_bs                  89.7   68.6      74.5   77.8          81.4          92.1     89.1  88.4  78.2
+order20                    79.4   33.4      71.9   48.5          75.5          82.3     26.4  23.5  55.1
+ppo_dr_best                84.2   58.4      74.9   68.5          79.2          86.1     87.8  81.1  75.2
+ppo_hist5_dr_best          83.5   71.1      73.0   74.7          76.3          86.2     83.3  74.3  73.0
+sS_blind                   88.1   66.2      74.5   77.7          81.9          90.2     88.4  86.1  76.3
+sS_informed                89.1   70.7      81.5   83.4          84.9          91.4     91.0  88.0   NaN
+sS_plus1                   88.1   66.8      74.8   78.0          82.1          90.2     87.8  85.6  76.5
+sS_plus10                  86.7   73.0      77.6   81.1          79.9          89.5     73.8  69.6  72.9
+sS_plus2                   88.2   67.4      75.1   78.6          82.0          90.2     86.8  85.5  76.5
+sS_plus20                  75.9   78.3      66.1   83.6          67.5          78.3     21.4  17.9  51.4
+sS_plus3                   88.1   68.3      75.3   79.1          82.3          90.5     85.9  84.6  76.5
+sS_plus30                  36.5   81.5      33.3   85.2          36.3          17.7    -38.9 -41.8  12.8
+sS_plus4                   88.2   68.8      76.4   79.1          81.9          90.6     84.7  83.9  76.4
+sS_plus5                   88.2   69.7      76.3   79.4          81.9          90.6     84.0  83.3  76.3
+scored ppo_m5 (5 runs)
+scored sac_m5 (5 runs)
+scored residual5_m5 (5 runs)
+scored ppo_hist5_m5 (5 runs)
+scored ppo (5 runs)
+scored sac (5 runs)
+scored residual5 (5 runs)
+scored ppo_hist5 (5 runs)
+
+[backlog] M5-future, 50 windows. Primary heuristic: capped_m5
+
+      policy  value   lo   hi  profit_ratio_all
+    sS_blind   78.9 69.6 84.6              82.6
+       sS_m5   78.9 69.6 84.6              82.6
+ppo_hist5_m5   78.8 71.3 83.3              81.6
+      ppo_m5   78.6 73.4 82.4              79.5
+   capped_m5   78.5 66.6 85.4              83.1
+   ppo_hist5   78.3 71.9 83.4              79.4
+         ppo   78.2 72.3 83.0              79.0
+    sS_plus1   78.2 67.0 85.1              82.4
+   residual5   77.7 66.9 84.2              82.4
+    sS_plus2   77.3 64.3 85.5              82.0
+residual5_m5   77.0 65.6 84.1              81.9
+    sS_plus3   76.4 61.6 86.0              81.5
+         sac   75.4 64.8 83.8              77.0
+    sS_plus5   73.4 54.9 86.0              79.7
+   sS_plus10   63.9 36.2 84.3              73.6
+      sac_m5   61.9 48.6 72.8              61.9
+
+                  kind windows  n_windows            a         b   diff     lo     hi  prob_improvement  lo_bonf  hi_bonf verdict
+               primary     all         50       ppo_m5 capped_m5   0.09  -4.64   7.88              0.30    -5.40    11.08     tie
+               primary     all         50       sac_m5 capped_m5 -16.57 -23.49  -8.12              0.09   -25.12    -4.96   loses
+               primary     all         50 residual5_m5 capped_m5  -1.48  -4.12   1.29              0.44    -4.68     2.24     tie
+               primary     all         50 ppo_hist5_m5 capped_m5   0.23  -3.42   6.54              0.37    -4.05     9.22     tie
+       m5_vs_synthetic     all         50       ppo_m5       ppo   0.39  -1.87   3.04              0.44      NaN      NaN     NaN
+       m5_vs_synthetic     all         50       sac_m5       sac -13.43 -21.43  -5.51              0.20      NaN      NaN     NaN
+       m5_vs_synthetic     all         50 residual5_m5 residual5  -0.67  -1.99   0.51              0.37      NaN      NaN     NaN
+       m5_vs_synthetic     all         50 ppo_hist5_m5 ppo_hist5   0.41  -2.72   3.32              0.45      NaN      NaN     NaN
+       other_heuristic     all         50        sS_m5 capped_m5   0.42  -2.06   3.84              0.46      NaN      NaN     NaN
+subgroup (exploratory)   level         25       ppo_m5 capped_m5  -2.90  -5.45  -0.46              0.33      NaN      NaN     NaN
+subgroup (exploratory)   level         25       sac_m5 capped_m5 -20.13 -26.39 -12.71              0.05      NaN      NaN     NaN
+subgroup (exploratory)   level         25 residual5_m5 capped_m5  -0.63  -2.42   1.00              0.45      NaN      NaN     NaN
+subgroup (exploratory)   level         25 ppo_hist5_m5 capped_m5  -1.26  -2.86   0.29              0.39      NaN      NaN     NaN
+subgroup (exploratory)  rising          9       ppo_m5 capped_m5  -5.60 -11.09  -0.90              0.18      NaN      NaN     NaN
+subgroup (exploratory)  rising          9       sac_m5 capped_m5 -23.98 -33.56 -14.42              0.07      NaN      NaN     NaN
+subgroup (exploratory)  rising          9 residual5_m5 capped_m5   1.35  -1.31   4.33              0.67      NaN      NaN     NaN
+subgroup (exploratory)  rising          9 ppo_hist5_m5 capped_m5  -0.94  -4.81   2.61              0.49      NaN      NaN     NaN
+subgroup (exploratory) falling         16       ppo_m5 capped_m5   7.94  -4.13  30.48              0.32      NaN      NaN     NaN
+subgroup (exploratory) falling         16       sac_m5 capped_m5  -6.84 -21.37  12.21              0.18      NaN      NaN     NaN
+subgroup (exploratory) falling         16 residual5_m5 capped_m5  -4.40 -11.26   3.59              0.31      NaN      NaN     NaN
+subgroup (exploratory) falling         16 ppo_hist5_m5 capped_m5   3.22  -6.96  21.84              0.28      NaN      NaN     NaN
+
+wrote results/ckpt/m5train/backlog/scores.csv, summary.csv, paired.csv, paired.tex
+scored ppo_m5 (5 runs)
+scored sac_m5 (5 runs)
+scored residual5_m5 (5 runs)
+scored ppo_hist5_m5 (5 runs)
+scored ppo (5 runs)
+scored sac (5 runs)
+scored residual5 (5 runs)
+scored ppo_hist5_dr (5 runs)
+
+[lostsales] M5-future, 50 windows. Primary heuristic: capped_m5
+
+      policy  value     lo   hi  profit_ratio_all
+         ppo   57.7   10.6 82.5              79.0
+      ppo_m5   51.9   -2.4 77.0              75.0
+ppo_hist5_m5   50.3  -11.0 80.3              77.3
+         sac   46.7  -28.4 82.6              77.5
+   capped_bs   43.3  -29.7 80.9              78.5
+       sS_m5   41.0  -35.4 80.2              77.8
+   capped_m5   39.8  -43.5 82.5              80.3
+    sS_blind   36.6  -48.8 80.4              78.1
+    sS_plus1   30.3  -68.6 81.2              77.9
+   residual5   29.6  -87.0 81.8              78.2
+residual5_m5   25.8  -89.2 81.4              78.0
+    sS_plus2   23.7  -88.7 81.7              77.4
+    sS_plus3   17.2 -108.6 82.4              77.1
+ppo_hist5_dr   13.1 -121.6 77.6              73.2
+    sS_plus5    3.4 -149.6 83.2              76.3
+      sac_m5   -2.6 -187.8 77.1              60.1
+   sS_plus10  -34.1 -255.3 82.5              71.3
+
+                  kind windows  n_windows            a            b   diff      lo     hi  prob_improvement  lo_bonf  hi_bonf verdict
+               primary     all         50       ppo_m5    capped_m5  12.08   -6.97  54.29              0.18    -7.56    73.95     tie
+               primary     all         50       sac_m5    capped_m5 -42.42 -142.68  -1.37              0.10  -196.73     7.21   loses
+               primary     all         50 residual5_m5    capped_m5 -13.95  -44.72  -0.52              0.30   -57.39     0.35   loses
+               primary     all         50 ppo_hist5_m5    capped_m5  10.54   -4.61  42.96              0.24    -5.39    57.97     tie
+       m5_vs_synthetic     all         50       ppo_m5          ppo  -5.82  -14.99   0.16              0.21      NaN      NaN     NaN
+       m5_vs_synthetic     all         50       sac_m5          sac -49.36 -166.01  -3.54              0.12      NaN      NaN     NaN
+       m5_vs_synthetic     all         50 residual5_m5    residual5  -3.77  -25.12   9.96              0.44      NaN      NaN     NaN
+       m5_vs_synthetic     all         50 ppo_hist5_m5 ppo_hist5_dr  37.22    1.14 116.70              0.69      NaN      NaN     NaN
+              retuning     all         50    capped_m5    capped_bs  -3.53  -14.21   2.05              0.84      NaN      NaN     NaN
+       other_heuristic     all         50        sS_m5    capped_m5   1.22   -2.85   8.44              0.20      NaN      NaN     NaN
+subgroup (exploratory)   level         25       ppo_m5    capped_m5  -5.60   -7.84  -3.65              0.12      NaN      NaN     NaN
+subgroup (exploratory)   level         25       sac_m5    capped_m5 -19.83  -26.45 -12.60              0.03      NaN      NaN     NaN
+subgroup (exploratory)   level         25 residual5_m5    capped_m5  -1.73   -2.63  -0.90              0.25      NaN      NaN     NaN
+subgroup (exploratory)   level         25 ppo_hist5_m5    capped_m5  -3.25   -4.72  -1.86              0.16      NaN      NaN     NaN
+subgroup (exploratory)  rising          9       ppo_m5    capped_m5  -1.95   -6.99   2.21              0.40      NaN      NaN     NaN
+subgroup (exploratory)  rising          9       sac_m5    capped_m5 -16.42  -27.88  -7.78              0.16      NaN      NaN     NaN
+subgroup (exploratory)  rising          9 residual5_m5    capped_m5   1.05   -1.12   3.42              0.56      NaN      NaN     NaN
+subgroup (exploratory)  rising          9 ppo_hist5_m5    capped_m5   0.69   -2.66   4.34              0.49      NaN      NaN     NaN
+subgroup (exploratory) falling         16       ppo_m5    capped_m5  47.61  -11.40 181.75              0.14      NaN      NaN     NaN
+subgroup (exploratory) falling         16       sac_m5    capped_m5 -92.34 -398.62  40.05              0.16      NaN      NaN     NaN
+subgroup (exploratory) falling         16 residual5_m5    capped_m5 -41.50 -133.74   0.24              0.24      NaN      NaN     NaN
+subgroup (exploratory) falling         16 ppo_hist5_m5    capped_m5  37.63   -8.06 139.80              0.22      NaN      NaN     NaN
+
+wrote results/ckpt/m5train/lostsales/scores.csv, summary.csv, paired.csv, paired.tex
+scored ppo_m5 (5 runs)
+scored ppo_hist5_m5 (5 runs)
+scored hybrid_m5 (5 runs)
+scored sac_m5 (5 runs)
+scored ppo_m5_B (5 runs)
+scored sac_m5_B (5 runs)
+scored hybrid_m5_B (5 runs)
+scored ppo_hist5_m5_B (5 runs)
+scored ppo (5 runs)
+scored sac (5 runs)
+scored residual5 (5 runs)
+scored ppo_hist5 (5 runs)
+near-empty rule drops windows [34]
+
+[backlog] M5-future, 50 windows. Primary heuristic: sS_m5
+
+        policy  value   lo   hi  profit_ratio_all
+        ppo_m5   79.4 74.2 82.9              81.3
+  ppo_hist5_m5   78.6 72.8 82.6              81.3
+ppo_hist5_m5_B   78.3 70.6 82.8              81.6
+      sS_blind   78.3 69.0 83.8              82.6
+         sS_m5   78.3 69.0 83.8              82.6
+     capped_m5   78.3 66.8 84.8              83.3
+      ppo_m5_B   78.1 72.7 81.8              79.5
+           ppo   77.5 71.5 82.1              79.0
+     ppo_hist5   77.4 70.9 82.2              79.4
+      sS_plus1   77.1 66.3 83.5              82.4
+     residual5   76.9 66.0 83.3              82.4
+   hybrid_m5_B   76.0 64.5 82.9              81.9
+      sS_plus2   75.8 63.4 83.1              82.0
+     hybrid_m5   75.2 62.3 82.8              81.7
+      sS_plus3   74.5 60.5 82.7              81.5
+           sac   73.4 62.7 80.8              77.0
+      sS_plus5   70.6 53.0 81.0              79.7
+        sac_m5   62.9 54.1 69.5              63.5
+      sac_m5_B   59.5 46.4 68.9              61.9
+     sS_plus10   59.0 32.2 75.3              73.6
+
+                  kind              windows  n_windows            a              b   diff     lo     hi  prob_improvement  lo_bonf  hi_bonf verdict
+               primary                  all         49       ppo_m5          sS_m5   1.15  -2.17   6.32              0.44    -2.66     8.33     tie
+               primary                  all         49       sac_m5          sS_m5 -15.42 -20.94 -10.18              0.13   -22.32    -8.83   loses
+               primary                  all         49    hybrid_m5          sS_m5  -3.04  -6.64  -0.62              0.32    -7.87    -0.20   loses
+               primary                  all         49 ppo_hist5_m5          sS_m5   0.34  -2.71   4.90              0.35    -3.43     6.53     tie
+  primary, all windows all incl. near-empty         50       ppo_m5          sS_m5   0.93  -2.29   6.09              0.43    -2.84     8.17     tie
+  primary, all windows all incl. near-empty         50       sac_m5          sS_m5 -14.18 -20.04  -8.37              0.14   -21.65    -6.82   loses
+  primary, all windows all incl. near-empty         50    hybrid_m5          sS_m5  -2.44  -6.14   0.33              0.33    -7.57     0.98     tie
+  primary, all windows all incl. near-empty         50 ppo_hist5_m5          sS_m5   0.25  -2.85   4.72              0.35    -3.55     6.41     tie
+               b2_vs_b                  all         49       ppo_m5       ppo_m5_B   1.33  -0.28   3.19              0.57      NaN      NaN     NaN
+               b2_vs_b                  all         49       sac_m5       sac_m5_B   3.36  -4.53  11.70              0.59      NaN      NaN     NaN
+               b2_vs_b                  all         49    hybrid_m5    hybrid_m5_B  -0.78  -3.05   0.36              0.41      NaN      NaN     NaN
+               b2_vs_b                  all         49 ppo_hist5_m5 ppo_hist5_m5_B   0.33  -1.69   3.18              0.50      NaN      NaN     NaN
+       m5_vs_synthetic                  all         49       ppo_m5            ppo   1.95  -0.37   4.73              0.53      NaN      NaN     NaN
+       m5_vs_synthetic                  all         49       sac_m5            sac -10.57 -17.10  -3.88              0.22      NaN      NaN     NaN
+       m5_vs_synthetic                  all         49    hybrid_m5      residual5  -1.69  -4.18  -0.38              0.31      NaN      NaN     NaN
+       m5_vs_synthetic                  all         49 ppo_hist5_m5      ppo_hist5   1.20  -0.90   3.66              0.43      NaN      NaN     NaN
+              retuning                  all         49        sS_m5       sS_blind   0.00   0.00   0.00              0.50      NaN      NaN     NaN
+       other_heuristic                  all         49    capped_m5          sS_m5  -0.02  -2.79   2.00              0.59      NaN      NaN     NaN
+subgroup (exploratory)                level         25       ppo_m5          sS_m5  -2.05  -4.39   0.12              0.32      NaN      NaN     NaN
+subgroup (exploratory)                level         25       sac_m5          sS_m5 -19.95 -25.56 -14.04              0.04      NaN      NaN     NaN
+subgroup (exploratory)                level         25    hybrid_m5          sS_m5  -1.10  -3.18   0.24              0.33      NaN      NaN     NaN
+subgroup (exploratory)                level         25 ppo_hist5_m5          sS_m5  -2.24  -4.79  -0.28              0.29      NaN      NaN     NaN
+subgroup (exploratory)               rising          9       ppo_m5          sS_m5  -1.20  -5.70   3.05              0.42      NaN      NaN     NaN
+subgroup (exploratory)               rising          9       sac_m5          sS_m5 -20.72 -28.90 -11.96              0.09      NaN      NaN     NaN
+subgroup (exploratory)               rising          9    hybrid_m5          sS_m5   2.51   0.37   4.68              0.73      NaN      NaN     NaN
+subgroup (exploratory)               rising          9 ppo_hist5_m5          sS_m5  -0.33  -4.82   4.03              0.44      NaN      NaN     NaN
+subgroup (exploratory)              falling         15       ppo_m5          sS_m5   7.87  -0.26  23.46              0.64      NaN      NaN     NaN
+subgroup (exploratory)              falling         15       sac_m5          sS_m5  -4.68 -12.21   5.01              0.29      NaN      NaN     NaN
+subgroup (exploratory)              falling         15    hybrid_m5          sS_m5  -9.59 -19.84  -3.45              0.05      NaN      NaN     NaN
+subgroup (exploratory)              falling         15 ppo_hist5_m5          sS_m5   5.05  -2.74  19.09              0.40      NaN      NaN     NaN
+
+wrote results/ckpt/m5train_b2/backlog/scores.csv, summary.csv, paired.csv, paired.tex
+scored ppo_m5 (5 runs)
+scored ppo_hist5_m5 (5 runs)
+scored hybrid_m5 (5 runs)
+scored sac_m5 (5 runs)
+scored ppo_m5_B (5 runs)
+scored sac_m5_B (5 runs)
+scored hybrid_m5_B (5 runs)
+scored ppo_hist5_m5_B (5 runs)
+scored ppo (5 runs)
+scored sac (5 runs)
+scored residual5 (5 runs)
+scored ppo_hist5_dr (5 runs)
+near-empty rule drops windows [31, 34]
+
+[lostsales] M5-future, 50 windows. Primary heuristic: capped_m5
+
+        policy  value   lo   hi  profit_ratio_all
+     capped_m5   80.1 77.7 82.3              80.3
+     capped_bs   78.4 75.9 80.8              78.5
+           ppo   78.2 75.1 81.0              79.0
+      sS_blind   77.9 75.7 80.0              78.1
+         sS_m5   77.9 75.8 79.8              77.8
+  ppo_hist5_m5   77.9 75.3 80.2              78.4
+     residual5   77.8 75.0 80.3              78.2
+      sS_plus1   77.8 75.4 80.0              77.9
+   hybrid_m5_B   77.4 74.5 80.0              78.0
+      sS_plus2   77.3 74.7 79.7              77.4
+      sS_plus3   77.0 74.2 79.6              77.1
+     hybrid_m5   76.7 73.1 79.9              78.0
+ppo_hist5_m5_B   76.7 73.9 79.4              77.3
+           sac   76.6 72.3 80.4              77.5
+        ppo_m5   76.3 74.0 78.5              76.6
+      sS_plus5   75.5 71.4 78.9              76.3
+      ppo_m5_B   74.4 71.8 77.0              75.0
+  ppo_hist5_dr   72.7 69.8 75.3              73.2
+     sS_plus10   68.5 60.4 75.0              71.3
+        sac_m5   67.4 64.3 70.4              66.1
+      sac_m5_B   61.0 55.4 66.4              60.1
+
+                  kind              windows  n_windows            a              b   diff     lo     hi  prob_improvement  lo_bonf  hi_bonf verdict
+               primary                  all         48       ppo_m5      capped_m5  -3.80  -5.39  -2.24              0.20    -5.83    -1.83   loses
+               primary                  all         48       sac_m5      capped_m5 -12.72 -15.44  -9.98              0.10   -16.14    -9.29   loses
+               primary                  all         48    hybrid_m5      capped_m5  -3.42  -5.71  -1.40              0.33    -6.44    -0.94   loses
+               primary                  all         48 ppo_hist5_m5      capped_m5  -2.21  -3.58  -0.90              0.31    -4.00    -0.56   loses
+  primary, all windows all incl. near-empty         50       ppo_m5      capped_m5  15.85  -5.01  60.63              0.21    -5.53    82.00     tie
+  primary, all windows all incl. near-empty         50       sac_m5      capped_m5   1.36 -14.06  30.19              0.14   -14.96    42.90     tie
+  primary, all windows all incl. near-empty         50    hybrid_m5      capped_m5  -7.24 -17.85  -1.37              0.34   -22.66    -0.63   loses
+  primary, all windows all incl. near-empty         50 ppo_hist5_m5      capped_m5  13.03  -2.88  47.19              0.34    -3.39    63.24     tie
+               b2_vs_b                  all         48       ppo_m5       ppo_m5_B   1.89   0.36   3.34              0.62      NaN      NaN     NaN
+               b2_vs_b                  all         48       sac_m5       sac_m5_B   6.40   1.83  11.11              0.67      NaN      NaN     NaN
+               b2_vs_b                  all         48    hybrid_m5    hybrid_m5_B  -0.70  -2.01   0.42              0.50      NaN      NaN     NaN
+               b2_vs_b                  all         48 ppo_hist5_m5 ppo_hist5_m5_B   1.21  -0.24   2.88              0.61      NaN      NaN     NaN
+       m5_vs_synthetic                  all         48       ppo_m5            ppo  -1.90  -3.43  -0.36              0.30      NaN      NaN     NaN
+       m5_vs_synthetic                  all         48       sac_m5            sac  -9.22 -12.19  -5.91              0.18      NaN      NaN     NaN
+       m5_vs_synthetic                  all         48    hybrid_m5      residual5  -1.17  -2.86   0.21              0.48      NaN      NaN     NaN
+       m5_vs_synthetic                  all         48 ppo_hist5_m5   ppo_hist5_dr   5.15   3.34   7.05              0.76      NaN      NaN     NaN
+              retuning                  all         48    capped_m5      capped_bs   1.66   1.11   2.21              0.85      NaN      NaN     NaN
+       other_heuristic                  all         48        sS_m5      capped_m5  -2.17  -3.15  -1.02              0.17      NaN      NaN     NaN
+subgroup (exploratory)                level         25       ppo_m5      capped_m5  -3.92  -5.58  -2.39              0.14      NaN      NaN     NaN
+subgroup (exploratory)                level         25       sac_m5      capped_m5 -13.84 -17.41 -10.07              0.06      NaN      NaN     NaN
+subgroup (exploratory)                level         25    hybrid_m5      capped_m5  -2.02  -3.57  -0.66              0.24      NaN      NaN     NaN
+subgroup (exploratory)                level         25 ppo_hist5_m5      capped_m5  -1.98  -3.07  -0.91              0.29      NaN      NaN     NaN
+subgroup (exploratory)               rising          9       ppo_m5      capped_m5  -0.61  -4.85   3.70              0.40      NaN      NaN     NaN
+subgroup (exploratory)               rising          9       sac_m5      capped_m5  -9.32 -17.37  -1.10              0.27      NaN      NaN     NaN
+subgroup (exploratory)               rising          9    hybrid_m5      capped_m5   2.41   0.32   4.66              0.71      NaN      NaN     NaN
+subgroup (exploratory)               rising          9 ppo_hist5_m5      capped_m5   1.23  -1.99   4.59              0.56      NaN      NaN     NaN
+subgroup (exploratory)              falling         14       ppo_m5      capped_m5  -5.65  -8.65  -2.92              0.19      NaN      NaN     NaN
+subgroup (exploratory)              falling         14       sac_m5      capped_m5 -12.90 -17.14  -8.53              0.07      NaN      NaN     NaN
+subgroup (exploratory)              falling         14    hybrid_m5      capped_m5  -9.66 -15.22  -4.69              0.26      NaN      NaN     NaN
+subgroup (exploratory)              falling         14 ppo_hist5_m5      capped_m5  -4.83  -8.01  -2.25              0.20      NaN      NaN     NaN
+
+wrote results/ckpt/m5train_b2/lostsales/scores.csv, summary.csv, paired.csv, paired.tex
+scored ppo_m5 (5 runs)
+scored sac_m5 (5 runs)
+scored residual5_m5 (5 runs)
+scored ppo_hist5_m5 (5 runs)
+scored ppo (5 runs)
+scored sac (5 runs)
+scored residual5 (5 runs)
+scored ppo_hist5 (5 runs)
+
+[backlog] M5-future, 200 windows. Primary heuristic: capped_m5
+
+      policy  value   lo    hi  profit_ratio_all
+   capped_m5   79.9 74.6  84.7              81.0
+ppo_hist5_m5   78.8 73.6  83.7              78.9
+    sS_plus3   78.5 68.5  88.8              78.2
+    sS_plus2   78.5 70.1  86.8              78.7
+      ppo_m5   78.4 74.5  82.5              76.7
+    sS_plus1   78.3 71.6  84.7              79.2
+    sS_plus5   78.3 65.0  92.8              76.7
+    sS_blind   78.2 72.8  83.1              79.4
+       sS_m5   78.2 72.8  83.1              79.4
+residual5_m5   77.8 70.5  85.3              78.7
+   ppo_hist5   77.6 72.0  83.5              72.8
+   residual5   77.5 71.1  83.5              78.9
+         sac   77.1 66.9  88.2              69.2
+         ppo   76.8 71.6  82.2              71.5
+   sS_plus10   76.1 54.3 100.9              71.4
+      sac_m5   65.3 53.2  78.8              59.5
+
+                  kind windows  n_windows            a         b   diff     lo     hi  prob_improvement  lo_bonf  hi_bonf verdict
+               primary     all        200       ppo_m5 capped_m5  -1.57  -4.52   1.52              0.35    -5.43     2.66     tie
+               primary     all        200       sac_m5 capped_m5 -14.62 -23.82  -4.13              0.11   -26.20    -0.53   loses
+               primary     all        200 residual5_m5 capped_m5  -2.13  -5.27   1.58              0.40    -6.13     2.73     tie
+               primary     all        200 ppo_hist5_m5 capped_m5  -1.19  -3.61   1.26              0.38    -4.27     2.15     tie
+       m5_vs_synthetic     all        200       ppo_m5       ppo   1.60  -1.17   4.73              0.40      NaN      NaN     NaN
+       m5_vs_synthetic     all        200       sac_m5       sac -11.81 -20.73  -2.20              0.19      NaN      NaN     NaN
+       m5_vs_synthetic     all        200 residual5_m5 residual5   0.33  -1.23   2.57              0.40      NaN      NaN     NaN
+       m5_vs_synthetic     all        200 ppo_hist5_m5 ppo_hist5   1.14  -1.58   4.08              0.41      NaN      NaN     NaN
+       other_heuristic     all        200        sS_m5 capped_m5  -1.77  -3.34  -0.30              0.42      NaN      NaN     NaN
+subgroup (exploratory)   level         83       ppo_m5 capped_m5  -3.60  -7.44  -0.84              0.31      NaN      NaN     NaN
+subgroup (exploratory)   level         83       sac_m5 capped_m5 -19.49 -26.82 -11.86              0.07      NaN      NaN     NaN
+subgroup (exploratory)   level         83 residual5_m5 capped_m5  -0.92  -2.76   0.50              0.44      NaN      NaN     NaN
+subgroup (exploratory)   level         83 ppo_hist5_m5 capped_m5  -1.78  -4.38  -0.01              0.38      NaN      NaN     NaN
+subgroup (exploratory)  rising         37       ppo_m5 capped_m5  -6.09 -14.01  -0.40              0.36      NaN      NaN     NaN
+subgroup (exploratory)  rising         37       sac_m5 capped_m5 -10.60 -26.60  18.70              0.08      NaN      NaN     NaN
+subgroup (exploratory)  rising         37 residual5_m5 capped_m5   2.27  -0.79   6.85              0.69      NaN      NaN     NaN
+subgroup (exploratory)  rising         37 ppo_hist5_m5 capped_m5  -1.61  -6.60   1.47              0.52      NaN      NaN     NaN
+subgroup (exploratory) falling         80       ppo_m5 capped_m5   2.62  -2.04   9.39              0.38      NaN      NaN     NaN
+subgroup (exploratory) falling         80       sac_m5 capped_m5 -11.43 -27.49   4.06              0.18      NaN      NaN     NaN
+subgroup (exploratory) falling         80 residual5_m5 capped_m5  -5.42 -12.53   3.27              0.23      NaN      NaN     NaN
+subgroup (exploratory) falling         80 ppo_hist5_m5 capped_m5  -0.38  -5.21   5.05              0.32      NaN      NaN     NaN
+
+wrote results/ckpt/m5train/backlog_future2/scores.csv, summary.csv, paired.csv, paired.tex
+scored ppo_m5 (5 runs)
+scored sac_m5 (5 runs)
+scored residual5_m5 (5 runs)
+scored ppo_hist5_m5 (5 runs)
+scored ppo (5 runs)
+scored sac (5 runs)
+scored residual5 (5 runs)
+scored ppo_hist5_dr (5 runs)
+
+[lostsales] M5-future, 200 windows. Primary heuristic: capped_m5
+
+      policy  value   lo   hi  profit_ratio_all
+         ppo   78.3 72.0 85.1              76.6
+         sac   77.8 68.5 87.6              75.3
+   capped_m5   74.5 66.7 80.6              77.8
+   capped_bs   74.2 67.3 79.6              76.6
+ppo_hist5_m5   74.0 65.9 81.7              75.2
+   residual5   72.5 60.7 82.4              76.1
+       sS_m5   71.9 63.7 78.2              75.6
+      ppo_m5   71.8 65.5 77.3              73.2
+residual5_m5   71.7 59.6 82.2              75.8
+    sS_plus5   71.5 53.6 88.4              74.2
+    sS_plus3   71.5 57.2 84.2              75.0
+    sS_plus2   71.5 59.0 82.0              75.5
+    sS_plus1   71.2 60.5 79.8              75.7
+    sS_blind   71.0 61.9 78.0              75.8
+   sS_plus10   69.1 41.7 96.9              70.1
+      sac_m5   68.8 44.9 99.0              59.2
+ppo_hist5_dr   68.3 56.5 79.3              71.2
+
+                  kind windows  n_windows            a            b   diff     lo     hi  prob_improvement  lo_bonf  hi_bonf verdict
+               primary     all        200       ppo_m5    capped_m5  -2.70  -5.35  -0.02              0.26    -6.04     0.87   loses
+               primary     all        200       sac_m5    capped_m5  -5.66 -24.36  21.47              0.14   -29.42    33.61     tie
+               primary     all        200 residual5_m5    capped_m5  -2.79  -7.65   2.28              0.31    -9.21     3.82     tie
+               primary     all        200 ppo_hist5_m5    capped_m5  -0.50  -3.49   3.18              0.36    -4.22     4.29     tie
+       m5_vs_synthetic     all        200       ppo_m5          ppo  -6.57 -10.34  -3.70              0.23      NaN      NaN     NaN
+       m5_vs_synthetic     all        200       sac_m5          sac  -9.01 -25.52  13.69              0.14      NaN      NaN     NaN
+       m5_vs_synthetic     all        200 residual5_m5    residual5  -0.83  -3.48   1.73              0.46      NaN      NaN     NaN
+       m5_vs_synthetic     all        200 ppo_hist5_m5 ppo_hist5_dr   5.62   0.52  10.36              0.70      NaN      NaN     NaN
+              retuning     all        200    capped_m5    capped_bs   0.30  -0.77   1.18              0.68      NaN      NaN     NaN
+       other_heuristic     all        200        sS_m5    capped_m5  -2.55  -3.82  -1.27              0.26      NaN      NaN     NaN
+subgroup (exploratory)   level         83       ppo_m5    capped_m5  -5.03  -7.62  -2.69              0.19      NaN      NaN     NaN
+subgroup (exploratory)   level         83       sac_m5    capped_m5 -17.19 -23.03 -11.57              0.06      NaN      NaN     NaN
+subgroup (exploratory)   level         83 residual5_m5    capped_m5  -1.12  -2.03  -0.36              0.34      NaN      NaN     NaN
+subgroup (exploratory)   level         83 ppo_hist5_m5    capped_m5  -2.56  -4.48  -0.84              0.30      NaN      NaN     NaN
+subgroup (exploratory)  rising         37       ppo_m5    capped_m5  -2.09  -8.02   2.20              0.46      NaN      NaN     NaN
+subgroup (exploratory)  rising         37       sac_m5    capped_m5  25.52 -18.14 134.61              0.15      NaN      NaN     NaN
+subgroup (exploratory)  rising         37 residual5_m5    capped_m5   5.10  -0.24  16.08              0.53      NaN      NaN     NaN
+subgroup (exploratory)  rising         37 ppo_hist5_m5    capped_m5   3.04  -0.74  10.70              0.58      NaN      NaN     NaN
+subgroup (exploratory) falling         80       ppo_m5    capped_m5  -0.58  -5.57   5.81              0.25      NaN      NaN     NaN
+subgroup (exploratory) falling         80       sac_m5    capped_m5  -8.11 -42.16  31.47              0.22      NaN      NaN     NaN
+subgroup (exploratory) falling         80 residual5_m5    capped_m5  -8.16 -19.50   3.72              0.16      NaN      NaN     NaN
+subgroup (exploratory) falling         80 ppo_hist5_m5    capped_m5   0.01  -5.42   7.31              0.32      NaN      NaN     NaN
+
+wrote results/ckpt/m5train/lostsales_future2/scores.csv, summary.csv, paired.csv, paired.tex
+scored ppo_m5 (5 runs)
+scored ppo_hist5_m5 (5 runs)
+scored hybrid_m5 (5 runs)
+scored sac_m5 (5 runs)
+scored ppo_m5_B (5 runs)
+scored sac_m5_B (5 runs)
+scored hybrid_m5_B (5 runs)
+scored ppo_hist5_m5_B (5 runs)
+scored ppo (5 runs)
+scored sac (5 runs)
+scored residual5 (5 runs)
+scored ppo_hist5 (5 runs)
+near-empty rule drops windows [22, 57, 108, 109, 113, 163]
+
+[backlog] M5-future, 200 windows. Primary heuristic: sS_m5
+
+        policy  value   lo   hi  profit_ratio_all
+     capped_m5   79.4 76.5 81.7              81.2
+        ppo_m5   78.4 75.8 80.6              78.8
+  ppo_hist5_m5   78.2 75.6 80.5              79.3
+ppo_hist5_m5_B   77.5 74.2 80.2              78.9
+         sS_m5   77.4 73.8 80.3              79.4
+      sS_blind   77.4 73.8 80.3              79.4
+      ppo_m5_B   77.1 74.3 79.6              76.7
+      sS_plus1   76.5 72.4 79.9              79.2
+     residual5   76.1 72.0 79.4              78.9
+   hybrid_m5_B   75.4 70.9 79.0              78.7
+      sS_plus2   75.4 70.7 79.3              78.7
+     ppo_hist5   75.3 71.2 78.7              72.8
+           ppo   74.9 70.7 78.5              71.5
+     hybrid_m5   74.8 69.9 78.7              78.5
+      sS_plus3   74.2 68.9 78.5              78.2
+           sac   71.8 64.5 77.3              69.2
+      sS_plus5   71.4 64.9 76.7              76.7
+        sac_m5   63.1 58.0 67.8              61.6
+     sS_plus10   62.7 53.0 70.5              71.4
+      sac_m5_B   59.8 52.3 67.3              59.5
+
+                  kind              windows  n_windows            a              b   diff     lo     hi  prob_improvement  lo_bonf  hi_bonf verdict
+               primary                  all        194       ppo_m5          sS_m5   0.96  -0.72   2.90              0.47    -1.12     3.54     tie
+               primary                  all        194       sac_m5          sS_m5 -14.29 -19.01  -9.96              0.12   -20.32    -8.84   loses
+               primary                  all        194    hybrid_m5          sS_m5  -2.61  -4.37  -1.28              0.27    -4.96    -1.03   loses
+               primary                  all        194 ppo_hist5_m5          sS_m5   0.85  -0.55   2.58              0.46    -0.91     3.06     tie
+  primary, all windows all incl. near-empty        200       ppo_m5          sS_m5   1.39  -0.77   3.98              0.47    -1.26     4.82     tie
+  primary, all windows all incl. near-empty        200       sac_m5          sS_m5 -10.73 -16.25  -4.67              0.15   -17.62    -2.54   loses
+  primary, all windows all incl. near-empty        200    hybrid_m5          sS_m5  -0.38  -3.70   3.62              0.29    -4.42     5.11     tie
+  primary, all windows all incl. near-empty        200 ppo_hist5_m5          sS_m5   1.70  -0.29   4.05              0.46    -0.73     4.87     tie
+               b2_vs_b                  all        194       ppo_m5       ppo_m5_B   1.24  -0.29   2.76              0.56      NaN      NaN     NaN
+               b2_vs_b                  all        194       sac_m5       sac_m5_B   3.28  -4.48  10.62              0.57      NaN      NaN     NaN
+               b2_vs_b                  all        194    hybrid_m5    hybrid_m5_B  -0.63  -1.50  -0.02              0.41      NaN      NaN     NaN
+               b2_vs_b                  all        194 ppo_hist5_m5 ppo_hist5_m5_B   0.69  -0.68   2.36              0.51      NaN      NaN     NaN
+       m5_vs_synthetic                  all        194       ppo_m5            ppo   3.48   0.75   6.75              0.44      NaN      NaN     NaN
+       m5_vs_synthetic                  all        194       sac_m5            sac  -8.66 -14.83  -1.93              0.19      NaN      NaN     NaN
+       m5_vs_synthetic                  all        194    hybrid_m5      residual5  -1.34  -2.46  -0.55              0.32      NaN      NaN     NaN
+       m5_vs_synthetic                  all        194 ppo_hist5_m5      ppo_hist5   2.95   0.55   5.95              0.42      NaN      NaN     NaN
+              retuning                  all        194        sS_m5       sS_blind   0.00   0.00   0.00              0.50      NaN      NaN     NaN
+       other_heuristic                  all        194    capped_m5          sS_m5   2.01   0.94   3.24              0.62      NaN      NaN     NaN
+subgroup (exploratory)                level         83       ppo_m5          sS_m5  -1.69  -3.30  -0.20              0.38      NaN      NaN     NaN
+subgroup (exploratory)                level         83       sac_m5          sS_m5 -18.28 -23.43 -13.06              0.04      NaN      NaN     NaN
+subgroup (exploratory)                level         83    hybrid_m5          sS_m5  -0.75  -1.34  -0.28              0.28      NaN      NaN     NaN
+subgroup (exploratory)                level         83 ppo_hist5_m5          sS_m5  -0.95  -1.95   0.05              0.40      NaN      NaN     NaN
+subgroup (exploratory)               rising         36       ppo_m5          sS_m5  -0.87  -3.58   1.70              0.43      NaN      NaN     NaN
+subgroup (exploratory)               rising         36       sac_m5          sS_m5 -19.82 -24.59 -14.61              0.05      NaN      NaN     NaN
+subgroup (exploratory)               rising         36    hybrid_m5          sS_m5   1.51   0.36   2.66              0.63      NaN      NaN     NaN
+subgroup (exploratory)               rising         36 ppo_hist5_m5          sS_m5   0.30  -2.20   2.67              0.52      NaN      NaN     NaN
+subgroup (exploratory)              falling         75       ppo_m5          sS_m5   4.78   1.70   8.85              0.59      NaN      NaN     NaN
+subgroup (exploratory)              falling         75       sac_m5          sS_m5  -7.21 -13.20  -1.58              0.25      NaN      NaN     NaN
+subgroup (exploratory)              falling         75    hybrid_m5          sS_m5  -6.65 -10.89  -3.44              0.09      NaN      NaN     NaN
+subgroup (exploratory)              falling         75 ppo_hist5_m5          sS_m5   3.10  -0.37   7.49              0.50      NaN      NaN     NaN
+
+wrote results/ckpt/m5train_b2/backlog_future2/scores.csv, summary.csv, paired.csv, paired.tex
+scored ppo_m5 (5 runs)
+scored ppo_hist5_m5 (5 runs)
+scored hybrid_m5 (5 runs)
+scored sac_m5 (5 runs)
+scored ppo_m5_B (5 runs)
+scored sac_m5_B (5 runs)
+scored hybrid_m5_B (5 runs)
+scored ppo_hist5_m5_B (5 runs)
+scored ppo (5 runs)
+scored sac (5 runs)
+scored residual5 (5 runs)
+scored ppo_hist5_dr (5 runs)
+near-empty rule drops windows [22, 44, 57, 108, 109, 113, 163]
+
+[lostsales] M5-future, 200 windows. Primary heuristic: capped_m5
+
+        policy  value   lo   hi  profit_ratio_all
+     capped_m5   76.5 74.2 78.6              77.8
+           ppo   76.1 73.6 78.3              76.6
+     capped_bs   75.6 73.5 77.6              76.6
+  ppo_hist5_m5   75.2 72.4 77.4              76.2
+           sac   74.6 70.8 77.5              75.3
+ppo_hist5_m5_B   73.9 70.8 76.6              75.2
+         sS_m5   73.8 71.1 76.1              75.6
+        ppo_m5   73.8 71.3 75.8              74.3
+      sS_blind   73.5 70.6 76.0              75.8
+     hybrid_m5   73.2 69.5 76.2              76.3
+     residual5   73.2 69.2 76.3              76.1
+      sS_plus1   73.1 69.7 75.9              75.7
+      sS_plus2   72.6 68.6 75.8              75.5
+      ppo_m5_B   72.5 69.9 74.9              73.2
+   hybrid_m5_B   72.5 68.2 75.8              75.8
+      sS_plus3   71.8 67.3 75.3              75.0
+      sS_plus5   70.1 64.8 74.4              74.2
+  ppo_hist5_dr   68.2 64.1 71.6              71.2
+        sac_m5   64.8 61.4 67.5              64.1
+     sS_plus10   63.3 55.1 69.7              70.1
+      sac_m5_B   58.1 50.5 63.6              59.2
+
+                  kind              windows  n_windows            a              b   diff     lo     hi  prob_improvement  lo_bonf  hi_bonf verdict
+               primary                  all        193       ppo_m5      capped_m5  -2.73  -4.09  -1.56              0.30    -4.49    -1.21   loses
+               primary                  all        193       sac_m5      capped_m5 -11.72 -13.98  -9.69              0.13   -14.59    -9.20   loses
+               primary                  all        193    hybrid_m5      capped_m5  -3.33  -5.11  -1.81              0.37    -5.65    -1.44   loses
+               primary                  all        193 ppo_hist5_m5      capped_m5  -1.31  -2.67  -0.15              0.43    -3.05     0.08   loses
+  primary, all windows all incl. near-empty        200       ppo_m5      capped_m5  -1.54  -3.86   1.29              0.30    -4.40     2.21     tie
+  primary, all windows all incl. near-empty        200       sac_m5      capped_m5  -7.21 -11.73  -1.30              0.16   -12.62     1.16   loses
+  primary, all windows all incl. near-empty        200    hybrid_m5      capped_m5  -2.75  -5.84   0.44              0.38    -6.74     1.43     tie
+  primary, all windows all incl. near-empty        200 ppo_hist5_m5      capped_m5   2.31  -0.79   6.14              0.45    -1.42     7.44     tie
+               b2_vs_b                  all        193       ppo_m5       ppo_m5_B   1.25  -0.38   2.87              0.59      NaN      NaN     NaN
+               b2_vs_b                  all        193       sac_m5       sac_m5_B   6.68   2.55  12.26              0.67      NaN      NaN     NaN
+               b2_vs_b                  all        193    hybrid_m5    hybrid_m5_B   0.71  -0.32   1.85              0.56      NaN      NaN     NaN
+               b2_vs_b                  all        193 ppo_hist5_m5 ppo_hist5_m5_B   1.32  -0.15   2.91              0.61      NaN      NaN     NaN
+       m5_vs_synthetic                  all        193       ppo_m5            ppo  -2.35  -3.48  -1.29              0.26      NaN      NaN     NaN
+       m5_vs_synthetic                  all        193       sac_m5            sac  -9.78 -11.68  -7.68              0.15      NaN      NaN     NaN
+       m5_vs_synthetic                  all        193    hybrid_m5      residual5   0.01  -1.16   1.38              0.52      NaN      NaN     NaN
+       m5_vs_synthetic                  all        193 ppo_hist5_m5   ppo_hist5_dr   6.98   5.32   8.84              0.78      NaN      NaN     NaN
+              retuning                  all        193    capped_m5      capped_bs   0.86   0.45   1.26              0.68      NaN      NaN     NaN
+       other_heuristic                  all        193        sS_m5      capped_m5  -2.73  -3.40  -2.12              0.24      NaN      NaN     NaN
+subgroup (exploratory)                level         83       ppo_m5      capped_m5  -3.52  -5.38  -1.96              0.25      NaN      NaN     NaN
+subgroup (exploratory)                level         83       sac_m5      capped_m5 -12.97 -15.65 -10.51              0.07      NaN      NaN     NaN
+subgroup (exploratory)                level         83    hybrid_m5      capped_m5  -0.97  -2.12   0.06              0.40      NaN      NaN     NaN
+subgroup (exploratory)                level         83 ppo_hist5_m5      capped_m5  -1.51  -2.97  -0.29              0.38      NaN      NaN     NaN
+subgroup (exploratory)               rising         36       ppo_m5      capped_m5  -0.69  -2.95   1.44              0.47      NaN      NaN     NaN
+subgroup (exploratory)               rising         36       sac_m5      capped_m5  -9.22 -12.96  -5.53              0.15      NaN      NaN     NaN
+subgroup (exploratory)               rising         36    hybrid_m5      capped_m5   1.72   0.15   3.30              0.62      NaN      NaN     NaN
+subgroup (exploratory)               rising         36 ppo_hist5_m5      capped_m5   1.52   0.10   2.98              0.64      NaN      NaN     NaN
+subgroup (exploratory)              falling         74       ppo_m5      capped_m5  -2.85  -5.04  -0.71              0.26      NaN      NaN     NaN
+subgroup (exploratory)              falling         74       sac_m5      capped_m5 -11.53 -16.21  -7.42              0.19      NaN      NaN     NaN
+subgroup (exploratory)              falling         74    hybrid_m5      capped_m5  -8.43 -12.32  -5.17              0.20      NaN      NaN     NaN
+subgroup (exploratory)              falling         74 ppo_hist5_m5      capped_m5  -2.45  -5.41   0.15              0.38      NaN      NaN     NaN
+
+wrote results/ckpt/m5train_b2/lostsales_future2/scores.csv, summary.csv, paired.csv, paired.tex
+option      cost  near_empty_rule            windows  n_windows       policy heuristic   diff       interval          verdict ratio (pol / heur)
+     B   backlog            False            future2        200       ppo_m5 capped_m5  -1.57   [-4.5, +1.5]              tie        76.7 / 81.0
+     B   backlog            False            future2        200       sac_m5 capped_m5 -14.62  [-23.8, -4.1]            loses        59.5 / 81.0
+     B   backlog            False            future2        200 residual5_m5 capped_m5  -2.13   [-5.3, +1.6]              tie        78.7 / 81.0
+     B   backlog            False            future2        200 ppo_hist5_m5 capped_m5  -1.19   [-3.6, +1.3]              tie        78.9 / 81.0
+     B   backlog            False           combined        250       ppo_m5 capped_m5  -1.24   [-4.0, +1.7]              tie        77.2 / 81.4
+     B   backlog            False           combined        250       sac_m5 capped_m5 -15.01  [-23.1, -5.4]            loses        60.0 / 81.4
+     B   backlog            False           combined        250 residual5_m5 capped_m5  -2.00   [-4.6, +1.0]              tie        79.3 / 81.4
+     B   backlog            False           combined        250 ppo_hist5_m5 capped_m5  -0.90   [-3.2, +1.4]              tie        79.4 / 81.4
+     B   backlog            False     category FOODS        191       ppo_m5 capped_m5  -0.89   [-4.3, +2.8]              tie        76.1 / 80.7
+     B   backlog            False     category FOODS        191       sac_m5 capped_m5 -13.93  [-23.6, -2.9]            loses        58.7 / 80.7
+     B   backlog            False     category FOODS        191 residual5_m5 capped_m5  -1.81   [-5.2, +2.0]              tie        78.5 / 80.7
+     B   backlog            False     category FOODS        191 ppo_hist5_m5 capped_m5  -0.84   [-3.6, +2.1]              tie        78.4 / 80.7
+     B   backlog            False category HOUSEHOLD         45       ppo_m5 capped_m5  -2.80   [-5.0, -0.9]            loses        80.9 / 84.4
+     B   backlog            False category HOUSEHOLD         45       sac_m5 capped_m5 -19.43 [-25.5, -12.7]            loses        63.4 / 84.4
+     B   backlog            False category HOUSEHOLD         45 residual5_m5 capped_m5  -1.37   [-2.7, -0.1]            loses        83.3 / 84.4
+     B   backlog            False category HOUSEHOLD         45 ppo_hist5_m5 capped_m5  -1.44   [-3.0, -0.1]            loses        83.0 / 84.4
+     B   backlog            False   category HOBBIES         14       ppo_m5 capped_m5  -1.03   [-4.3, +1.8]              tie        79.1 / 79.8
+     B   backlog            False   category HOBBIES         14       sac_m5 capped_m5 -15.54  [-23.3, -7.5]            loses        64.3 / 79.8
+     B   backlog            False   category HOBBIES         14 residual5_m5 capped_m5  -6.64  [-13.2, -1.6]            loses        75.4 / 79.8
+     B   backlog            False   category HOBBIES         14 ppo_hist5_m5 capped_m5  -0.03   [-3.6, +2.7]              tie        80.7 / 79.8
+     B   backlog             True            future2        194       ppo_m5 capped_m5  -2.24   [-4.3, -0.4]            loses        76.9 / 81.3
+     B   backlog             True            future2        194       sac_m5 capped_m5 -19.53 [-26.2, -12.4]            loses        60.2 / 81.3
+     B   backlog             True            future2        194 residual5_m5 capped_m5  -3.94   [-6.4, -1.9]            loses        79.1 / 81.3
+     B   backlog             True            future2        194 ppo_hist5_m5 capped_m5  -1.80   [-3.9, -0.2]            loses        79.1 / 81.3
+     B   backlog             True           combined        243       ppo_m5 capped_m5  -1.74   [-3.9, +0.5]              tie        77.4 / 81.7
+     B   backlog             True           combined        243       sac_m5 capped_m5 -19.30 [-25.5, -12.3]            loses        60.7 / 81.7
+     B   backlog             True           combined        243 residual5_m5 capped_m5  -3.52   [-5.5, -1.8]            loses        79.7 / 81.7
+     B   backlog             True           combined        243 ppo_hist5_m5 capped_m5  -1.36   [-3.4, +0.6]              tie        79.7 / 81.7
+     B   backlog             True     category FOODS        184       ppo_m5 capped_m5  -1.54   [-4.1, +1.2]              tie        76.4 / 81.1
+     B   backlog             True     category FOODS        184       sac_m5 capped_m5 -19.55 [-26.4, -12.4]            loses        59.7 / 81.1
+     B   backlog             True     category FOODS        184 residual5_m5 capped_m5  -3.81   [-6.4, -1.6]            loses        79.0 / 81.1
+     B   backlog             True     category FOODS        184 ppo_hist5_m5 capped_m5  -1.44   [-3.9, +1.0]              tie        78.7 / 81.1
+     B   backlog             True category HOUSEHOLD         45       ppo_m5 capped_m5  -2.80   [-5.0, -0.9]            loses        80.9 / 84.4
+     B   backlog             True category HOUSEHOLD         45       sac_m5 capped_m5 -19.43 [-25.5, -12.7]            loses        63.4 / 84.4
+     B   backlog             True category HOUSEHOLD         45 residual5_m5 capped_m5  -1.37   [-2.7, -0.1]            loses        83.3 / 84.4
+     B   backlog             True category HOUSEHOLD         45 ppo_hist5_m5 capped_m5  -1.44   [-3.0, -0.1]            loses        83.0 / 84.4
+     B   backlog             True   category HOBBIES         14       ppo_m5 capped_m5  -1.03   [-4.3, +1.8]              tie        79.1 / 79.8
+     B   backlog             True   category HOBBIES         14       sac_m5 capped_m5 -15.54  [-23.3, -7.5]            loses        64.3 / 79.8
+     B   backlog             True   category HOBBIES         14 residual5_m5 capped_m5  -6.64  [-13.2, -1.6]            loses        75.4 / 79.8
+     B   backlog             True   category HOBBIES         14 ppo_hist5_m5 capped_m5  -0.03   [-3.6, +2.7]              tie        80.7 / 79.8
+     B lostsales            False            future2        200       ppo_m5 capped_m5  -2.70   [-5.4, -0.0]            loses        73.2 / 77.8
+     B lostsales            False            future2        200       sac_m5 capped_m5  -5.66 [-24.4, +21.5]              tie        59.2 / 77.8
+     B lostsales            False            future2        200 residual5_m5 capped_m5  -2.79   [-7.7, +2.3]              tie        75.8 / 77.8
+     B lostsales            False            future2        200 ppo_hist5_m5 capped_m5  -0.50   [-3.5, +3.2]              tie        75.2 / 77.8
+     B lostsales            False           combined        250       ppo_m5 capped_m5   0.25   [-5.0, +9.1]              tie        73.5 / 78.3
+     B lostsales            False           combined        250       sac_m5 capped_m5 -13.01 [-40.0, +11.8]              tie        59.3 / 78.3
+     B lostsales            False           combined        250 residual5_m5 capped_m5  -5.02  [-12.4, +0.5]              tie        76.2 / 78.3
+     B lostsales            False           combined        250 ppo_hist5_m5 capped_m5   1.71   [-3.1, +8.8]              tie        75.6 / 78.3
+     B lostsales            False     category FOODS        191       ppo_m5 capped_m5   1.73  [-5.0, +13.0]              tie        73.1 / 78.0
+     B lostsales            False     category FOODS        191       sac_m5 capped_m5 -12.09 [-47.0, +20.7]              tie        58.1 / 78.0
+     B lostsales            False     category FOODS        191 residual5_m5 capped_m5  -5.79  [-15.1, +1.4]              tie        75.7 / 78.0
+     B lostsales            False     category FOODS        191 ppo_hist5_m5 capped_m5   2.87  [-3.1, +12.2]              tie        74.9 / 78.0
+     B lostsales            False category HOUSEHOLD         45       ppo_m5 capped_m5  -5.36   [-8.0, -2.9]            loses        75.5 / 80.9
+     B lostsales            False category HOUSEHOLD         45       sac_m5 capped_m5 -16.99 [-23.2, -11.3]            loses        63.1 / 80.9
+     B lostsales            False category HOUSEHOLD         45 residual5_m5 capped_m5  -1.21   [-2.4, -0.1]            loses        80.1 / 80.9
+     B lostsales            False category HOUSEHOLD         45 ppo_hist5_m5 capped_m5  -2.74   [-4.7, -0.9]            loses        78.3 / 80.9
+     B lostsales            False   category HOBBIES         14       ppo_m5 capped_m5  -1.87   [-6.3, +2.1]              tie        72.4 / 73.5
+     B lostsales            False   category HOBBIES         14       sac_m5 capped_m5 -12.72  [-24.6, -2.4]            loses        62.8 / 73.5
+     B lostsales            False   category HOBBIES         14 residual5_m5 capped_m5  -6.77  [-12.3, -2.7]            loses        68.7 / 73.5
+     B lostsales            False   category HOBBIES         14 ppo_hist5_m5 capped_m5   0.17   [-6.0, +5.3]              tie        75.1 / 73.5
+     B lostsales             True            future2        193       ppo_m5 capped_m5  -3.98   [-5.7, -2.4]            loses        73.5 / 78.2
+     B lostsales             True            future2        193       sac_m5 capped_m5 -18.40 [-25.0, -13.7]            loses        61.0 / 78.2
+     B lostsales             True            future2        193 residual5_m5 capped_m5  -4.04   [-6.3, -2.3]            loses        76.5 / 78.2
+     B lostsales             True            future2        193 ppo_hist5_m5 capped_m5  -2.63   [-4.5, -0.9]            loses        75.7 / 78.2
+     B lostsales             True           combined        241       ppo_m5 capped_m5  -4.32   [-5.9, -2.8]            loses        73.9 / 78.8
+     B lostsales             True           combined        241       sac_m5 capped_m5 -18.54 [-24.2, -14.3]            loses        61.3 / 78.8
+     B lostsales             True           combined        241 residual5_m5 capped_m5  -3.77   [-5.6, -2.3]            loses        77.0 / 78.8
+     B lostsales             True           combined        241 ppo_hist5_m5 capped_m5  -2.79   [-4.5, -1.2]            loses        76.1 / 78.8
+     B lostsales             True     category FOODS        182       ppo_m5 capped_m5  -4.26   [-5.9, -2.7]            loses        73.6 / 78.6
+     B lostsales             True     category FOODS        182       sac_m5 capped_m5 -19.37 [-25.8, -14.5]            loses        60.7 / 78.6
+     B lostsales             True     category FOODS        182 residual5_m5 capped_m5  -4.18   [-6.5, -2.3]            loses        76.7 / 78.6
+     B lostsales             True     category FOODS        182 ppo_hist5_m5 capped_m5  -3.03   [-4.8, -1.3]            loses        75.6 / 78.6
+     B lostsales             True category HOUSEHOLD         45       ppo_m5 capped_m5  -5.36   [-8.0, -2.9]            loses        75.5 / 80.9
+     B lostsales             True category HOUSEHOLD         45       sac_m5 capped_m5 -16.99 [-23.2, -11.3]            loses        63.1 / 80.9
+     B lostsales             True category HOUSEHOLD         45 residual5_m5 capped_m5  -1.21   [-2.4, -0.1]            loses        80.1 / 80.9
+     B lostsales             True category HOUSEHOLD         45 ppo_hist5_m5 capped_m5  -2.74   [-4.7, -0.9]            loses        78.3 / 80.9
+     B lostsales             True   category HOBBIES         14       ppo_m5 capped_m5  -1.87   [-6.3, +2.1]              tie        72.4 / 73.5
+     B lostsales             True   category HOBBIES         14       sac_m5 capped_m5 -12.72  [-24.6, -2.4]            loses        62.8 / 73.5
+     B lostsales             True   category HOBBIES         14 residual5_m5 capped_m5  -6.77  [-12.3, -2.7]            loses        68.7 / 73.5
+     B lostsales             True   category HOBBIES         14 ppo_hist5_m5 capped_m5   0.17   [-6.0, +5.3]              tie        75.1 / 73.5
+    B2   backlog             True            future2        194       ppo_m5     sS_m5   0.96   [-0.7, +2.9]              tie        79.0 / 79.7
+    B2   backlog             True            future2        194       sac_m5     sS_m5 -14.29 [-19.0, -10.0]            loses        62.2 / 79.7
+    B2   backlog             True            future2        194    hybrid_m5     sS_m5  -2.61   [-4.4, -1.3]            loses        78.9 / 79.7
+    B2   backlog             True            future2        194 ppo_hist5_m5     sS_m5   0.85   [-0.5, +2.6]              tie        79.5 / 79.7
+    B2   backlog             True           combined        243       ppo_m5     sS_m5   1.00   [-0.6, +2.8]              tie        79.5 / 80.3
+    B2   backlog             True           combined        243       sac_m5     sS_m5 -14.51 [-19.1, -10.3]            loses        62.5 / 80.3
+    B2   backlog             True           combined        243    hybrid_m5     sS_m5  -2.70   [-4.2, -1.5]            loses        79.5 / 80.3
+    B2   backlog             True           combined        243 ppo_hist5_m5     sS_m5   0.75   [-0.7, +2.4]              tie        79.9 / 80.3
+    B2   backlog             True     category FOODS        184       ppo_m5     sS_m5   1.25   [-0.7, +3.5]              tie        78.8 / 79.8
+    B2   backlog             True     category FOODS        184       sac_m5     sS_m5 -14.47 [-19.2, -10.0]            loses        61.6 / 79.8
+    B2   backlog             True     category FOODS        184    hybrid_m5     sS_m5  -3.28   [-5.3, -1.7]            loses        78.8 / 79.8
+    B2   backlog             True     category FOODS        184 ppo_hist5_m5     sS_m5   0.74   [-1.0, +2.9]              tie        79.0 / 79.8
+    B2   backlog             True category HOUSEHOLD         45       ppo_m5     sS_m5  -0.87   [-2.4, +0.4]              tie        82.3 / 83.5
+    B2   backlog             True category HOUSEHOLD         45       sac_m5     sS_m5 -16.87 [-21.6, -12.1]            loses        65.0 / 83.5
+    B2   backlog             True category HOUSEHOLD         45    hybrid_m5     sS_m5  -0.51   [-1.4, +0.4]              tie        83.5 / 83.5
+    B2   backlog             True category HOUSEHOLD         45 ppo_hist5_m5     sS_m5  -0.77   [-1.7, +0.2]              tie        82.8 / 83.5
+    B2   backlog             True   category HOBBIES         14       ppo_m5     sS_m5   3.72   [+0.4, +7.0] beats (95% only)        79.0 / 76.1
+    B2   backlog             True   category HOBBIES         14       sac_m5     sS_m5  -7.57  [-15.1, -0.5]            loses        66.2 / 76.1
+    B2   backlog             True   category HOBBIES         14    hybrid_m5     sS_m5  -2.08   [-4.5, -0.4]            loses        74.9 / 76.1
+    B2   backlog             True   category HOBBIES         14 ppo_hist5_m5     sS_m5   5.77   [+2.2, +9.3]            beats        80.9 / 76.1
+    B2 lostsales             True            future2        193       ppo_m5 capped_m5  -2.73   [-4.1, -1.6]            loses        74.6 / 78.2
+    B2 lostsales             True            future2        193       sac_m5 capped_m5 -11.72  [-14.0, -9.7]            loses        64.8 / 78.2
+    B2 lostsales             True            future2        193    hybrid_m5 capped_m5  -3.33   [-5.1, -1.8]            loses        76.9 / 78.2
+    B2 lostsales             True            future2        193 ppo_hist5_m5 capped_m5  -1.31   [-2.7, -0.2]            loses        76.8 / 78.2
+    B2 lostsales             True           combined        241       ppo_m5 capped_m5  -2.95   [-4.2, -1.9]            loses        75.1 / 78.8
+    B2 lostsales             True           combined        241       sac_m5 capped_m5 -11.92 [-13.9, -10.1]            loses        65.2 / 78.8
+    B2 lostsales             True           combined        241    hybrid_m5 capped_m5  -3.34   [-4.9, -2.0]            loses        77.2 / 78.8
+    B2 lostsales             True           combined        241 ppo_hist5_m5 capped_m5  -1.49   [-2.6, -0.5]            loses        77.2 / 78.8
+    B2 lostsales             True     category FOODS        182       ppo_m5 capped_m5  -2.89   [-4.3, -1.7]            loses        74.7 / 78.6
+    B2 lostsales             True     category FOODS        182       sac_m5 capped_m5 -12.09  [-14.5, -9.9]            loses        64.7 / 78.6
+    B2 lostsales             True     category FOODS        182    hybrid_m5 capped_m5  -3.56   [-5.3, -2.0]            loses        77.1 / 78.6
+    B2 lostsales             True     category FOODS        182 ppo_hist5_m5 capped_m5  -1.77   [-3.1, -0.6]            loses        76.6 / 78.6
+    B2 lostsales             True category HOUSEHOLD         45       ppo_m5 capped_m5  -3.92   [-5.3, -2.6]            loses        76.8 / 80.9
+    B2 lostsales             True category HOUSEHOLD         45       sac_m5 capped_m5 -13.06 [-15.6, -10.5]            loses        66.6 / 80.9
+    B2 lostsales             True category HOUSEHOLD         45    hybrid_m5 capped_m5  -1.42   [-3.1, +0.1]              tie        80.1 / 80.9
+    B2 lostsales             True category HOUSEHOLD         45 ppo_hist5_m5 capped_m5  -1.19   [-2.4, +0.2]              tie        79.8 / 80.9
+    B2 lostsales             True   category HOBBIES         14       ppo_m5 capped_m5  -0.54   [-5.1, +3.4]              tie        73.6 / 73.5
+    B2 lostsales             True   category HOBBIES         14       sac_m5 capped_m5  -6.07  [-11.6, -0.9]            loses        67.3 / 73.5
+    B2 lostsales             True   category HOBBIES         14    hybrid_m5 capped_m5  -6.69  [-13.7, -1.6]            loses        69.2 / 73.5
+    B2 lostsales             True   category HOBBIES         14 ppo_hist5_m5 capped_m5   1.28   [-5.3, +6.0]              tie        76.5 / 73.5
+
+wrote results/ckpt/m5_test_extension.csv
+best-checkpoint retrain and re-scoring done -> results/ckpt
