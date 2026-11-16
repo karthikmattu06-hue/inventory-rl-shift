@@ -39,6 +39,12 @@ validation period for choosing settings:
 
 Each set has its own seed, so adding B2 leaves the first three files unchanged.
 
+Test-set extension (claude/design-review-test-extension-2026-11-16.md):
+
+    data/m5_future2.csv 200 more test-period windows (seed 2028, one per series,
+                        no series from m5_future.csv).  A disclosed robustness
+                        check added after the 50-window results were seen.
+
 Why at most 2 per series in the pool: 5,000 windows from 2,700 series needs
 some repeats, and a cap keeps a few long-lived series from filling the pool
 with near-copies of themselves.  Why validation series are kept out of the pool:
@@ -71,7 +77,11 @@ SETS = {  # name: (period, how many, seed, max windows per series)
     # Option B2 (design review 2026-11-12): a time-based validation period for tuning.
     "pool2": ("train2", 5000, 2040, 2),
     "val2": ("val2", 100, 2041, 1),
+    # Test-set extension (design review 2026-11-16): 200 more test-period windows, none from a
+    # series already in m5_future.csv, so no new window can overlap the first 50.
+    "future2": ("test", 200, 2028, 1),
 }
+EXCLUDE = {"pool": "val", "future2": "future"}  # set -> set whose series it must not reuse
 TRAIN2_END = 1300    # B2 training windows: last day index < 1300
 # B2 validation windows: history starts at index >= 1300 and the window ends before index 1500
 
@@ -102,7 +112,7 @@ def main() -> None:
                    "train2": (s + WINDOW - 1 < TRAIN2_END),
                    "val2": (s - HISTORY >= TRAIN2_END) & (s + WINDOW - 1 < TRAIN_END)}
 
-    used_series: set[int] = set()                                  # validation series, kept out of the pool
+    chosen: dict[str, set[int]] = {}                               # series used by each set
     for name, (period, n_keep, seed, per_series) in SETS.items():
         series_idx, start_col = np.nonzero(usable & period_mask[period][None, :])
         print(f"{name}: {len(series_idx):,} candidates from {len(np.unique(series_idx))} series")
@@ -110,7 +120,7 @@ def main() -> None:
         rows, count = [], {}
         for k in order:
             i, j = int(series_idx[k]), int(start_col[k])
-            if (name == "pool" and i in used_series) or count.get(i, 0) >= per_series:
+            if (name in EXCLUDE and i in chosen[EXCLUDE[name]]) or count.get(i, 0) >= per_series:
                 continue
             count[i] = count.get(i, 0) + 1
             first = j + HISTORY
@@ -126,8 +136,7 @@ def main() -> None:
             })
             if len(rows) == n_keep:
                 break
-        if name == "val":
-            used_series |= set(count)
+        chosen[name] = set(count)
         out = pd.DataFrame(rows)
         path = Path(args.out_dir) / f"m5_{name}.csv"
         out.to_csv(path, index=False)

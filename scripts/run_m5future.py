@@ -94,10 +94,10 @@ def heuristics(cost: str, backlog: bool, file: str = "m5_heuristics.yaml") -> tu
     return pols, primary, untuned
 
 
-def score(name: str, factory, train_seed, backlog: bool, n: int) -> pd.DataFrame:
+def score(name: str, factory, train_seed, backlog: bool, n: int, tset: str = "m5future") -> pd.DataFrame:
     parts = []
     for k in range(n):  # window k is replayed exactly; eval_seed = k makes column k the same window for everyone
-        d = evaluate({name: factory}, regimes=[f"m5future:{k}"], seeds=[k], backlog=backlog, verbose=False)
+        d = evaluate({name: factory}, regimes=[f"{tset}:{k}"], seeds=[k], backlog=backlog, verbose=False)
         parts.append(d)
     d = pd.concat(parts, ignore_index=True)
     d["regime"], d["eval_seed"], d["train_seed"] = "m5future", d["seed"], train_seed
@@ -108,6 +108,8 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--exp-config", default=str(ROOT / "configs" / "experiment.yaml"))
     ap.add_argument("--models-file", default=None, help="default: configs/m5train_models.yaml (B) or b2_models.yaml (B2)")
+    ap.add_argument("--test-set", default="m5future", choices=["m5future", "m5future2"],
+                    help="m5future = the 50 test windows; m5future2 = the 200-window extension (2026-11-16)")
     ap.add_argument("--b2", action="store_true", help="option B2: B2-tuned heuristics, near-empty rule, results/m5train_b2")
     ap.add_argument("--out", default=None)
     ap.add_argument("--windows", type=int, default=None, help="score only the first N windows (quick check)")
@@ -116,13 +118,14 @@ def main() -> None:
 
     backlog = bool(yaml.safe_load(Path(args.exp_config).read_text())["backlog"])
     cost = "backlog" if backlog else "lostsales"
-    out = Path(args.out) if args.out else ROOT / "results" / ("m5train_b2" if args.b2 else "m5train") / cost
+    sub = cost if args.test_set == "m5future" else f"{cost}_future2"
+    out = Path(args.out) if args.out else ROOT / "results" / ("m5train_b2" if args.b2 else "m5train") / sub
     out.mkdir(parents=True, exist_ok=True)
-    n = args.windows or len(m5_windows("m5future"))
+    n = args.windows or len(m5_windows(args.test_set))
     models_file = args.models_file or str(ROOT / "configs" / ("b2_models.yaml" if args.b2 else "m5train_models.yaml"))
 
     classical, primary, untuned = heuristics(cost, backlog, "m5_heuristics_b2.yaml" if args.b2 else "m5_heuristics.yaml")
-    rows = [score(k, f, None, backlog, n) for k, f in classical.items()]
+    rows = [score(k, f, None, backlog, n, args.test_set) for k, f in classical.items()]
     models = yaml.safe_load(Path(models_file).read_text())
     for name, folder in models.items():
         runs = sorted((ROOT / folder).glob("seed*/run.json"))
@@ -130,7 +133,8 @@ def main() -> None:
             print(f"skip {name}: no finished runs under {folder}")
             continue
         for rj in runs:
-            rows.append(score(name, load_rl_policy(rj.parent), int(rj.parent.name.removeprefix("seed")), backlog, n))
+            rows.append(score(name, load_rl_policy(rj.parent), int(rj.parent.name.removeprefix("seed")), backlog, n,
+                              args.test_set))
         print(f"scored {name} ({len(runs)} runs)")
     df_all = pd.concat(rows, ignore_index=True)
     df_all.to_csv(out / "scores.csv", index=False)
@@ -152,7 +156,7 @@ def main() -> None:
     summ = pd.DataFrame(summ).sort_values("value", ascending=False)
     summ.to_csv(out / "summary.csv", index=False)
 
-    meta = pd.read_csv(ROOT / "data" / "m5_future.csv").iloc[:n].set_index("window").loc[kept]
+    meta = pd.read_csv(ROOT / "data" / ("m5_future.csv" if args.test_set == "m5future" else "m5_future2.csv")).iloc[:n].set_index("window").loc[kept]
     group = np.where(meta.last20_vs_first20 > 1.2, "rising", np.where(meta.last20_vs_first20 < 1 / 1.2, "falling", "level"))
 
     def pair(a: str, b: str, kind: str, cols=None, label="all", data=None) -> dict | None:

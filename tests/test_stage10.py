@@ -91,3 +91,13 @@ def test_b2_training_regime_uses_pool2():
     for _ in range(60):
         env.step(np.zeros(3))
     assert np.allclose(env.unwrapped.D[:60].ravel(), m5_windows("m5pool2")[k])
+
+
+# ---- Test-set extension (design review 2026-11-16) ----
+
+def test_future2_extension():
+    fut, fut2 = pd.read_csv(DATA / "m5_future.csv"), pd.read_csv(DATA / "m5_future2.csv")
+    assert len(fut2) == 200 and fut2.id.is_unique
+    assert not set(fut.id) & set(fut2.id)                  # no series from the first 50
+    assert (day(fut2.start_day) - 28).min() >= 1600         # same test period
+    assert np.allclose(fut2.history_mean * fut2.scale, 20.0, rtol=1e-4)

@@ -87,6 +87,8 @@ REGIMES: dict[str, dict[str, Any]] = {
     "m5train2": {"type": "external"},
     "m5pool2": {"type": "external"},
     "m5val2": {"type": "external"},
+    # Test-set extension (design review 2026-11-16): 200 more held-out test windows.
+    "m5future2": {"type": "external"},
     # The paper's hardest built-in combination, kept for cross-checks against Table 4.
     "trend_seasonal_shock": {"type": "combined_chaos", "effects": ["trend", "seasonal", "shock"]},
 }
@@ -118,7 +120,8 @@ DATA = Path(__file__).resolve().parents[2] / "data"
 M5_WINDOWS = DATA / "m5_windows.csv"
 # Window sets that make_env replays as "<set>:<k>".
 M5_SETS = {"m5": M5_WINDOWS, "m5future": DATA / "m5_future.csv", "m5val": DATA / "m5_val.csv",
-           "m5pool": DATA / "m5_pool.csv", "m5pool2": DATA / "m5_pool2.csv", "m5val2": DATA / "m5_val2.csv"}
+           "m5pool": DATA / "m5_pool.csv", "m5pool2": DATA / "m5_pool2.csv", "m5val2": DATA / "m5_val2.csv",
+           "m5future2": DATA / "m5_future2.csv"}
 # Training regimes that replay a random pool window each episode: regime -> (pool set, validation set).
 M5_TRAINING = {"m5train": ("m5pool", "m5val"), "m5train2": ("m5pool2", "m5val2")}
 
