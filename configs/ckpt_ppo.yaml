@@ -1,0 +1,68 @@
+# Best-checkpoint retrain (claude/design-review-best-checkpoint-2026-11-16.md).  Same settings and
+# seeds as the original runs, into new *_ckpt folders; train.py now also saves best_model.zip
+# and best_vecnormalize.pkl whenever the validation score is a new best.
+#
+#   python scripts/sweep.py configs/ckpt_ppo.yaml --jobs 4 --results results/ckpt/training
+
+algo: ppo
+timesteps: 1000000
+seeds:
+- 0
+- 1
+- 2
+- 3
+- 4
+last_k_steps: 100000
+grid:
+  ppo_dr_t60_ckpt:
+    train_periods: 60
+    demand_randomization: half
+    timesteps: 1000000
+  ppo_hist5_dr_t60_ckpt:
+    train_periods: 60
+    demand_history: 5
+    demand_randomization: half
+    timesteps: 1000000
+  ppo_dr_t60_ls_ckpt:
+    train_periods: 60
+    backlog: false
+    demand_randomization: half
+    timesteps: 1000000
+  ppo_hist5_dr_t60_ls_ckpt:
+    train_periods: 60
+    backlog: false
+    demand_history: 5
+    demand_randomization: half
+    timesteps: 1000000
+  ppo_m5_ckpt:
+    train_periods: 60
+    train_regime: m5train
+    timesteps: 1000000
+  hist5_m5_ckpt:
+    train_periods: 60
+    train_regime: m5train
+    demand_history: 5
+    timesteps: 1000000
+  hist5_m5_ls_ckpt:
+    train_periods: 60
+    train_regime: m5train
+    backlog: false
+    demand_history: 5
+    timesteps: 1000000
+  ppo_hist5_b2final_ckpt:
+    train_periods: 60
+    train_regime: m5train2
+    demand_history: 5
+    eval_every: 100000
+    ppo.learning_rate: 0.0001
+    ppo.ent_coef: 0.01
+    timesteps: 1000000
+  ppo_hist5_b2final_ls_ckpt:
+    train_periods: 60
+    train_regime: m5train2
+    backlog: false
+    demand_history: 5
+    eval_every: 100000
+    ppo.learning_rate: 0.0003
+    ppo.ent_coef: 0.0
+    timesteps: 1000000

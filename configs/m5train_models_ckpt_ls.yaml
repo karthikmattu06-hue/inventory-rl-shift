@@ -1,0 +1,9 @@
+# Option B, lost sales, with best checkpoints for the collapsed configurations (design review 2026-11-16).
+ppo_m5:        runs/ppo/ppo_m5_ls
+sac_m5:        runs/sac/sac_m5_ls_ckpt:best
+residual5_m5:  runs/ppo/residual5_m5_ls
+ppo_hist5_m5:  runs/ppo/hist5_m5_ls_ckpt:best
+ppo:           runs/ppo/ppo_t60_ls
+sac:           runs/sac/sac_t60_ls
+residual5:     runs/ppo/residual5_t60_ls
+ppo_hist5_dr:  runs/ppo/ppo_hist5_dr_t60_ls_ckpt:best

@@ -56,12 +56,18 @@ def keep_not_empty(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def main() -> None:
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--results-root", default=str(ROOT / "results"),
+                    help="folder holding m5train/ and m5train_b2/ (e.g. results/ckpt for best-checkpoint models)")
+    args = ap.parse_args()
+    rroot = Path(args.results_root)
     rows = []
     for opt, (folder, hfile, rl) in OPTIONS.items():
         for cost in ("backlog", "lostsales"):
             primary = yaml.safe_load((ROOT / "configs" / hfile).read_text())[cost]["primary"]
             heur = "sS_m5" if primary == "sS" else "capped_m5"
-            df = load(ROOT / "results" / folder, cost)
+            df = load(rroot / folder, cost)
             for rule in ([True] if opt == "B2" else [False, True]):
                 for label, sub in (("future2", df[df.set == "m5future2"]), ("combined", df)):
                     sub = keep_not_empty(sub) if rule else sub
@@ -90,14 +96,14 @@ def main() -> None:
                                          "profit_ratio_policy": 100 * pr.profit.sum() / pr.oracle_profit.sum(),
                                          "profit_ratio_heuristic": 100 * ph.profit.sum() / ph.oracle_profit.sum()})
     out = pd.DataFrame(rows)
-    out.to_csv(ROOT / "results" / "m5_test_extension.csv", index=False)
+    out.to_csv(rroot / "m5_test_extension.csv", index=False)
     pd.set_option("display.width", 200)
     show = out.copy()
     show["interval"] = show.apply(lambda r: f"[{r.lo:+.1f}, {r.hi:+.1f}]", axis=1)
     show["ratio (pol / heur)"] = show.apply(lambda r: f"{r.profit_ratio_policy:.1f} / {r.profit_ratio_heuristic:.1f}", axis=1)
     print(show[["option", "cost", "near_empty_rule", "windows", "n_windows", "policy", "heuristic", "diff", "interval",
                 "verdict", "ratio (pol / heur)"]].round(2).to_string(index=False))
-    print("\nwrote results/m5_test_extension.csv")
+    print(f"\nwrote {rroot / 'm5_test_extension.csv'}")
 
 
 if __name__ == "__main__":

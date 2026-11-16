@@ -127,13 +127,17 @@ def main() -> None:
     classical, primary, untuned = heuristics(cost, backlog, "m5_heuristics_b2.yaml" if args.b2 else "m5_heuristics.yaml")
     rows = [score(k, f, None, backlog, n, args.test_set) for k, f in classical.items()]
     models = yaml.safe_load(Path(models_file).read_text())
-    for name, folder in models.items():
+    for name, spec in models.items():
+        folder, _, flag = str(spec).partition(":")   # "runs/ppo/x:best" = best-validation checkpoint (2026-11-16)
+        if flag not in ("", "best"):
+            raise ValueError(f"unknown option {flag!r} for {name}")
         runs = sorted((ROOT / folder).glob("seed*/run.json"))
         if not runs:
             print(f"skip {name}: no finished runs under {folder}")
             continue
         for rj in runs:
-            rows.append(score(name, load_rl_policy(rj.parent), int(rj.parent.name.removeprefix("seed")), backlog, n,
+            rows.append(score(name, load_rl_policy(rj.parent, checkpoint="best" if flag else "final"),
+                              int(rj.parent.name.removeprefix("seed")), backlog, n,
                               args.test_set))
         print(f"scored {name} ({len(runs)} runs)")
     df_all = pd.concat(rows, ignore_index=True)

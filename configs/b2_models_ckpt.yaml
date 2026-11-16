@@ -1,0 +1,13 @@
+# Option B2 with best checkpoints for the collapsed configurations (design review 2026-11-16).
+ppo_m5: runs/ppo/ppo_b2final
+ppo_hist5_m5: runs/ppo/ppo_hist5_b2final_ckpt:best
+hybrid_m5: runs/ppo/hybrid_b2final
+sac_m5: runs/sac/sac_b2final
+ppo_m5_B: runs/ppo/ppo_m5_ckpt:best
+sac_m5_B: runs/sac/sac_m5_ckpt:best
+hybrid_m5_B: runs/ppo/residual5_m5
+ppo_hist5_m5_B: runs/ppo/hist5_m5_ckpt:best
+ppo: runs/ppo/ppo_t60
+sac: runs/sac/sac_t60
+residual5: runs/ppo/residual5_t60
+ppo_hist5: runs/ppo/hist5_t60

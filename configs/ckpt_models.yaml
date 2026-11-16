@@ -1,0 +1,3 @@
+# Best-checkpoint models, synthetic backlog (scripts/run_grid.py --models-file).  Design review 2026-11-16.
+ppo_dr_best:       runs/ppo/ppo_dr_t60_ckpt:best
+ppo_hist5_dr_best: runs/ppo/ppo_hist5_dr_t60_ckpt:best

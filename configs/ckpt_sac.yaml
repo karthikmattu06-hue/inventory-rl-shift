@@ -1,0 +1,27 @@
+# Best-checkpoint retrain (claude/design-review-best-checkpoint-2026-11-16.md).  Same settings and
+# seeds as the original runs, into new *_ckpt folders; train.py now also saves best_model.zip
+# and best_vecnormalize.pkl whenever the validation score is a new best.
+#
+#   python scripts/sweep.py configs/ckpt_sac.yaml --jobs 4 --results results/ckpt/training
+
+algo: sac
+timesteps: 300000
+seeds:
+- 0
+- 1
+- 2
+- 3
+- 4
+last_k_steps: 100000
+grid:
+  sac_m5_ckpt:
+    train_periods: 60
+    train_regime: m5train
+    sac.gradient_steps: -1
+    timesteps: 300000
+  sac_m5_ls_ckpt:
+    train_periods: 60
+    train_regime: m5train
+    backlog: false
+    sac.gradient_steps: -1
+    timesteps: 300000

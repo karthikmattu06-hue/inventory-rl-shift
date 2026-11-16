@@ -114,6 +114,11 @@ class LearningCurveCallback(BaseCallback):
     def __init__(self, vecnorm: VecNormalize, cfg: dict, out_csv: Path, name: str):
         super().__init__()
         self.vecnorm, self.cfg, self.out_csv, self.name = vecnorm, cfg, out_csv, name
+        # Best checkpoint (design review 2026-11-16): whenever the validation score is a new best,
+        # save the model together with the normaliser statistics it was trained with.  Ties keep the
+        # earliest.  B2 runs are scored by profit ratio, everything else by mean % of oracle.
+        self.metric = "profit_ratio" if cfg["train_regime"] == "m5train2" else "pct_of_oracle_mean"
+        self.best = {"metric": self.metric, "value": -float("inf"), "timesteps": None}
         self.rows: list[dict] = []
         self.t0 = time.perf_counter()
         self.next_eval = 0
@@ -139,6 +144,10 @@ class LearningCurveCallback(BaseCallback):
         }
         self.rows.append(row)
         pd.DataFrame(self.rows).to_csv(self.out_csv, index=False)  # rewrite each time: safe if the run is killed
+        if row[self.metric] > self.best["value"]:
+            self.best = {"metric": self.metric, "value": float(row[self.metric]), "timesteps": row["timesteps"]}
+            self.model.save(self.out_csv.parent / "best_model.zip")
+            self.vecnorm.save(str(self.out_csv.parent / "best_vecnormalize.pkl"))
         if self.verbose:
             print(f"[{row['timesteps']:>8d} steps] {row['pct_of_oracle_mean']:6.1f}% of oracle  ({row['seconds']}s)")
         return row
@@ -233,6 +242,7 @@ def main() -> None:
                 "hyperparameters": hp,
                 "tuning_seeds": cfg["tuning_seeds"],
                 "final_pct_of_oracle": curve.rows[-1]["pct_of_oracle_mean"],
+                "best_checkpoint": curve.best,
                 "wall_seconds": round(wall, 1),
             },
             indent=2,

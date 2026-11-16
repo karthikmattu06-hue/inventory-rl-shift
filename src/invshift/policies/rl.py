@@ -81,7 +81,8 @@ class SB3Policy(Policy):
         self.last_base = self.last_residual = None
 
     @classmethod
-    def from_run_dir(cls, run_dir: str | Path, *, deterministic: bool = True, clip_obs: float | None = None) -> "SB3Policy":
+    def from_run_dir(cls, run_dir: str | Path, *, deterministic: bool = True, clip_obs: float | None = None,
+                     checkpoint: str = "final") -> "SB3Policy":
         """Load a finished run from disk (what Stage 2 evaluation uses).
 
         ``clip_obs`` overrides the normaliser's clipping limit at evaluation
@@ -89,16 +90,26 @@ class SB3Policy(Policy):
         sees how far outside its training range an input really is.  Training
         on stationary demand almost never hit the limit, so this changes only
         what the policy sees under shift, not how it was trained.
+
+        ``checkpoint="best"`` loads the snapshot with the best validation score
+        saved during training (best_model.zip with its own normaliser,
+        best_vecnormalize.pkl; design review 2026-11-16) instead of the final model.
         """
         run_dir = Path(run_dir)
         meta = json.loads((run_dir / "run.json").read_text())
         f = features_from(meta.get("features", meta))  # Stage 1/2 runs stored the keys at top level
-        model = ALGOS[meta["algo"]].load(run_dir / "model.zip", device="cpu")
+        if checkpoint not in ("final", "best"):
+            raise ValueError(f"checkpoint must be 'final' or 'best', got {checkpoint!r}")
+        prefix = "best_" if checkpoint == "best" else ""
+        model_file = "best_model.zip" if checkpoint == "best" else "model.zip"
+        if not (run_dir / model_file).exists():
+            raise FileNotFoundError(f"{run_dir / model_file} missing (best checkpoints exist only for runs trained after 2026-11-16)")
+        model = ALGOS[meta["algo"]].load(run_dir / model_file, device="cpu")
 
         # VecNormalize needs *some* vectorised env to attach to; its stats are
         # what we want.  Freeze them and turn reward scaling off (we score raw profit).
         dummy = DummyVecEnv([lambda: make_rl_env("stationary", **env_kwargs(f))])
-        vecnorm = VecNormalize.load(str(run_dir / "vecnormalize.pkl"), dummy)
+        vecnorm = VecNormalize.load(str(run_dir / f"{prefix}vecnormalize.pkl"), dummy)
         vecnorm.training = False
         vecnorm.norm_reward = False
         if clip_obs is not None:
@@ -138,14 +149,15 @@ class SB3Policy(Policy):
         return (a + 1.0) / 2.0 * self.max_order  # [-1, 1] -> units
 
 
-def load_rl_policy(run_dir: str | Path, *, clip_obs: float | None = None, stochastic: bool = False):
+def load_rl_policy(run_dir: str | Path, *, clip_obs: float | None = None, stochastic: bool = False,
+                   checkpoint: str = "final"):
     """Factory with the ``(env, seed) -> Policy`` signature ``evaluate`` expects.
 
     The model is loaded once and reused across regimes and seeds; per-episode
     state (the simulator handle and the hybrid's (s,S) rule) is rebuilt in
     ``reset``, which run_episode calls at the start of every episode.
     """
-    policy = SB3Policy.from_run_dir(run_dir, clip_obs=clip_obs, deterministic=not stochastic)
+    policy = SB3Policy.from_run_dir(run_dir, clip_obs=clip_obs, deterministic=not stochastic, checkpoint=checkpoint)
 
     def factory(env, seed):
         policy.sample_seed = int(seed)  # only used when stochastic

@@ -83,15 +83,18 @@ APPENDIX_REGIMES = ["trend_seasonal_shock"]
 
 
 def parse_models(items: list[str]) -> dict[str, tuple[Path, dict]]:
-    """"name=folder[:noclip][:stochastic]" -> {name: (folder, load options)}."""
+    """"name=folder[:noclip][:stochastic][:best]" -> {name: (folder, load options)}.
+
+    ``:best`` loads the best-validation checkpoint instead of the final model (design review 2026-11-16)."""
     out = {}
     for item in items:
         name, _, spec = item.partition("=")
         folder, *flags = spec.split(":")
-        unknown = set(flags) - {"noclip", "stochastic"}
+        unknown = set(flags) - {"noclip", "stochastic", "best"}
         if unknown:
             raise ValueError(f"unknown option(s) {unknown} in {item!r}")
-        opts = {"clip_obs": float("inf") if "noclip" in flags else None, "stochastic": "stochastic" in flags}
+        opts = {"clip_obs": float("inf") if "noclip" in flags else None, "stochastic": "stochastic" in flags,
+                "checkpoint": "best" if "best" in flags else "final"}
         path = (ROOT / folder) if not Path(folder).is_absolute() else Path(folder)
         out[name] = (path, opts)
     return out
