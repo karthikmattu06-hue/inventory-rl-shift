@@ -1,0 +1,16 @@
+newsvendor: q* = 24 (critical ratio 0.80), optimal expected cost 1.610; ordering the mean (20) costs 2.221
+newsvendor ppo seed 0: order 32.36 (q* 24), expected cost +92.6% over optimal
+newsvendor ppo seed 1: order 32.11 (q* 24), expected cost +88.9% over optimal
+newsvendor ppo seed 2: order 32.41 (q* 24), expected cost +93.5% over optimal
+newsvendor ppo seed 3: order 32.17 (q* 24), expected cost +89.7% over optimal
+newsvendor ppo seed 4: order 33.25 (q* 24), expected cost +106.1% over optimal
+newsvendor sac seed 0: order 25.18 (q* 24), expected cost +4.6% over optimal
+newsvendor sac seed 1: order 24.87 (q* 24), expected cost +2.9% over optimal
+newsvendor sac seed 2: order 25.04 (q* 24), expected cost +3.6% over optimal
+newsvendor sac seed 3: order 24.23 (q* 24), expected cost +0.8% over optimal
+newsvendor sac seed 4: order 24.25 (q* 24), expected cost +0.8% over optimal
+     check algo                rule                     per_seed seeds_passing  PASS
+  cartpole  ppo  mean return >= 475      500, 500, 500, 500, 500           5/5  True
+  pendulum  sac mean return >= -200 -151, -151, -151, -153, -151           5/5  True
+newsvendor  ppo       |q - 24| <= 2 32.4, 32.1, 32.4, 32.2, 33.2           0/5 False
+newsvendor  sac       |q - 24| <= 2 25.2, 24.9, 25.0, 24.2, 24.2           5/5  True

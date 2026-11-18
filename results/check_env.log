@@ -1,0 +1,8 @@
+raw Serial-v0 (stationary): passed; warnings: ['\x1b[33mWARN: For Box action spaces, we recommend using a symmetric and normalized space (range=[-1, 1] or [0, 1]). See https://stable-baselines3.readthedocs.io/en/master/guide/rl_tips.html for more info']
+plain RL: passed; warnings: none
+hybrid bound 10: passed; warnings: ['\x1b[33mWARN: A Box observation space maximum value is infinity. This is probably too high.\x1b[0m']
+PPO+history 5: passed; warnings: ['\x1b[33mWARN: A Box observation space maximum value is infinity. This is probably too high.\x1b[0m']
+randomised half: passed; warnings: ['\x1b[33mWARN: A Box observation space maximum value is infinity. This is probably too high.\x1b[0m']
+lost sales: passed; warnings: none
+m5train (B): passed; warnings: none
+m5train2 (B2): passed; warnings: ['\x1b[33mWARN: A Box observation space maximum value is infinity. This is probably too high.\x1b[0m']

@@ -1,0 +1,8 @@
+pendulum sac seed 0: mean return -150.8 (worst episode -341.6)
+pendulum sac seed 1: mean return -151.1 (worst episode -344.9)
+pendulum sac seed 2: mean return -151.2 (worst episode -342.3)
+pendulum sac seed 3: mean return -152.7 (worst episode -342.9)
+pendulum sac seed 4: mean return -150.5 (worst episode -340.8)
+   check algo                rule                     per_seed seeds_passing  PASS
+cartpole  ppo  mean return >= 475      500, 500, 500, 500, 500           5/5  True
+pendulum  sac mean return >= -200 -151, -151, -151, -153, -151           5/5  True

@@ -1,0 +1,7 @@
+cartpole ppo seed 0: mean return 500.0 (worst episode 500.0)
+cartpole ppo seed 1: mean return 500.0 (worst episode 500.0)
+cartpole ppo seed 2: mean return 500.0 (worst episode 500.0)
+cartpole ppo seed 3: mean return 500.0 (worst episode 500.0)
+cartpole ppo seed 4: mean return 500.0 (worst episode 500.0)
+   check algo               rule                per_seed seeds_passing  PASS
+cartpole  ppo mean return >= 475 500, 500, 500, 500, 500           5/5  True

@@ -1,0 +1,60 @@
+{
+ "newsvendor": [
+  {
+   "steps": 100000,
+   "learned_mean_units": 32.36,
+   "learned_std_units": 14.7,
+   "best_mean_for_that_noise": 32.5,
+   "q_star_deterministic": 24,
+   "noisy_cost_at_learned_mean": 5.33,
+   "noisy_cost_at_q_star": 6.124
+  },
+  {
+   "steps": 500000,
+   "learned_mean_units": 24.28,
+   "learned_std_units": 1.08,
+   "best_mean_for_that_noise": 24.0,
+   "q_star_deterministic": 24,
+   "noisy_cost_at_learned_mean": 1.667,
+   "noisy_cost_at_q_star": 1.661
+  }
+ ],
+ "inventory_ppo_std_units": {
+  "final/seed0": [
+   13.34,
+   11.58,
+   7.52
+  ],
+  "final/seed1": [
+   14.87,
+   7.58,
+   7.9
+  ],
+  "final/seed2": [
+   15.27,
+   10.31,
+   6.95
+  ],
+  "final/seed3": [
+   12.64,
+   14.62,
+   8.22
+  ],
+  "final/seed4": [
+   17.57,
+   9.36,
+   7.38
+  ]
+ },
+ "inventory_ppo_det_vs_noisy_stationary": {
+  "seed0": {
+   "det": 86.4,
+   "noisy": 86.4
+  },
+  "seed1": {
+   "det": 86.5,
+   "noisy": 85.8
+  },
+  "note": "runs/ppo/final, 30-period stationary, eval seeds 42,123,456,789,1011"
+ }
+}
