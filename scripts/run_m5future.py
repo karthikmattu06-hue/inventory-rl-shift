@@ -6,7 +6,7 @@ Usage (repo root, venv active, after training and scripts/tune_heuristics_m5.py)
     python scripts/run_m5future.py --exp-config configs/experiment_lostsales.yaml \\
         --models-file configs/m5train_models_ls.yaml                                 # lost sales
 
-The question (claude/design-review-m5-training-2026-11-11.md, fixed before any
+The question (fixed before any
 run): does an RL policy trained on earlier M5 history beat the heuristic tuned
 on the same history, on later M5 demand it never saw?
 
@@ -25,7 +25,7 @@ SECONDARY (labelled so in the paper):
     falling windows (last 20 days vs first 20 days, 20% thresholds;
     exploratory, as for the M5 subgroups before).
 
-Option B2 (``--b2``, claude/design-review-b2-tuning-2026-11-12.md): RL and
+Option B2 (``--b2``): RL and
 heuristic settings were chosen on the B2 validation period.  Reads
 configs/m5_heuristics_b2.yaml, writes results/m5train_b2/<cost>.  Its primary
 analysis drops near-empty test windows (oracle profit below 10% of the median

@@ -1,5 +1,4 @@
-"""Random-policy floor for the results tables (Baheri's guide, slide 23), fixed in
-claude/design-review-debugging-ladder-2026-11-16.md before running.
+"""Random-policy floor for the results tables (Baheri's guide, slide 23), fixed before running.
 
 "Random" orders a uniform 0-100 units on every link every period: the range the RL agents
 act in.  (The raw simulator's action space goes to 3,200 units per link, which would make

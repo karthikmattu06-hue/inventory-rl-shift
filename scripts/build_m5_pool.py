@@ -4,7 +4,7 @@ Usage (repo root)::
 
     python scripts/build_m5_pool.py data/m5/sales_train_evaluation.csv
 
-Protocol fixed 2026-11-11 (claude/design-review-m5-training-2026-11-11.md), before
+Protocol fixed 2026-11-11, before
 any option-B run.  The candidate rule is the one in scripts/build_m5_windows.py:
 a candidate is (series, first test day s) with 28 days of history before s and
 60 days from s; it is usable if the HISTORY averages at least 8 units a day and
@@ -28,7 +28,7 @@ Three files, all in the same format as data/m5_windows.csv (d00 .. d59 = the
     data/m5_future.csv  50 windows from the test period (seed 2027, one per
                         series).  The option-B test set, "M5-future".
 
-Option B2 (claude/design-review-b2-tuning-2026-11-12.md) adds a time-based
+Option B2 adds a time-based
 validation period for choosing settings:
 
     data/m5_pool2.csv   5,000 windows that end before index 1300 (seed 2040, at
@@ -39,7 +39,7 @@ validation period for choosing settings:
 
 Each set has its own seed, so adding B2 leaves the first three files unchanged.
 
-Test-set extension (claude/design-review-test-extension-2026-11-16.md):
+Test-set extension:
 
     data/m5_future2.csv 200 more test-period windows (seed 2028, one per series,
                         no series from m5_future.csv).  A disclosed robustness

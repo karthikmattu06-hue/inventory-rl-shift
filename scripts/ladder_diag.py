@@ -1,4 +1,4 @@
-"""Rung-2 failure diagnosis (claude/design-review-debugging-ladder-2026-11-16.md, "what happens if a
+"""Rung-2 failure diagnosis ("what happens if a
 check fails"): PPO's deterministic newsvendor order lands near 32 units instead of q* = 24.
 
 Hypothesis: PPO optimises the expected reward of its STOCHASTIC policy (mean + Gaussian noise, with

@@ -1,4 +1,4 @@
-"""Test-set extension (claude/design-review-test-extension-2026-11-16.md): the 200 new windows
+"""Test-set extension: the 200 new windows
 alone, the 250 windows together, and a category breakdown.
 
 Usage (repo root, after run_m5future.py has scored both test sets)::

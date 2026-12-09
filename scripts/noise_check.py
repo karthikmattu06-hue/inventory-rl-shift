@@ -1,5 +1,5 @@
 """Does PPO's leftover exploration noise bias its deterministic orders?  (Follow-up to the rung-2
-newsvendor diagnosis, claude/debugging-ladder-results-2026-11-16.md.)
+newsvendor diagnosis.)
 
 PPO optimises its NOISY policy; we evaluate its mean action.  On the newsvendor that gap was 8 units
 while the noise was large.  This script reads each PPO model's learned noise and scores the same

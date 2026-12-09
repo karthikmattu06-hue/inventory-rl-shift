@@ -1,4 +1,4 @@
-# Option B2 tuning runs (claude/design-review-b2-tuning-2026-11-12.md).  Generated; do not edit by hand.
+# Option B2 tuning runs.  Generated; do not edit by hand.
 # Train on data/m5_pool2.csv; the learning curve scores all 100 data/m5_val2.csv windows and records
 # profit_ratio, which scripts/select_b2.py uses to pick each family's settings and training length.
 # Grid order is the tie-break order (first listed wins a tie within 0.05 points).

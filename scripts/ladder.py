@@ -1,5 +1,4 @@
-"""Debugging-ladder checks from Baheri's guide (slide 38), fixed in
-claude/design-review-debugging-ladder-2026-11-16.md before running.
+"""Debugging-ladder checks from Baheri's guide (slide 38), fixed before running.
 
     rung 3  our PPO settings solve CartPole-v1; our SAC settings solve Pendulum-v1
     rung 2  our PPO and SAC, through our own ScaleAction wrapper, find the known

@@ -1,4 +1,4 @@
-# Best-checkpoint retrain (claude/design-review-best-checkpoint-2026-11-16.md).  Same settings and
+# Best-checkpoint retrain.  Same settings and
 # seeds as the original runs, into new *_ckpt folders; train.py now also saves best_model.zip
 # and best_vecnormalize.pkl whenever the validation score is a new best.
 #

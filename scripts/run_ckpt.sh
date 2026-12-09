@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Best-checkpoint retrain and re-scoring (claude/design-review-best-checkpoint-2026-11-16.md).
+# Best-checkpoint retrain and re-scoring.
 #
 # Usage (repo root, venv active):   bash scripts/run_ckpt.sh
 #

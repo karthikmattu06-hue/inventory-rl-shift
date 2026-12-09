@@ -25,7 +25,7 @@ these training windows: the strongest heuristic the same history supports.
 Writes configs/m5_heuristics.yaml (read by scripts/run_m5future.py) and
 results/m5train/heuristic_tuning.csv (the whole grid).
 
-Option B2 (``--b2``, claude/design-review-b2-tuning-2026-11-12.md): the same grids
+Option B2 (``--b2``): the same grids
 are scored on the 100 B2 validation windows (data/m5_val2.csv) and chosen by the
 B2 rule that also selects the RL settings: the highest VALIDATION PROFIT RATIO
 (total profit / total oracle profit); a tie within 0.05 points goes to the

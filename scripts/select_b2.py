@@ -4,7 +4,7 @@ Usage (repo root, after both B2 tuning sweeps have finished)::
 
     python scripts/select_b2.py
 
-The rule (claude/design-review-b2-tuning-2026-11-12.md, fixed before any B2 run):
+The rule (fixed before any B2 run):
 
 * Score of a candidate = mean over the 3 tuning seeds of the VALIDATION PROFIT
   RATIO (total profit / total oracle profit over the 100 data/m5_val2.csv

@@ -1,125 +1,156 @@
 # inventory-rl-shift
 
-**Robustness of replenishment policies to demand shift: classical, reinforcement-learning
-and hybrid policies under a controlled protocol.**
-Policies are trained on stationary demand only, then scored on identical demand paths
-against a perfect-information oracle across six demand regimes.
+**Does reinforcement learning make inventory ordering robust to demand shifts?**
 
 Course project for MECE 689 (Reinforcement Learning, RIT, Fall 2026). Author: Karthik Mattu.
 
-## The problem in one paragraph
+Most reinforcement-learning (RL) studies of inventory ordering train and test a policy on the same
+kind of demand. This project trains policies on steady demand and then tests them when demand
+shifts, against the classical (s,S) ordering rule. The short answer is *mostly no*. A tuned
+classical rule stays the safer choice in this setting.
 
-A retailer, a distributor and a factory each decide every day how much to order from the stage above them.
-Orders take four days to arrive. Customers show up with random demand; unserved customers wait (and cost a
-penalty), unsold stock costs a holding fee. The goal is profit over a 30-day episode. Textbook rules
-(base-stock, (s,S)) handle this well **when demand behaves the way the rule assumes**. Real demand drifts,
-swings with the season, jumps after a promotion, or has fat tails. This project trains policies on
-well-behaved demand only and then measures, with confidence intervals, how each kind of policy degrades
-when demand is not what it was trained on.
+## The setup in one paragraph
 
-## What makes the measurement fair
+A factory, a distributor and a retailer each decide every period how much to order from the stage
+above. Shipments take four periods. Customers arrive with random demand that averages 20 units.
+Unserved customers wait and cost a penalty, and unsold stock costs a holding fee. An episode lasts
+60 periods. The simulator is `Serial-v0` from
+[`gym-invmgmt`](https://github.com/r2barati/gym-invmgmt) (Barati & Hu, 2026).
 
-* **Same customers for everyone.** A seed fixes the demand path; every policy is scored on identical paths.
-* **Score = % of oracle.** The oracle solves a linear programme with full knowledge of future demand; its
-  profit is the ceiling for that path. 100% means "could not have done better".
-* **Many seeds, intervals, not single numbers.** Ten evaluation seeds (the benchmark paper's own) and,
-  for RL, five independent training runs.
+Every policy is scored on the same demand paths. The score is **profit as a percentage of an
+oracle's profit**, where the oracle knows all future demand and solves a linear programme. 100
+means "could not have done better".
 
-## Environment
+## What is compared
 
-[`gym-invmgmt`](https://github.com/r2barati/gym-invmgmt) `Serial-v0` (Barati & Hu, 2026, arXiv:2605.11355),
-a Gymnasium environment:
-
-| Piece | Serial-v0 |
+| Policy | What it is |
 |---|---|
-| Observation (15 numbers) | last demand, backlog, stock at 3 nodes, units arriving in the next 4 days at 2 nodes, period index, sentiment (constant) |
-| Action (3 numbers) | order quantity on each of the 3 supply links, continuous, ≥ 0 |
-| Reward | that day's profit = sales revenue − purchase cost − holding − in-transit holding − backlog penalty |
-| Episode | 30 days (100 in the `long_horizon` regime) |
-| Demand | Poisson, mean 20/day, in the base regime |
+| (s,S) rule | Classical rule. Reorder when stock falls below `s`, up to `S`. Sees the last five demands. |
+| (s,S)+k | The rule plus `k` extra units on every order. No learning. Shows what extra stock alone buys. |
+| PPO, SAC | Two RL algorithms (Stable-Baselines3), trained on steady demand. |
+| Hybrid | PPO corrects each (s,S) order by at most 5 units. |
+| PPO with history | PPO that also sees the last five demands. |
+| Randomised training | The same policies trained on demand with random trends, swings and jumps at half the test strength. |
+| Oracle, random ordering | The ceiling and the floor of the score. |
 
-### Demand regimes (`src/invshift/envs.py`)
+Test conditions: steady, seasonal, heavy-tailed, long horizon, trend up, shock ×2, decline,
+drop ×0.5 (`src/invshift/envs.py`), plus real Walmart sales from the M5 dataset replayed through
+the same simulator.
 
-| Regime | What changes | Why it is in the grid |
-|---|---|---|
-| `stationary` | nothing (train regime, control) | in-distribution reference |
-| `trend` | mean grows 5%/day (20 → 49) | slow drift |
-| `seasonal` | ±50% sine wave over 30 days | predictable cycle |
-| `shock` | mean doubles permanently on day 15 | sudden break |
-| `heavy_tailed` | same mean, 5× Poisson variance (negative binomial) | fat tails (paper's §5.3 ask) |
-| `long_horizon` | 100-day episode | horizon drift (paper's §5.3 ask) |
+## Main results
 
-![regimes](results/stage0_demand_regimes.png)
+Scores are % of oracle profit, 60-period episodes, unmet demand waits (backlog).
 
-## Stage 0 results (classical baselines, 10 seeds)
+| Policy | Steady | Trend up | Shock ×2 | Decline | Drop ×0.5 |
+|---|---|---|---|---|---|
+| (s,S) rule | 90.1 | 30.2 | 54.2 | 88.9 | 87.6 |
+| (s,S) + 10 extra units | 86.8 | 48.6 | 72.7 | 73.8 | 69.6 |
+| PPO, steady training | 90.5 | −18.4 | 7.5 | 82.0 | 81.0 |
+| SAC, steady training | 91.4 | −7.6 | 17.6 | 76.3 | 75.8 |
+| Hybrid, steady training | 89.9 | 29.1 | 53.4 | 85.2 | 85.1 |
+| PPO with history, randomised training | 86.3 | 62.4 | 80.6 | 77.9 | 66.7 |
 
-Our own implementations of the two textbook rules reproduce the benchmark paper's published numbers for
-the stationary scenario **to the cent** (oracle 1023.94, base-stock 776.86, (s,S) 872.94; see
-`tests/test_stage0.py`). Across regimes, % of oracle (mean over 10 seeds):
+* RL trained on steady demand matches the rule while the average demand stays near 20 and falls
+  up to 49 points behind when it moves away.
+* Randomised training beats a rule holding the same extra stock when demand rises (+14 on trend,
+  +8 on shock) and gives no gain when demand falls.
+* On real Walmart sales, with RL and the rule tuned the same way on a validation period, PPO ties
+  the rule (+1.0), the hybrid loses (−2.7) and SAC loses (−14.5). When unmet demand is lost
+  instead of waiting, every RL policy loses.
 
-| policy | stationary | trend | seasonal | shock | heavy_tailed | long_horizon |
-|---|---|---|---|---|---|---|
-| base-stock (blind) | 75.9 | 31.9 | 82.4 | 39.2 | 80.2 | 13.9 |
-| base-stock (informed) | 81.4 | 44.6 | 90.3 | 44.9 | 75.3 | 21.2 |
-| (s,S) (blind) | **85.3** | **52.0** | 83.2 | **51.0** | **81.4** | **92.7** |
-| (s,S) (informed) | 84.6 | 63.1 | 87.3 | 63.6 | 83.8 | 91.6 |
+![steady-trained policies](results/paper/fig_steady_trained.png)
+![randomised training](results/paper/fig_randomised.png)
 
-![baselines](results/stage0_baselines.png)
+## Reproduce
 
-Two things already visible: (1) the drift regimes (`trend`, `shock`) cut every classical rule roughly in
-half, which is the gap RL has to close; (2) the benchmark paper's base-stock heuristic under-orders at the
-factory and starves the chain over long horizons (13.9% at 100 days), while (s,S) does not. The hybrid
-"RL on top of a rule" agent in later stages will therefore sit on (s,S), not on base-stock.
-
-"Blind" = the rule only sees past demand (fair comparison with RL). "Informed" = the rule is told the true
-future mean (a diagnostic, not a realistic policy). Random ordering scores −2,900% and is omitted from the plot.
-
-## Plan
-
-| Stage | What gets built | Status |
-|---|---|---|
-| 0 | Environment, regimes, classical baselines, oracle, evaluation harness, tests | **done** |
-| 1 | PPO and SAC trained on `stationary`, learning curves, small hyper-parameter sweep | next |
-| 2 | Full regime × seed evaluation with bootstrap confidence intervals | |
-| 3 | Residual RL on top of (s,S); history-conditioned observation | |
-| 4 | Ablations: domain randomisation on/off, residual vs raw, history on/off, backlog vs lost sales | |
-| 5 | Failure analysis across the shift boundary, paper, slides | |
-
-## Setup
+Python 3.11. Everything runs on a laptop CPU.
 
 ```bash
-git clone <this repo> && cd inventory-rl-shift
+git clone https://github.com/karthikmattu06-hue/inventory-rl-shift.git
+cd inventory-rl-shift
 python -m venv .venv && source .venv/bin/activate
-pip install -e ".[dev]"          # or: pip install -r requirements.txt
-pytest -q                        # ~3 s: env runs, demand reproducible, baselines match the paper
-python scripts/run_baselines.py  # ~2 min on CPU: regenerates results/stage0_*
+pip install -e ".[dev]"            # or: pip install -r requirements.txt
 ```
+
+**1. Check the installation (seconds).**
+
+```bash
+pytest -q
+```
+
+The tests include a check that our (s,S) rule and oracle reproduce the benchmark paper's
+published numbers.
+
+**2. Redraw the paper's figures from the saved results (under a minute).**
+
+```bash
+python scripts/plot_paper_figures.py     # writes results/paper/fig_*.png
+```
+
+This needs no trained models. It reads the score files in `results/` and the learning-curve
+copies in `results/learning_curves/`.
+
+**3. Re-run the classical rules and the random floor (minutes).**
+
+```bash
+python scripts/run_baselines.py
+python scripts/random_floor.py
+```
+
+**4. Retrain and re-score everything (many hours).** Trained models are not stored in the repo.
+Each config file's header gives its exact command. The main steps are
+
+```bash
+# synthetic demand: train, then score every policy in every condition
+python scripts/sweep.py configs/final60_ppo.yaml --jobs 2 --results results/final60_training
+python scripts/sweep.py configs/final60_sac.yaml --jobs 2 --results results/final60_training
+python scripts/run_grid.py --eval-periods 60 --models-file configs/final60_models.yaml
+python scripts/report_stage2.py          # tables and paired confidence intervals
+
+# best-checkpoint retrain of the runs that collapsed, and their re-scoring
+bash scripts/run_ckpt.sh
+
+# real Walmart demand: tune on the validation period, retrain the winners, score on the test windows
+python scripts/sweep.py configs/b2_tune_ppo.yaml --jobs 2 --results results/m5train_b2/tuning
+python scripts/sweep.py configs/b2_tune_sac.yaml --jobs 2 --results results/m5train_b2/tuning
+python scripts/tune_heuristics_m5.py --b2
+python scripts/select_b2.py
+python scripts/sweep.py configs/b2_final_ppo.yaml --jobs 2 --results results/m5train_b2/final
+python scripts/sweep.py configs/b2_final_sac.yaml --jobs 2 --results results/m5train_b2/final
+python scripts/run_m5future.py --b2
+```
+
+Training seeds are 0 to 4 and evaluation seeds are fixed in `configs/experiment.yaml`, so reruns
+give the same numbers on the same machine.
+
+**Data.** The processed Walmart windows used in the paper are in `data/` (`m5_pool2.csv` for
+training, `m5_val2.csv` for validation, `m5_future.csv` and `m5_future2.csv` for testing). To
+rebuild them, download `sales_train_evaluation.csv` from the
+[M5 competition](https://www.kaggle.com/competitions/m5-forecasting-accuracy) into `data/m5/` and
+run `scripts/build_m5_windows.py` and `scripts/build_m5_pool.py`.
 
 ## Repository layout
 
 ```
-configs/experiment.yaml      regimes, seeds, scoring — edit here, not in code
-src/invshift/envs.py         regime catalogue + make_env()
-src/invshift/policies/       base.py (interface), classical.py (base-stock, (s,S)), oracle.py (LP ceiling)
-src/invshift/evaluate.py     run policies × regimes × seeds → tidy DataFrame with % of oracle
-scripts/run_baselines.py     Stage 0 table and figures
-tests/                       pytest suite (includes the to-the-cent check against the paper)
-results/                     CSVs and figures committed for the proposal
-docs/                        notes (learning notes, decisions)
+configs/                     every experiment as a YAML file (seeds, conditions, training settings)
+src/invshift/envs.py         demand conditions and make_env()
+src/invshift/wrappers.py     observation, action scaling, hybrid orders, randomised training
+src/invshift/policies/       classical rules, (s,S)+k control, oracle, RL policy loader
+src/invshift/evaluate.py     policies × conditions × seeds → scores as % of oracle
+src/invshift/stats.py        bootstrap confidence intervals and paired comparisons
+scripts/                     training, sweeps, scoring, reports and figures
+tests/                       pytest suite
+results/                     score files, tables and figures (results/paper/ holds the paper's figures)
+data/                        processed M5 windows
+docs/                        learning notes
 ```
 
-## Literature the question comes from
-
-* Barati & Hu (2026), *gym-invmgmt*, §5.2–5.3: calls for multi-seed training with confidence intervals and
-  for stress tests with heavy-tailed demand and 100–365 period horizons. arXiv:2605.11355
-* Gijsbrechts et al. (2022), M&SOM, §8: "before applying DRL in practice, we recommend to study performance
-  in non-stationary environments … with unknown demands that must be learned from historical data."
-* Maggiar et al. (2025, Amazon), §5.1: training data "subject to drift over time". arXiv:2507.22040
-* Stranieri et al. (2025): inventory problems "lack a single policy class that delivers universally
-  acceptable performance". arXiv:2501.10895
+`results/protocol30/` holds the earlier results on 30-period episodes. The paper uses the
+60-period results in `results/`.
 
 ## Attribution
 
-The oracle LP in `src/invshift/policies/oracle.py` is vendored from the paper repository
+The oracle in `src/invshift/policies/oracle.py` is taken from
 [r2barati/gym-invmgmt-paper](https://github.com/r2barati/gym-invmgmt-paper) (MIT, © 2026 Reza Barati).
 The classical rules are re-implemented here with the same logic so results are comparable.
+Real demand comes from the M5 dataset (Makridakis et al., 2022).
