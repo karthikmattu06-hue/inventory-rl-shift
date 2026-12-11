@@ -6,8 +6,9 @@ Course project for MECE 689 (Reinforcement Learning, RIT, Fall 2026). Author: Ka
 
 Most reinforcement-learning (RL) studies of inventory ordering train and test a policy on the same
 kind of demand. This project trains policies on steady demand and then tests them when demand
-shifts, against the classical (s,S) ordering rule. The short answer is *mostly no*. A tuned
-classical rule stays the safer choice in this setting.
+shifts, against the classical (s,S) ordering rule. Policies trained on steady demand match the
+rule until the average demand moves, and then fall well behind. A tuned classical rule stays the
+safer choice in this setting.
 
 ## The setup in one paragraph
 
@@ -142,11 +143,18 @@ scripts/                     training, sweeps, scoring, reports and figures
 tests/                       pytest suite
 results/                     score files, tables and figures (results/paper/ holds the paper's figures)
 data/                        processed M5 windows
-docs/                        learning notes
 ```
 
 `results/protocol30/` holds the earlier results on 30-period episodes. The paper uses the
 60-period results in `results/`.
+
+## Use of AI tools
+
+The author used Claude (Anthropic), a generative AI assistant, throughout this project. It was used
+to write and debug the experiment code, to run the analysis and draw the figures, and to draft and
+edit the text of the paper. The author chose the research question and the experimental design,
+made the decisions at each stage, reviewed the code, the results and every section of the text,
+and is responsible for the content.
 
 ## Attribution
 
